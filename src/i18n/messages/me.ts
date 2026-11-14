@@ -58,39 +58,47 @@ export const me = {
     pausedSession: "Fokus pauziran",
   },
   welcome: {
-    headline: "Jedan zadatak. Vaše vrijeme. Bez buke.",
+    headline: "Kratke vježbe za pažnju i memoriju. Mirno vrijeme za rad.",
     lead:
-      "NeuroFocus vam pomaže da započnete blok usredsređenog rada, primijetite šta vam odvlači pažnju i vježbate pažnju kroz kratke zadatke.",
-    start: "Započni podešavanje",
+      "NeuroFocus spaja tri stvari: vježbe zasnovane na zadacima iz kognitivne psihologije, tajmer za dubok rad i dnevnik ometanja. Sve radi u pregledaču, bez naloga.",
+    start: "Započni",
+    browse: "Pogledaj vježbe",
     resume: "Nastavi u aplikaciju",
     restart: "Ponovi uvod",
-    pillars: [
-      {
-        title: "Duboki fokus",
-        body: "Tajmer sa ciljem sesije. Svako ometanje bilježite jednim dodirom, a sažetak vam pokaže gdje se pažnja prekidala.",
-      },
+    privacyLine: "Bez naloga. Podaci ostaju u ovom pregledaču.",
+    benchLabel: "Primjeri stimulusa iz četiri oblasti vježbi",
+    areasTitle: "Tri dijela, jedna navika",
+    areas: [
       {
         title: "Kognitivni trening",
-        body: "Dvanaest kratkih vježbi u četiri oblasti: pažnja, memorija, kognitivna kontrola i brzina obrade. Rezultate poredite samo sa sopstvenim prethodnim pokušajima.",
+        body: "12 kratkih vježbi u četiri oblasti. Rezultat poredite samo sa sopstvenim ranijim pokušajima na istoj postavci.",
+      },
+      {
+        title: "Duboki fokus",
+        body: "Tajmer sa ciljem sesije. Ometanja bilježite jednim dodirom i vidite gdje se pažnja prekidala.",
       },
       {
         title: "Digitalni balans",
-        body: "Zabilježite poriv da otvorite aplikaciju i šta ga je pokrenulo. Obrasci postaju vidljivi za nekoliko dana.",
+        body: "Zabilježite poriv za telefonom i šta ga je pokrenulo. Obrasci se vide već za nekoliko dana.",
       },
     ],
-    ringCaption: "Sesija od 25 minuta sa dva zabilježena ometanja",
-    privacyLine: "Bez naloga. Podaci ostaju u ovom pregledaču.",
+    scienceTitle: "Zasnovano na istraživanjima, bez velikih obećanja",
+    scienceBody:
+      "Svaka vježba prati zadatak iz literature, sa provjerenim referencama. Vježbanje poboljšava učinak na samim vježbama; to nije terapija niti test inteligencije.",
+    scienceLink: "Kako vježbe funkcionišu",
+    samples: { stroop: "PLAVA", same: "isto?" },
   },
   onboarding: {
     stepOf: (n: number, total: number) => `Korak ${n} od ${total}`,
-    steps: ["Uvod", "Ciljevi", "Privatnost", "Spremno"],
+    steps: ["Uvod", "Ciljevi", "Privatnost"],
     intro: {
-      title: "Šta NeuroFocus jeste, a šta nije",
+      title: "Dobro došli u NeuroFocus",
+      lead: "Četiri oblasti vježbi, tajmer za fokus i dnevnik ometanja. Evo šta možete očekivati.",
       is: "Jeste",
       isItems: [
-        "Alat za planiranje i praćenje blokova fokusa",
-        "Dnevnik ometanja i poriva, da biste uočili svoje obrasce",
         "Kratke vježbe koje mjere učinak na samoj vježbi",
+        "Alat za planiranje i praćenje blokova fokusa",
+        "Dnevnik ometanja, da biste uočili svoje obrasce",
       ],
       isNot: "Nije",
       isNotItems: [
@@ -101,7 +109,7 @@ export const me = {
     },
     goals: {
       title: "Na čemu želite da radite?",
-      lead: "Izaberite jedan ili više ciljeva. Možete ih promijeniti kasnije u podešavanjima.",
+      lead: "Izaberite jedan ili više ciljeva. Možete ih promijeniti kasnije.",
       nameLabel: "Kako da vas oslovljavamo?",
       nameHelp: "Nije obavezno. Koristi se samo za pozdrav na početnoj.",
       namePlaceholder: "npr. Ana",
@@ -112,26 +120,29 @@ export const me = {
       points: [
         {
           title: "Sve se čuva lokalno",
-          body: "Sesije, ometanja i rezultati vježbi čuvaju se samo u ovom pregledaču (localStorage). Ništa se ne šalje na server.",
+          body: "Sesije, ometanja i rezultati čuvaju se samo u ovom pregledaču. Ništa se ne šalje na server.",
         },
         {
           title: "Bez naloga i praćenja",
-          body: "U ovoj fazi nema prijave, kolačića za oglašavanje niti analitike.",
+          body: "Nema prijave, kolačića za oglašavanje niti analitike.",
         },
         {
-          title: "Vi kontrolišete brisanje",
-          body: "U podešavanjima možete izvesti sve podatke kao JSON fajl ili ih trajno obrisati.",
+          title: "Vi kontrolišete podatke",
+          body: "U podešavanjima možete izvesti sve kao JSON fajl ili trajno obrisati.",
         },
       ],
-      demoTitle: "Prikaži demo podatke",
+      demoTitle: "Prikaži primjer podataka u Napretku",
       demoBody:
-        "Dok ne skupite sopstvenu istoriju, grafikoni mogu prikazati primjer podataka. Demo zapisi su uvijek jasno označeni i nikad se ne miješaju sa vašim.",
+        "Dok ne skupite sopstvenu istoriju, stranica Napredak može prikazati primjer. Primjer se nikad ne sabira sa vašim rezultatima.",
     },
     ready: {
-      title: (name: string) => (name ? `Spremni ste, ${name}.` : "Spremni ste."),
-      lead: "Predlažemo da počnete jednom kratkom sesijom fokusa. Ne mora biti savršena, samo počnite.",
-      startFocus: "Započni prvu sesiju",
-      toDashboard: "Idi na početnu",
+      title: (name: string) => (name ? `Spremni ste, ${name}. Odakle počinjete?` : "Spremni ste. Odakle počinjete?"),
+      startExercise: "Prva vježba: Stroop",
+      startExerciseHint: "oko 3 min",
+      startFocus: "Sesija fokusa",
+      startFocusHint: "25 min",
+      toDashboard: "Početna",
+      toDashboardHint: "pregled svega",
     },
   },
   goals: {
