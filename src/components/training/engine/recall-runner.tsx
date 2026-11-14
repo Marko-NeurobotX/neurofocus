@@ -253,13 +253,13 @@ export function RecallRunner({
                 onClick={(e) => e.detail === 0 && pick(i, "keyboard")}
                 className={cn(
                   "relative aspect-square rounded-[12px] border transition-colors duration-150 disabled:cursor-default",
-                  lit.has(i) ? "border-[var(--cat-memory)] bg-[var(--cat-memory)]" : chosenAt > -1 ? "border-accent bg-accent" : "border-line bg-surface",
+                  lit.has(i) ? "border-[var(--stim-lit)] bg-[var(--stim-lit)]" : chosenAt > -1 ? "border-accent bg-accent" : "border-line bg-surface",
                   phase === "recall" && chosenAt === -1 && "hover:bg-surface-2",
-                  showAnswer && "border-dashed border-[var(--cat-memory)]",
+                  showAnswer && "border-dashed border-[var(--stim-lit)]",
                 )}
               >
                 {showAnswer && trial?.order !== "any" ? (
-                  <span className="tnum absolute inset-0 flex items-center justify-center text-sm font-semibold text-[var(--cat-memory)]">
+                  <span className="tnum absolute inset-0 flex items-center justify-center text-sm font-semibold text-[var(--stim-lit)]">
                     {expected.indexOf(i) + 1}
                   </span>
                 ) : null}

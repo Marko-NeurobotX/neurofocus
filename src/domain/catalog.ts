@@ -30,7 +30,7 @@ export const FOCUS_MIN_MINUTES = 5;
 export const FOCUS_MAX_MINUTES = 120;
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  theme: "system",
+  theme: "light",
   motion: "system",
   textSize: "default",
   highContrast: false,

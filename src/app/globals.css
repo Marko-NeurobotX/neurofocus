@@ -1,47 +1,73 @@
 @import "tailwindcss";
 
 /*
- * NeuroFocus tokens — direction "Jezero" (see docs/DESIGN.md).
- * Theme is driven by data attributes on <html>, set before paint by
- * the inline script in layout.tsx:
+ * NeuroFocus tokens — direction "Laboratorija" (see docs/DESIGN.md §9).
+ * White and soft-neutral surfaces, one interactive blue, and four category
+ * colours (attention yellow, memory violet, control coral, speed mint).
+ * Theme is driven by data attributes on <html>, set before paint by the
+ * inline script in layout.tsx:
  *   data-theme="light|dark"   data-motion="reduce"   data-contrast="more"   data-text="large"
+ *
+ * Rule: vivid category tones are for fills, marks and graphics (≥ 3:1).
+ * Text in a category colour always uses the matching --cat-*-ink (≥ 4.5:1).
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #f2f4f2;
-  --surface: #fbfcfb;
-  --surface-2: #e8ece9;
-  --ink: #17201d;
-  --ink-muted: #55625d;
-  --line: #d8dfdb;
-  --line-strong: #b9c4bf;
-  --accent: #2c6658;
-  --accent-hover: #24574a;
-  --accent-soft: #dbe8e3;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f7;
+  --ink: #151a2d;
+  --ink-muted: #525b73;
+  --line: #e2e6ef;
+  /* Borders of form controls: ≥ 3:1 against the surface (WCAG 1.4.11). */
+  --line-strong: #8a93a8;
+  --accent: #2f5bea;
+  --accent-hover: #2448c7;
+  --accent-soft: #e8eeff;
   --accent-ink: #ffffff;
-  --reed: #9a6a1f;
-  --reed-soft: #f1e6d3;
-  --danger: #a23b32;
-  --danger-soft: #f6e1de;
-  --ring: #2c6658;
-  --chart-mine: #1f7560;
-  --shadow-tint: 150 20% 20%;
+  /* Distractions and urges. */
+  --reed: #c23a2b;
+  --reed-soft: #ffe9e5;
+  --danger: #c23a2b;
+  --danger-soft: #ffe9e5;
+  --success: #0b7a5e;
+  --ring: #2f5bea;
+  --chart-mine: #2f5bea;
+  --hatch: #b4bccc;
+  --shadow-tint: 228 45% 25%;
 
-  /* Stroop ink colours: chosen for contrast on both grounds. */
+  /* Exercise categories. */
+  --cat-attention: #f6b826;
+  --cat-attention-ink: #8a5f00;
+  --cat-attention-soft: #fff5d9;
+  --cat-memory: #7b4fe0;
+  --cat-memory-ink: #6339c6;
+  --cat-memory-soft: #f0eaff;
+  --cat-control: #e8503f;
+  --cat-control-ink: #c23a2b;
+  --cat-control-soft: #ffece8;
+  --cat-speed: #14a37f;
+  --cat-speed-ink: #0b7a5e;
+  --cat-speed-soft: #e1f6ef;
+
+  /*
+   * Stimulus colours that used to borrow category tokens. Frozen at their
+   * phase-2 values so restyling categories never changes an experiment.
+   */
+  --stim-cue-a: #2f6fa8; /* task switching: parity cue */
+  --stim-cue-b: #b0592f; /* task switching: magnitude cue; Go/No-Go go circle */
+  --stim-lit: #7d5ea3; /* lit cells: Memory Grid, N-back position */
+  --stim-neutral: #55625d; /* Go/No-Go no-go square, SART mask */
+
+  /* Stroop ink colours: chosen for contrast on both grounds. Unchanged. */
   --stroop-red: #c0392b;
   --stroop-blue: #2563b8;
   --stroop-green: #1f8a4c;
   --stroop-yellow: #b58900;
 
-  /* Exercise categories: used only for small markers, always paired with a glyph shape. */
-  --cat-attention: #2f6fa8;
-  --cat-memory: #7d5ea3;
-  --cat-control: #b0592f;
-  --cat-speed: #2f8466;
-
-  /* Stimulus tones: Okabe–Ito colour-universal-design palette. Only inside exercises. */
+  /* Stimulus tones: Okabe–Ito colour-universal-design palette. Only inside exercises. Unchanged. */
   --tone-0: #e69f00;
   --tone-1: #0072b2;
   --tone-2: #009e73;
@@ -58,46 +84,60 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0f1513;
-  --surface: #151d1a;
-  --surface-2: #1b2522;
-  --ink: #e4ebe8;
-  --ink-muted: #97a59f;
-  --line: #26322e;
-  --line-strong: #37463f;
-  --accent: #7dbbaa;
-  --accent-hover: #93c9ba;
-  --accent-soft: #1d332d;
-  --accent-ink: #0f1513;
-  --reed: #d7a657;
-  --reed-soft: #33291a;
-  --danger: #e58a80;
-  --danger-soft: #3a201d;
-  --ring: #7dbbaa;
-  --chart-mine: #4fb393;
-  --shadow-tint: 160 30% 2%;
+  --bg: #0d1120;
+  --surface: #151a2c;
+  --surface-2: #1d2337;
+  --ink: #eceff8;
+  --ink-muted: #a3abc2;
+  --line: #272e45;
+  --line-strong: #6a7593;
+  --accent: #7c9bff;
+  --accent-hover: #9bb3ff;
+  --accent-soft: #1d2852;
+  --accent-ink: #0d1120;
+  --reed: #ff8a7a;
+  --reed-soft: #3b1f22;
+  --danger: #ff8a7a;
+  --danger-soft: #3b1f22;
+  --success: #4fd6ae;
+  --ring: #9bb3ff;
+  --chart-mine: #7c9bff;
+  --hatch: #4a5370;
+  --shadow-tint: 230 50% 2%;
+  --cat-attention: #ffcf5c;
+  --cat-attention-ink: #ffcf5c;
+  --cat-attention-soft: #33290f;
+  --cat-memory: #b39bff;
+  --cat-memory-ink: #b39bff;
+  --cat-memory-soft: #261e45;
+  --cat-control: #ff8a7a;
+  --cat-control-ink: #ff8a7a;
+  --cat-control-soft: #3b1f22;
+  --cat-speed: #4fd6ae;
+  --cat-speed-ink: #4fd6ae;
+  --cat-speed-soft: #10322a;
+  --stim-cue-a: #7fb0de;
+  --stim-cue-b: #e39a72;
+  --stim-lit: #b79ad8;
+  --stim-neutral: #97a59f;
   --stroop-red: #ef6b5e;
   --stroop-blue: #6ea3ee;
   --stroop-green: #4cc27f;
   --stroop-yellow: #e9c046;
   --stroop-orange: #f0913a;
   --stroop-purple: #b585e0;
-  --cat-attention: #7fb0de;
-  --cat-memory: #b79ad8;
-  --cat-control: #e39a72;
-  --cat-speed: #6cc5a1;
   color-scheme: dark;
 }
 
 [data-contrast="more"] {
-  --ink-muted: #36423e;
-  --line: #a9b6b0;
-  --line-strong: #7f8e87;
+  --ink-muted: #353d52;
+  --line: #b4bccc;
+  --line-strong: #5c6680;
 }
 [data-theme="dark"][data-contrast="more"] {
-  --ink-muted: #c3cfca;
-  --line: #4a5a53;
-  --line-strong: #6a7c74;
+  --ink-muted: #cdd3e3;
+  --line: #4a5370;
+  --line-strong: #8f9ab8;
 }
 
 [data-text="large"] {
@@ -129,14 +169,28 @@
   --color-accent-ink: var(--accent-ink);
   --color-chart-mine: var(--chart-mine);
   --color-reed: var(--reed);
+  --color-success: var(--success);
+  --color-cat-attention: var(--cat-attention);
+  --color-cat-attention-ink: var(--cat-attention-ink);
+  --color-cat-attention-soft: var(--cat-attention-soft);
+  --color-cat-memory: var(--cat-memory);
+  --color-cat-memory-ink: var(--cat-memory-ink);
+  --color-cat-memory-soft: var(--cat-memory-soft);
+  --color-cat-control: var(--cat-control);
+  --color-cat-control-ink: var(--cat-control-ink);
+  --color-cat-control-soft: var(--cat-control-soft);
+  --color-cat-speed: var(--cat-speed);
+  --color-cat-speed-ink: var(--cat-speed-ink);
+  --color-cat-speed-soft: var(--cat-speed-soft);
   --color-reed-soft: var(--reed-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --font-display: var(--font-bricolage), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 }
 
 @layer base {
@@ -165,6 +219,13 @@
     text-wrap: balance;
     letter-spacing: -0.015em;
   }
+  /* Display face for page titles and section headings; body stays Onest. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
   p {
     text-wrap: pretty;
   }
@@ -187,14 +248,24 @@
   }
   .shadow-lift {
     box-shadow:
-      0 1px 0 hsl(var(--shadow-tint) / 0.04),
-      0 12px 32px -18px hsl(var(--shadow-tint) / 0.35);
+      0 1px 2px hsl(var(--shadow-tint) / 0.06),
+      0 14px 34px -20px hsl(var(--shadow-tint) / 0.32);
+  }
+  .font-display {
+    font-family: var(--font-display);
+  }
+  /* Graph-paper texture for "lab" surfaces (exercise stage, hero). Static, decorative. */
+  .lab-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
   /* Demo data pattern: diagonal hatching, so demo never relies on colour alone. */
   .hatch {
     background-image: repeating-linear-gradient(
       135deg,
-      var(--line-strong) 0 2px,
+      var(--hatch) 0 2px,
       transparent 2px 6px
     );
   }

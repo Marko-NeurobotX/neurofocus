@@ -166,7 +166,7 @@ function SearchPad({ respond, disabled }: { respond: Respond; disabled: boolean 
 
 function SartStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
   const s = trial.stimulus as SartStimulus;
-  if (phase === "masked") return <span aria-hidden className="text-[5rem] leading-none text-ink-muted">⊗</span>;
+  if (phase === "masked") return <span aria-hidden className="text-[5rem] leading-none text-[var(--stim-neutral)]">⊗</span>;
   return (
     <span className="tnum font-semibold leading-none" style={{ fontSize: `${5 * s.scale}rem` }}>
       {s.digit}
@@ -188,9 +188,9 @@ function GngStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
     return <span className="text-[6rem] font-bold leading-none">{s.kind === "go" ? "P" : "R"}</span>;
   }
   return s.kind === "go" ? (
-    <span role="img" aria-label="krug" className="block size-32 rounded-full bg-[var(--cat-control)] md:size-40" />
+    <span role="img" aria-label="krug" className="block size-32 rounded-full bg-[var(--stim-cue-b)] md:size-40" />
   ) : (
-    <span role="img" aria-label="kvadrat" className="block size-28 rounded-[10px] bg-ink-muted md:size-36" />
+    <span role="img" aria-label="kvadrat" className="block size-28 rounded-[10px] bg-[var(--stim-neutral)] md:size-36" />
   );
 }
 
@@ -241,13 +241,13 @@ function TsStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
   const parity = s.task === "parity";
   return (
     <div className="flex flex-col items-center gap-4">
-      <span className="text-sm font-semibold tracking-wide" style={{ color: parity ? "var(--cat-attention)" : "var(--cat-control)" }}>
+      <span className="text-sm font-semibold tracking-wide" style={{ color: parity ? "var(--stim-cue-a)" : "var(--stim-cue-b)" }}>
         {parity ? copy.responses?.parity : copy.responses?.magnitude}
       </span>
       <div
         className="flex size-40 items-center justify-center border-4 md:size-48"
         style={{
-          borderColor: parity ? "var(--cat-attention)" : "var(--cat-control)",
+          borderColor: parity ? "var(--stim-cue-a)" : "var(--stim-cue-b)",
           borderRadius: parity ? "12px" : "9999px",
           transform: parity ? "rotate(45deg) scale(0.8)" : undefined,
         }}
@@ -286,7 +286,7 @@ function NBackStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
     return (
       <div className="grid size-[min(280px,70vw)] grid-cols-3 gap-2" aria-label={visible ? `${s.item + 1}` : undefined}>
         {Array.from({ length: 9 }, (_, i) => (
-          <span key={i} className={cn("rounded-[10px] border", visible && i === s.item ? "border-[var(--cat-memory)] bg-[var(--cat-memory)]" : "border-line bg-surface")} />
+          <span key={i} className={cn("rounded-[10px] border", visible && i === s.item ? "border-[var(--stim-lit)] bg-[var(--stim-lit)]" : "border-line bg-surface")} />
         ))}
       </div>
     );

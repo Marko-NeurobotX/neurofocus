@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Onest } from "next/font/google";
+import { Bricolage_Grotesque, Onest } from "next/font/google";
 import { PersistenceStatus } from "@/components/system/persistence-status";
 import { PreferencesSync } from "@/components/system/preferences-sync";
 import { THEME_SCRIPT } from "@/components/system/theme-script";
@@ -12,6 +12,14 @@ const onest = Onest({
   display: "swap",
 });
 
+/** Display face for titles; body text stays in Onest (which also covers Cyrillic). */
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  axes: ["opsz"],
+});
+
 const m = getMessages("me");
 
 export const metadata: Metadata = {
@@ -21,14 +29,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f4f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1513" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#f6f7fb" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={getHtmlLang("me")} className={onest.variable} suppressHydrationWarning>
+    <html lang={getHtmlLang("me")} className={`${onest.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

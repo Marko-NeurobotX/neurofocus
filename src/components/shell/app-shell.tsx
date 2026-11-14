@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useMessages } from "@/data/hooks";
+import { useActiveFocus, useMessages } from "@/data/hooks";
 import { cn } from "@/lib/utils";
 import { ActiveFocusPill } from "./active-focus-pill";
 import { Logo } from "./logo";
@@ -13,11 +13,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const m = useMessages();
   const pathname = usePathname();
   const SettingsIcon = SETTINGS_ITEM.icon;
+  const activeFocus = useActiveFocus();
+
+  // While a focus session is open, the screen drops all navigation: nothing to tap but the task.
+  if (pathname === "/focus" && activeFocus) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-bg">
+        <header className="flex h-16 items-center px-4 md:px-8">
+          <Link href="/dashboard" className="rounded-md opacity-70 transition-opacity hover:opacity-100" aria-label={m.nav.dashboard}>
+            <Logo />
+          </Link>
+        </header>
+        <main id="main" className="flex flex-1 flex-col px-4 pb-10 md:px-8">
+          <div className="mx-auto w-full max-w-[960px]">{children}</div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
       {/* Desktop rail */}
-      <aside className="sticky top-0 hidden h-dvh flex-col justify-between border-r border-line px-5 py-7 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col justify-between border-r border-line bg-surface px-5 py-7 lg:flex">
         <div className="flex flex-col gap-10">
           <Link href="/dashboard" className="w-fit rounded-md px-2">
             <Logo />
@@ -34,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex h-11 items-center gap-3 rounded-[12px] px-3 text-[0.9375rem] font-medium transition-colors duration-[var(--dur)]",
-                        active ? "bg-surface text-ink shadow-lift" : "text-ink-muted hover:bg-surface-2 hover:text-ink",
+                        active ? "bg-accent-soft font-semibold text-ink" : "text-ink-muted hover:bg-surface-2 hover:text-ink",
                       )}
                     >
                       <Icon className={cn("size-[1.15rem]", active && "text-accent")} strokeWidth={1.75} aria-hidden />
@@ -54,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className={cn(
               "flex h-11 items-center gap-3 rounded-[12px] px-3 text-[0.9375rem] font-medium transition-colors duration-[var(--dur)]",
               isActive(pathname, SETTINGS_ITEM.href)
-                ? "bg-surface text-ink shadow-lift"
+                ? "bg-accent-soft font-semibold text-ink"
                 : "text-ink-muted hover:bg-surface-2 hover:text-ink",
             )}
           >
@@ -65,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile / tablet top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/90 px-4 backdrop-blur-md md:px-8 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur-md md:px-8 lg:hidden">
         <Link href="/dashboard" className="rounded-md">
           <Logo />
         </Link>
@@ -92,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile / tablet bottom bar */}
       <nav
         aria-label={m.nav.primary}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur-md pb-safe lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md pb-safe lg:hidden"
       >
         <ul className="mx-auto grid max-w-xl grid-cols-5">
           {NAV_ITEMS.map((item) => {
@@ -111,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span
                     className={cn(
                       "flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-[var(--dur)]",
-                      active && "bg-accent-soft text-accent",
+                      active && "bg-accent-soft text-accent-hover dark:text-accent",
                     )}
                   >
                     <Icon className="size-5" strokeWidth={1.75} aria-hidden />
