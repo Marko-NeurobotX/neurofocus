@@ -67,3 +67,22 @@ describe("helpers", () => {
     expect(deepMerge({ a: { b: 1, c: 2 }, d: 3 }, { a: { b: 9 } })).toEqual({ a: { b: 9, c: 2 }, d: 3 });
   });
 });
+
+import { recommendExercise } from "@/lib/recommend";
+
+describe("exercise recommendation", () => {
+  const now = new Date("2026-11-14T12:00:00.000Z");
+  const res = (exerciseId: string, daysAgo: number, source = "user") =>
+    ({ exerciseId, source, completedAt: new Date(now.getTime() - daysAgo * 86_400_000).toISOString() }) as never;
+
+  it("starts with untried core exercises, ignoring demo data", () => {
+    expect(recommendExercise([], now)).toEqual({ exerciseId: "stroop", reason: "untried" });
+    expect(recommendExercise([res("stroop", 1, "demo")], now)).toEqual({ exerciseId: "stroop", reason: "untried" });
+    expect(recommendExercise([res("stroop", 1)], now).exerciseId).toBe("memory-grid");
+  });
+
+  it("then suggests the category practised longest ago", () => {
+    const all = [res("stroop", 1), res("memory-grid", 6), res("go-no-go", 2), res("visual-search", 3), res("symbol-matching", 4)];
+    expect(recommendExercise(all, now)).toEqual({ exerciseId: "n-back", reason: "stale", category: "memory", days: 6 });
+  });
+});
