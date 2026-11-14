@@ -1,0 +1,3912 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden scoring > flanker adaptive - seed 11 1`] = `
+{
+  "correct": 52,
+  "labels": [
+    "neutral;target=right;spacing=1",
+    "congruent;target=left;spacing=1",
+    "incongruent;target=right;spacing=1",
+    "congruent;target=left;spacing=1",
+    "incongruent;target=left;spacing=1",
+    "congruent;target=left;spacing=1",
+  ],
+  "scored": {
+    "accuracy": 0.8666666666666667,
+    "medianRtMs": 521,
+    "metrics": {
+      "accCongruent": 0.95,
+      "accIncongruent": 0.75,
+      "accuracy": 0.8666666666666667,
+      "finalStep": 2,
+      "interference": 148,
+      "rtCongruent": 505,
+      "rtIncongruent": 653,
+      "rtNeutral": 461,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > flanker adaptive - seed 2026 1`] = `
+{
+  "correct": 55,
+  "labels": [
+    "incongruent;target=left;spacing=1",
+    "neutral;target=right;spacing=1",
+    "congruent;target=right;spacing=1",
+    "incongruent;target=left;spacing=1",
+    "neutral;target=left;spacing=1",
+    "incongruent;target=right;spacing=1",
+  ],
+  "scored": {
+    "accuracy": 0.9166666666666666,
+    "medianRtMs": 530,
+    "metrics": {
+      "accCongruent": 0.9,
+      "accIncongruent": 0.9,
+      "accuracy": 0.9166666666666666,
+      "finalStep": 3,
+      "interference": 74,
+      "rtCongruent": 530,
+      "rtIncongruent": 604,
+      "rtNeutral": 484,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > flanker advanced - seed 11 1`] = `
+{
+  "correct": 52,
+  "labels": [
+    "congruent;target=right;spacing=0.1",
+    "incongruent;target=left;spacing=0.1",
+    "incongruent;target=right;spacing=0.1",
+    "neutral;target=left;spacing=0.1",
+    "incongruent;target=right;spacing=0.1",
+    "neutral;target=left;spacing=0.1",
+  ],
+  "scored": {
+    "accuracy": 0.8666666666666667,
+    "medianRtMs": 533,
+    "metrics": {
+      "accCongruent": 0.9,
+      "accIncongruent": 0.85,
+      "accuracy": 0.8666666666666667,
+      "interference": 129,
+      "rtCongruent": 500,
+      "rtIncongruent": 629,
+      "rtNeutral": 487,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > flanker advanced - seed 2026 1`] = `
+{
+  "correct": 55,
+  "labels": [
+    "congruent;target=left;spacing=0.1",
+    "congruent;target=right;spacing=0.1",
+    "congruent;target=left;spacing=0.1",
+    "incongruent;target=right;spacing=0.1",
+    "congruent;target=left;spacing=0.1",
+    "incongruent;target=right;spacing=0.1",
+  ],
+  "scored": {
+    "accuracy": 0.9166666666666666,
+    "medianRtMs": 533,
+    "metrics": {
+      "accCongruent": 0.85,
+      "accIncongruent": 1,
+      "accuracy": 0.9166666666666666,
+      "interference": 20,
+      "rtCongruent": 528,
+      "rtIncongruent": 548,
+      "rtNeutral": 533,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > flanker beginner - seed 11 1`] = `
+{
+  "correct": 28,
+  "labels": [
+    "congruent;target=right;spacing=1",
+    "incongruent;target=right;spacing=1",
+    "neutral;target=right;spacing=1",
+    "neutral;target=left;spacing=1",
+    "neutral;target=right;spacing=1",
+    "congruent;target=left;spacing=1",
+  ],
+  "scored": {
+    "accuracy": 0.9333333333333333,
+    "medianRtMs": 561,
+    "metrics": {
+      "accCongruent": 1,
+      "accIncongruent": 1,
+      "accuracy": 0.9333333333333333,
+      "interference": 60,
+      "rtCongruent": 511,
+      "rtIncongruent": 571,
+      "rtNeutral": 568,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 30,
+}
+`;
+
+exports[`golden scoring > flanker beginner - seed 2026 1`] = `
+{
+  "correct": 26,
+  "labels": [
+    "neutral;target=left;spacing=1",
+    "incongruent;target=right;spacing=1",
+    "neutral;target=left;spacing=1",
+    "incongruent;target=left;spacing=1",
+    "congruent;target=left;spacing=1",
+    "congruent;target=right;spacing=1",
+  ],
+  "scored": {
+    "accuracy": 0.8666666666666667,
+    "medianRtMs": 505,
+    "metrics": {
+      "accCongruent": 0.8,
+      "accIncongruent": 0.8,
+      "accuracy": 0.8666666666666667,
+      "interference": 11,
+      "rtCongruent": 496,
+      "rtIncongruent": 507,
+      "rtNeutral": 505,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 30,
+}
+`;
+
+exports[`golden scoring > flanker intermediate - seed 11 1`] = `
+{
+  "correct": 40,
+  "labels": [
+    "neutral;target=left;spacing=0.35",
+    "congruent;target=left;spacing=0.35",
+    "neutral;target=right;spacing=0.35",
+    "incongruent;target=right;spacing=0.35",
+    "incongruent;target=left;spacing=0.35",
+    "neutral;target=left;spacing=0.35",
+  ],
+  "scored": {
+    "accuracy": 0.8888888888888888,
+    "medianRtMs": 538,
+    "metrics": {
+      "accCongruent": 0.8,
+      "accIncongruent": 0.9333333333333333,
+      "accuracy": 0.8888888888888888,
+      "interference": 85,
+      "rtCongruent": 509,
+      "rtIncongruent": 594,
+      "rtNeutral": 455,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 45,
+}
+`;
+
+exports[`golden scoring > flanker intermediate - seed 2026 1`] = `
+{
+  "correct": 40,
+  "labels": [
+    "congruent;target=right;spacing=0.35",
+    "incongruent;target=right;spacing=0.35",
+    "neutral;target=right;spacing=0.35",
+    "incongruent;target=right;spacing=0.35",
+    "neutral;target=right;spacing=0.35",
+    "incongruent;target=right;spacing=0.35",
+  ],
+  "scored": {
+    "accuracy": 0.8888888888888888,
+    "medianRtMs": 529,
+    "metrics": {
+      "accCongruent": 0.8666666666666667,
+      "accIncongruent": 0.9333333333333333,
+      "accuracy": 0.8888888888888888,
+      "interference": 97,
+      "rtCongruent": 488,
+      "rtIncongruent": 585,
+      "rtNeutral": 522,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 45,
+}
+`;
+
+exports[`golden scoring > go-no-go adaptive letters seed 11 1`] = `
+{
+  "correct": 69,
+  "labels": [
+    "letters:go",
+    "letters:nogo",
+    "letters:nogo",
+    "letters:go",
+    "letters:go",
+    "letters:nogo",
+  ],
+  "scored": {
+    "accuracy": 0.8625,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8625,
+      "commissionRate": 0.14285714285714285,
+      "commissions": 3,
+      "goProbability": 0.74,
+      "medianGoRt": 492,
+      "omissionRate": 0.06779661016949153,
+      "omissions": 4,
+      "sdGoRt": 81,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go adaptive letters seed 2026 1`] = `
+{
+  "correct": 70,
+  "labels": [
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+  ],
+  "scored": {
+    "accuracy": 0.875,
+    "medianRtMs": 522,
+    "metrics": {
+      "accuracy": 0.875,
+      "commissionRate": 0.08333333333333333,
+      "commissions": 2,
+      "goProbability": 0.7,
+      "medianGoRt": 522,
+      "omissionRate": 0.08928571428571429,
+      "omissions": 5,
+      "sdGoRt": 73,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go adaptive shapes seed 11 1`] = `
+{
+  "correct": 69,
+  "labels": [
+    "shapes:go",
+    "shapes:nogo",
+    "shapes:nogo",
+    "shapes:go",
+    "shapes:go",
+    "shapes:nogo",
+  ],
+  "scored": {
+    "accuracy": 0.8625,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8625,
+      "commissionRate": 0.14285714285714285,
+      "commissions": 3,
+      "goProbability": 0.74,
+      "medianGoRt": 492,
+      "omissionRate": 0.06779661016949153,
+      "omissions": 4,
+      "sdGoRt": 81,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go adaptive shapes seed 2026 1`] = `
+{
+  "correct": 70,
+  "labels": [
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+  ],
+  "scored": {
+    "accuracy": 0.875,
+    "medianRtMs": 522,
+    "metrics": {
+      "accuracy": 0.875,
+      "commissionRate": 0.08333333333333333,
+      "commissions": 2,
+      "goProbability": 0.7,
+      "medianGoRt": 522,
+      "omissionRate": 0.08928571428571429,
+      "omissions": 5,
+      "sdGoRt": 73,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go advanced letters seed 11 1`] = `
+{
+  "correct": 67,
+  "labels": [
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:nogo",
+  ],
+  "scored": {
+    "accuracy": 0.8375,
+    "medianRtMs": 502,
+    "metrics": {
+      "accuracy": 0.8375,
+      "commissionRate": 0.5,
+      "commissions": 6,
+      "goProbability": 0.85,
+      "medianGoRt": 502,
+      "omissionRate": 0.058823529411764705,
+      "omissions": 4,
+      "sdGoRt": 78,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go advanced letters seed 2026 1`] = `
+{
+  "correct": 71,
+  "labels": [
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+  ],
+  "scored": {
+    "accuracy": 0.8875,
+    "medianRtMs": 517,
+    "metrics": {
+      "accuracy": 0.8875,
+      "commissionRate": 0.25,
+      "commissions": 3,
+      "goProbability": 0.85,
+      "medianGoRt": 517,
+      "omissionRate": 0.058823529411764705,
+      "omissions": 4,
+      "sdGoRt": 74,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go advanced shapes seed 11 1`] = `
+{
+  "correct": 67,
+  "labels": [
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:nogo",
+  ],
+  "scored": {
+    "accuracy": 0.8375,
+    "medianRtMs": 502,
+    "metrics": {
+      "accuracy": 0.8375,
+      "commissionRate": 0.5,
+      "commissions": 6,
+      "goProbability": 0.85,
+      "medianGoRt": 502,
+      "omissionRate": 0.058823529411764705,
+      "omissions": 4,
+      "sdGoRt": 78,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go advanced shapes seed 2026 1`] = `
+{
+  "correct": 71,
+  "labels": [
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+  ],
+  "scored": {
+    "accuracy": 0.8875,
+    "medianRtMs": 517,
+    "metrics": {
+      "accuracy": 0.8875,
+      "commissionRate": 0.25,
+      "commissions": 3,
+      "goProbability": 0.85,
+      "medianGoRt": 517,
+      "omissionRate": 0.058823529411764705,
+      "omissions": 4,
+      "sdGoRt": 74,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 80,
+}
+`;
+
+exports[`golden scoring > go-no-go beginner letters seed 11 1`] = `
+{
+  "correct": 37,
+  "labels": [
+    "letters:go",
+    "letters:nogo",
+    "letters:nogo",
+    "letters:nogo",
+    "letters:go",
+    "letters:go",
+  ],
+  "scored": {
+    "accuracy": 0.925,
+    "medianRtMs": 520,
+    "metrics": {
+      "accuracy": 0.925,
+      "commissionRate": 0.0625,
+      "commissions": 1,
+      "goProbability": 0.6,
+      "medianGoRt": 520,
+      "omissionRate": 0.041666666666666664,
+      "omissions": 1,
+      "sdGoRt": 74,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 40,
+}
+`;
+
+exports[`golden scoring > go-no-go beginner letters seed 2026 1`] = `
+{
+  "correct": 35,
+  "labels": [
+    "letters:go",
+    "letters:nogo",
+    "letters:go",
+    "letters:nogo",
+    "letters:go",
+    "letters:go",
+  ],
+  "scored": {
+    "accuracy": 0.875,
+    "medianRtMs": 484,
+    "metrics": {
+      "accuracy": 0.875,
+      "commissionRate": 0.25,
+      "commissions": 4,
+      "goProbability": 0.6,
+      "medianGoRt": 484,
+      "omissionRate": 0,
+      "omissions": 0,
+      "sdGoRt": 80,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 40,
+}
+`;
+
+exports[`golden scoring > go-no-go beginner shapes seed 11 1`] = `
+{
+  "correct": 37,
+  "labels": [
+    "shapes:go",
+    "shapes:nogo",
+    "shapes:nogo",
+    "shapes:nogo",
+    "shapes:go",
+    "shapes:go",
+  ],
+  "scored": {
+    "accuracy": 0.925,
+    "medianRtMs": 520,
+    "metrics": {
+      "accuracy": 0.925,
+      "commissionRate": 0.0625,
+      "commissions": 1,
+      "goProbability": 0.6,
+      "medianGoRt": 520,
+      "omissionRate": 0.041666666666666664,
+      "omissions": 1,
+      "sdGoRt": 74,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 40,
+}
+`;
+
+exports[`golden scoring > go-no-go beginner shapes seed 2026 1`] = `
+{
+  "correct": 35,
+  "labels": [
+    "shapes:go",
+    "shapes:nogo",
+    "shapes:go",
+    "shapes:nogo",
+    "shapes:go",
+    "shapes:go",
+  ],
+  "scored": {
+    "accuracy": 0.875,
+    "medianRtMs": 484,
+    "metrics": {
+      "accuracy": 0.875,
+      "commissionRate": 0.25,
+      "commissions": 4,
+      "goProbability": 0.6,
+      "medianGoRt": 484,
+      "omissionRate": 0,
+      "omissions": 0,
+      "sdGoRt": 80,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 40,
+}
+`;
+
+exports[`golden scoring > go-no-go intermediate letters seed 11 1`] = `
+{
+  "correct": 51,
+  "labels": [
+    "letters:go",
+    "letters:go",
+    "letters:nogo",
+    "letters:go",
+    "letters:go",
+    "letters:go",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 484,
+    "metrics": {
+      "accuracy": 0.85,
+      "commissionRate": 0.13333333333333333,
+      "commissions": 2,
+      "goProbability": 0.75,
+      "medianGoRt": 484,
+      "omissionRate": 0.1111111111111111,
+      "omissions": 5,
+      "sdGoRt": 71,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > go-no-go intermediate letters seed 2026 1`] = `
+{
+  "correct": 53,
+  "labels": [
+    "letters:go",
+    "letters:go",
+    "letters:go",
+    "letters:nogo",
+    "letters:go",
+    "letters:go",
+  ],
+  "scored": {
+    "accuracy": 0.8833333333333333,
+    "medianRtMs": 522,
+    "metrics": {
+      "accuracy": 0.8833333333333333,
+      "commissionRate": 0.13333333333333333,
+      "commissions": 2,
+      "goProbability": 0.75,
+      "medianGoRt": 522,
+      "omissionRate": 0.044444444444444446,
+      "omissions": 2,
+      "sdGoRt": 72,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > go-no-go intermediate shapes seed 11 1`] = `
+{
+  "correct": 51,
+  "labels": [
+    "shapes:go",
+    "shapes:go",
+    "shapes:nogo",
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 484,
+    "metrics": {
+      "accuracy": 0.85,
+      "commissionRate": 0.13333333333333333,
+      "commissions": 2,
+      "goProbability": 0.75,
+      "medianGoRt": 484,
+      "omissionRate": 0.1111111111111111,
+      "omissions": 5,
+      "sdGoRt": 71,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > go-no-go intermediate shapes seed 2026 1`] = `
+{
+  "correct": 53,
+  "labels": [
+    "shapes:go",
+    "shapes:go",
+    "shapes:go",
+    "shapes:nogo",
+    "shapes:go",
+    "shapes:go",
+  ],
+  "scored": {
+    "accuracy": 0.8833333333333333,
+    "medianRtMs": 522,
+    "metrics": {
+      "accuracy": 0.8833333333333333,
+      "commissionRate": 0.13333333333333333,
+      "commissions": 2,
+      "goProbability": 0.75,
+      "medianGoRt": 522,
+      "omissionRate": 0.044444444444444446,
+      "omissions": 2,
+      "sdGoRt": 72,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > memory-grid adaptive forward seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "5-9-1",
+    "3-5-15-14",
+    "11-10-1-4-9",
+    "5-0-8-14-15-6",
+    "1-10-9-8-5-6-13",
+    "6-15-8-11-7-1-10-5",
+  ],
+  "scored": {
+    "accuracy": 0.8850574712643678,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8850574712643678,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 0.7272727272727273,
+      "pos7": 0.2857142857142857,
+      "pos8": 0,
+      "span": 7,
+      "threshold": 6.8,
+      "totalScore": 63,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid adaptive forward seed 2026 1`] = `
+{
+  "correct": 8,
+  "labels": [
+    "1-13-15",
+    "10-5-13-4",
+    "11-0-7-13-14",
+    "9-6-4-14-8-11",
+    "11-14-7-3-0-13-8",
+    "2-10-13-4-5-14",
+  ],
+  "scored": {
+    "accuracy": 0.84,
+    "metrics": {
+      "correctTrials": 8,
+      "itemAccuracy": 0.84,
+      "itemErrors": 0,
+      "orderErrors": 12,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.9230769230769231,
+      "pos5": 0.6363636363636364,
+      "pos6": 0.2857142857142857,
+      "pos7": 0,
+      "span": 6,
+      "threshold": 5.5,
+      "totalScore": 48,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid adaptive pattern seed 11 1`] = `
+{
+  "correct": 14,
+  "labels": [
+    "5-9-1",
+    "3-5-15-14",
+    "11-10-1-4-9",
+    "5-0-8-14-15-6",
+    "1-10-9-8-5-6-13",
+    "6-15-8-11-7-1-10-5",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 14,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos10": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "pos9": 1,
+      "span": 10,
+      "threshold": 9.9,
+      "totalScore": 140,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid adaptive pattern seed 2026 1`] = `
+{
+  "correct": 14,
+  "labels": [
+    "1-13-15",
+    "10-5-13-4",
+    "11-0-7-13-14",
+    "9-6-4-14-8-11",
+    "11-14-7-3-0-13-8",
+    "2-10-13-4-5-14-1-11",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 14,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos10": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "pos9": 1,
+      "span": 10,
+      "threshold": 9.9,
+      "totalScore": 140,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid adaptive reverse seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "5-9-1",
+    "3-5-15-14",
+    "11-10-1-4-9",
+    "5-0-8-14-15-6",
+    "1-10-9-8-5-6-13",
+    "6-15-8-11-7-1-10-5",
+  ],
+  "scored": {
+    "accuracy": 0.8850574712643678,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8850574712643678,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 0.7272727272727273,
+      "pos7": 0.2857142857142857,
+      "pos8": 0,
+      "span": 7,
+      "threshold": 6.8,
+      "totalScore": 63,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid adaptive reverse seed 2026 1`] = `
+{
+  "correct": 8,
+  "labels": [
+    "1-13-15",
+    "10-5-13-4",
+    "11-0-7-13-14",
+    "9-6-4-14-8-11",
+    "11-14-7-3-0-13-8",
+    "2-10-13-4-5-14",
+  ],
+  "scored": {
+    "accuracy": 0.84,
+    "metrics": {
+      "correctTrials": 8,
+      "itemAccuracy": 0.84,
+      "itemErrors": 0,
+      "orderErrors": 12,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.9230769230769231,
+      "pos5": 0.6363636363636364,
+      "pos6": 0.2857142857142857,
+      "pos7": 0,
+      "span": 6,
+      "threshold": 5.5,
+      "totalScore": 48,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid advanced forward seed 11 1`] = `
+{
+  "correct": 6,
+  "labels": [
+    "8-15-1-22",
+    "5-8-23-22",
+    "18-16-2-7-1",
+    "8-1-0-13-22",
+    "1-16-15-13-9-10",
+    "10-24-13-18-11-2",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "metrics": {
+      "correctTrials": 6,
+      "itemAccuracy": 0.9090909090909091,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 0.5,
+      "pos7": 0,
+      "span": 6,
+      "totalScore": 36,
+      "trials": 8,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 8,
+}
+`;
+
+exports[`golden scoring > memory-grid advanced forward seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "2-20-24-23",
+    "15-8-20-6",
+    "18-0-17-11-21",
+    "15-10-7-22-13",
+    "17-21-11-5-0-20",
+    "3-16-21-15-6-8",
+  ],
+  "scored": {
+    "accuracy": 0.8666666666666667,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.8666666666666667,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 0.5,
+      "pos6": 0,
+      "span": 5,
+      "totalScore": 20,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > memory-grid advanced pattern seed 11 1`] = `
+{
+  "correct": 14,
+  "labels": [
+    "8-15-1-22",
+    "5-8-23-22",
+    "18-16-2-7-1",
+    "8-1-0-13-22",
+    "1-16-15-13-9-10",
+    "10-24-13-18-11-2",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 14,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos10": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "pos9": 1,
+      "span": 10,
+      "totalScore": 140,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid advanced pattern seed 2026 1`] = `
+{
+  "correct": 14,
+  "labels": [
+    "2-20-24-23",
+    "15-8-20-6",
+    "18-0-17-11-21",
+    "15-10-7-22-13",
+    "17-21-11-5-0-20",
+    "3-16-21-15-6-8",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 14,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos10": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "pos9": 1,
+      "span": 10,
+      "totalScore": 140,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid advanced reverse seed 11 1`] = `
+{
+  "correct": 6,
+  "labels": [
+    "8-15-1-22",
+    "5-8-23-22",
+    "18-16-2-7-1",
+    "8-1-0-13-22",
+    "1-16-15-13-9-10",
+    "10-24-13-18-11-2",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "metrics": {
+      "correctTrials": 6,
+      "itemAccuracy": 0.9090909090909091,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 0.5,
+      "pos7": 0,
+      "span": 6,
+      "totalScore": 36,
+      "trials": 8,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 8,
+}
+`;
+
+exports[`golden scoring > memory-grid advanced reverse seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "2-20-24-23",
+    "15-8-20-6",
+    "18-0-17-11-21",
+    "15-10-7-22-13",
+    "17-21-11-5-0-20",
+    "3-16-21-15-6-8",
+  ],
+  "scored": {
+    "accuracy": 0.8666666666666667,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.8666666666666667,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 0.5,
+      "pos6": 0,
+      "span": 5,
+      "totalScore": 20,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > memory-grid beginner forward seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "3-5",
+    "1-3",
+    "6-5-0",
+    "3-0-5",
+    "0-5-4-3",
+    "3-8-4-6",
+  ],
+  "scored": {
+    "accuracy": 0.8571428571428571,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8571428571428571,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.9,
+      "pos5": 0.75,
+      "pos6": 0.6666666666666666,
+      "pos7": 0.25,
+      "pos8": 0,
+      "span": 7,
+      "totalScore": 63,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid beginner forward seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "1-7",
+    "5-2",
+    "6-0-4",
+    "5-3-2",
+    "6-7-4-2",
+    "1-5-7-2",
+  ],
+  "scored": {
+    "accuracy": 0.7777777777777778,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.7777777777777778,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 0.5,
+      "pos4": 0,
+      "span": 3,
+      "totalScore": 12,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > memory-grid beginner pattern seed 11 1`] = `
+{
+  "correct": 14,
+  "labels": [
+    "3-5",
+    "1-3",
+    "6-5-0",
+    "3-0-5",
+    "0-5-4-3",
+    "3-8-4-6",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 14,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "span": 8,
+      "totalScore": 112,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid beginner pattern seed 2026 1`] = `
+{
+  "correct": 14,
+  "labels": [
+    "1-7",
+    "5-2",
+    "6-0-4",
+    "5-3-2",
+    "6-7-4-2",
+    "1-5-7-2",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 14,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "span": 8,
+      "totalScore": 112,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid beginner reverse seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "3-5",
+    "1-3",
+    "6-5-0",
+    "3-0-5",
+    "0-5-4-3",
+    "3-8-4-6",
+  ],
+  "scored": {
+    "accuracy": 0.8571428571428571,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8571428571428571,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.9,
+      "pos5": 0.75,
+      "pos6": 0.6666666666666666,
+      "pos7": 0.25,
+      "pos8": 0,
+      "span": 7,
+      "totalScore": 63,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid beginner reverse seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "1-7",
+    "5-2",
+    "6-0-4",
+    "5-3-2",
+    "6-7-4-2",
+    "1-5-7-2",
+  ],
+  "scored": {
+    "accuracy": 0.7777777777777778,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.7777777777777778,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 0.5,
+      "pos4": 0,
+      "span": 3,
+      "totalScore": 12,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > memory-grid intermediate forward seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "5-9-1",
+    "3-5-15",
+    "11-10-1-4",
+    "5-0-8-14",
+    "1-10-9-8-5",
+    "6-15-8-11-7",
+  ],
+  "scored": {
+    "accuracy": 0.8809523809523809,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8809523809523809,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 0.9,
+      "pos6": 0.75,
+      "pos7": 0.6666666666666666,
+      "pos8": 0.25,
+      "pos9": 0,
+      "span": 8,
+      "totalScore": 72,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid intermediate forward seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "1-13-15",
+    "10-5-13",
+    "11-0-7-13",
+    "9-6-4-14",
+    "11-14-7-3-0",
+    "2-10-13-4-5",
+  ],
+  "scored": {
+    "accuracy": 0.8333333333333334,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.8333333333333334,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.5,
+      "pos5": 0,
+      "span": 4,
+      "totalScore": 16,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > memory-grid intermediate pattern seed 11 1`] = `
+{
+  "correct": 16,
+  "labels": [
+    "5-9-1",
+    "3-5-15",
+    "11-10-1-4",
+    "5-0-8-14",
+    "1-10-9-8-5",
+    "6-15-8-11-7",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 16,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos10": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "pos9": 1,
+      "span": 10,
+      "totalScore": 160,
+      "trials": 16,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 16,
+}
+`;
+
+exports[`golden scoring > memory-grid intermediate pattern seed 2026 1`] = `
+{
+  "correct": 16,
+  "labels": [
+    "1-13-15",
+    "10-5-13",
+    "11-0-7-13",
+    "9-6-4-14",
+    "11-14-7-3-0",
+    "2-10-13-4-5",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "metrics": {
+      "correctTrials": 16,
+      "itemAccuracy": 1,
+      "pos1": 1,
+      "pos10": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 1,
+      "pos7": 1,
+      "pos8": 1,
+      "pos9": 1,
+      "span": 10,
+      "totalScore": 160,
+      "trials": 16,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 16,
+}
+`;
+
+exports[`golden scoring > memory-grid intermediate reverse seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "5-9-1",
+    "3-5-15",
+    "11-10-1-4",
+    "5-0-8-14",
+    "1-10-9-8-5",
+    "6-15-8-11-7",
+  ],
+  "scored": {
+    "accuracy": 0.8809523809523809,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8809523809523809,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 0.9,
+      "pos6": 0.75,
+      "pos7": 0.6666666666666666,
+      "pos8": 0.25,
+      "pos9": 0,
+      "span": 8,
+      "totalScore": 72,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > memory-grid intermediate reverse seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "1-13-15",
+    "10-5-13",
+    "11-0-7-13",
+    "9-6-4-14",
+    "11-14-7-3-0",
+    "2-10-13-4-5",
+  ],
+  "scored": {
+    "accuracy": 0.8333333333333334,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.8333333333333334,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.5,
+      "pos5": 0,
+      "span": 4,
+      "totalScore": 16,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > n-back adaptive position seed 11 1`] = `
+{
+  "correct": 68,
+  "labels": [
+    "position=7;n=1",
+    "position=8;n=1",
+    "position=8;n=1",
+    "position=0;n=1",
+    "position=0;n=1",
+    "position=4;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.8,
+    "medianRtMs": 519,
+    "metrics": {
+      "accuracy": 0.8,
+      "correctRejections": 43,
+      "falseAlarmRate": 0.23214285714285715,
+      "falseAlarms": 13,
+      "hitRate": 0.875,
+      "hits": 21,
+      "maxN": 2,
+      "meanN": 1.75,
+      "medianHitRt": 519,
+      "misses": 3,
+    },
+    "primaryMetric": "meanN",
+  },
+  "trials": 87,
+}
+`;
+
+exports[`golden scoring > n-back adaptive position seed 2026 1`] = `
+{
+  "correct": 73,
+  "labels": [
+    "position=8;n=1",
+    "position=1;n=1",
+    "position=3;n=1",
+    "position=3;n=1",
+    "position=1;n=1",
+    "position=6;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.825,
+    "medianRtMs": 501,
+    "metrics": {
+      "accuracy": 0.825,
+      "correctRejections": 46,
+      "falseAlarmRate": 0.17857142857142858,
+      "falseAlarms": 10,
+      "hitRate": 0.9090909090909091,
+      "hits": 20,
+      "maxN": 3,
+      "meanN": 1.75,
+      "medianHitRt": 501,
+      "misses": 2,
+    },
+    "primaryMetric": "meanN",
+  },
+  "trials": 87,
+}
+`;
+
+exports[`golden scoring > n-back adaptive symbol seed 11 1`] = `
+{
+  "correct": 68,
+  "labels": [
+    "symbol=6;n=1",
+    "symbol=7;n=1",
+    "symbol=7;n=1",
+    "symbol=0;n=1",
+    "symbol=0;n=1",
+    "symbol=3;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.8,
+    "medianRtMs": 519,
+    "metrics": {
+      "accuracy": 0.8,
+      "correctRejections": 43,
+      "falseAlarmRate": 0.23214285714285715,
+      "falseAlarms": 13,
+      "hitRate": 0.875,
+      "hits": 21,
+      "maxN": 2,
+      "meanN": 1.75,
+      "medianHitRt": 519,
+      "misses": 3,
+    },
+    "primaryMetric": "meanN",
+  },
+  "trials": 87,
+}
+`;
+
+exports[`golden scoring > n-back adaptive symbol seed 2026 1`] = `
+{
+  "correct": 73,
+  "labels": [
+    "symbol=7;n=1",
+    "symbol=1;n=1",
+    "symbol=3;n=1",
+    "symbol=3;n=1",
+    "symbol=1;n=1",
+    "symbol=5;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.825,
+    "medianRtMs": 501,
+    "metrics": {
+      "accuracy": 0.825,
+      "correctRejections": 46,
+      "falseAlarmRate": 0.17857142857142858,
+      "falseAlarms": 10,
+      "hitRate": 0.9090909090909091,
+      "hits": 20,
+      "maxN": 3,
+      "meanN": 1.75,
+      "medianHitRt": 501,
+      "misses": 2,
+    },
+    "primaryMetric": "meanN",
+  },
+  "trials": 87,
+}
+`;
+
+exports[`golden scoring > n-back advanced position seed 11 1`] = `
+{
+  "correct": 39,
+  "labels": [
+    "position=2;n=3",
+    "position=4;n=3",
+    "position=1;n=3",
+    "position=3;n=3",
+    "position=7;n=3",
+    "position=4;n=3",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 477,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 23,
+      "falseAlarmRate": 0.17857142857142858,
+      "falseAlarms": 5,
+      "hitRate": 0.9166666666666666,
+      "hits": 11,
+      "maxN": 3,
+      "meanN": 3,
+      "medianHitRt": 477,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 46,
+}
+`;
+
+exports[`golden scoring > n-back advanced position seed 2026 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "position=4;n=3",
+    "position=0;n=3",
+    "position=3;n=3",
+    "position=6;n=3",
+    "position=2;n=3",
+    "position=1;n=3",
+  ],
+  "scored": {
+    "accuracy": 0.825,
+    "medianRtMs": 545,
+    "metrics": {
+      "accuracy": 0.825,
+      "correctRejections": 22,
+      "falseAlarmRate": 0.21428571428571427,
+      "falseAlarms": 6,
+      "hitRate": 0.9166666666666666,
+      "hits": 11,
+      "maxN": 3,
+      "meanN": 3,
+      "medianHitRt": 545,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 46,
+}
+`;
+
+exports[`golden scoring > n-back advanced symbol seed 11 1`] = `
+{
+  "correct": 39,
+  "labels": [
+    "symbol=2;n=3",
+    "symbol=4;n=3",
+    "symbol=1;n=3",
+    "symbol=3;n=3",
+    "symbol=6;n=3",
+    "symbol=3;n=3",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 477,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 23,
+      "falseAlarmRate": 0.17857142857142858,
+      "falseAlarms": 5,
+      "hitRate": 0.9166666666666666,
+      "hits": 11,
+      "maxN": 3,
+      "meanN": 3,
+      "medianHitRt": 477,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 46,
+}
+`;
+
+exports[`golden scoring > n-back advanced symbol seed 2026 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "symbol=4;n=3",
+    "symbol=0;n=3",
+    "symbol=3;n=3",
+    "symbol=5;n=3",
+    "symbol=2;n=3",
+    "symbol=0;n=3",
+  ],
+  "scored": {
+    "accuracy": 0.825,
+    "medianRtMs": 545,
+    "metrics": {
+      "accuracy": 0.825,
+      "correctRejections": 22,
+      "falseAlarmRate": 0.21428571428571427,
+      "falseAlarms": 6,
+      "hitRate": 0.9166666666666666,
+      "hits": 11,
+      "maxN": 3,
+      "meanN": 3,
+      "medianHitRt": 545,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 46,
+}
+`;
+
+exports[`golden scoring > n-back beginner position seed 11 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "position=2;n=1",
+    "position=4;n=1",
+    "position=1;n=1",
+    "position=2;n=1",
+    "position=2;n=1",
+    "position=7;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.9,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.9,
+      "correctRejections": 25,
+      "falseAlarmRate": 0.10714285714285714,
+      "falseAlarms": 3,
+      "hitRate": 0.9166666666666666,
+      "hits": 11,
+      "maxN": 1,
+      "meanN": 1,
+      "medianHitRt": 492,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 42,
+}
+`;
+
+exports[`golden scoring > n-back beginner position seed 2026 1`] = `
+{
+  "correct": 36,
+  "labels": [
+    "position=4;n=1",
+    "position=0;n=1",
+    "position=3;n=1",
+    "position=6;n=1",
+    "position=6;n=1",
+    "position=6;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 424,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 22,
+      "falseAlarmRate": 0.21428571428571427,
+      "falseAlarms": 6,
+      "hitRate": 1,
+      "hits": 12,
+      "maxN": 1,
+      "meanN": 1,
+      "medianHitRt": 424,
+      "misses": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 42,
+}
+`;
+
+exports[`golden scoring > n-back beginner symbol seed 11 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "symbol=2;n=1",
+    "symbol=4;n=1",
+    "symbol=1;n=1",
+    "symbol=2;n=1",
+    "symbol=2;n=1",
+    "symbol=6;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.9,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.9,
+      "correctRejections": 25,
+      "falseAlarmRate": 0.10714285714285714,
+      "falseAlarms": 3,
+      "hitRate": 0.9166666666666666,
+      "hits": 11,
+      "maxN": 1,
+      "meanN": 1,
+      "medianHitRt": 492,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 42,
+}
+`;
+
+exports[`golden scoring > n-back beginner symbol seed 2026 1`] = `
+{
+  "correct": 36,
+  "labels": [
+    "symbol=4;n=1",
+    "symbol=0;n=1",
+    "symbol=3;n=1",
+    "symbol=5;n=1",
+    "symbol=5;n=1",
+    "symbol=5;n=1",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 424,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 22,
+      "falseAlarmRate": 0.21428571428571427,
+      "falseAlarms": 6,
+      "hitRate": 1,
+      "hits": 12,
+      "maxN": 1,
+      "meanN": 1,
+      "medianHitRt": 424,
+      "misses": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 42,
+}
+`;
+
+exports[`golden scoring > n-back intermediate position seed 11 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "position=2;n=2",
+    "position=4;n=2",
+    "position=1;n=2",
+    "position=2;n=2",
+    "position=7;n=2",
+    "position=2;n=2",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 490,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 22,
+      "falseAlarmRate": 0.21428571428571427,
+      "falseAlarms": 6,
+      "hitRate": 1,
+      "hits": 12,
+      "maxN": 2,
+      "meanN": 2,
+      "medianHitRt": 490,
+      "misses": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 44,
+}
+`;
+
+exports[`golden scoring > n-back intermediate position seed 2026 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "position=4;n=2",
+    "position=0;n=2",
+    "position=3;n=2",
+    "position=6;n=2",
+    "position=2;n=2",
+    "position=6;n=2",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 521,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 25,
+      "falseAlarmRate": 0.10714285714285714,
+      "falseAlarms": 3,
+      "hitRate": 0.9,
+      "hits": 9,
+      "maxN": 2,
+      "meanN": 2,
+      "medianHitRt": 521,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 44,
+}
+`;
+
+exports[`golden scoring > n-back intermediate symbol seed 11 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "symbol=2;n=2",
+    "symbol=4;n=2",
+    "symbol=1;n=2",
+    "symbol=2;n=2",
+    "symbol=6;n=2",
+    "symbol=2;n=2",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 490,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 22,
+      "falseAlarmRate": 0.21428571428571427,
+      "falseAlarms": 6,
+      "hitRate": 1,
+      "hits": 12,
+      "maxN": 2,
+      "meanN": 2,
+      "medianHitRt": 490,
+      "misses": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 44,
+}
+`;
+
+exports[`golden scoring > n-back intermediate symbol seed 2026 1`] = `
+{
+  "correct": 38,
+  "labels": [
+    "symbol=4;n=2",
+    "symbol=0;n=2",
+    "symbol=3;n=2",
+    "symbol=5;n=2",
+    "symbol=2;n=2",
+    "symbol=5;n=2",
+  ],
+  "scored": {
+    "accuracy": 0.85,
+    "medianRtMs": 521,
+    "metrics": {
+      "accuracy": 0.85,
+      "correctRejections": 25,
+      "falseAlarmRate": 0.10714285714285714,
+      "falseAlarms": 3,
+      "hitRate": 0.9,
+      "hits": 9,
+      "maxN": 2,
+      "meanN": 2,
+      "medianHitRt": 521,
+      "misses": 1,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 44,
+}
+`;
+
+exports[`golden scoring > pattern-recognition adaptive - seed 11 1`] = `
+{
+  "correct": 12,
+  "labels": [
+    "item=0;rules=shape:column",
+    "item=1;rules=count:distribution",
+    "item=2;rules=shape:column,count:column",
+    "item=3;rules=tone:column,shape:row",
+    "item=4;rules=tone:row,count:row,shape:row",
+    "item=5;rules=shape:row,tone:distribution,count:row",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 523,
+    "metrics": {
+      "acc1": 1,
+      "acc2": 1,
+      "acc3": 1,
+      "accuracy": 1,
+      "itemsCorrect": 12,
+      "medianSolveMs": 523,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 12,
+}
+`;
+
+exports[`golden scoring > pattern-recognition adaptive - seed 2026 1`] = `
+{
+  "correct": 12,
+  "labels": [
+    "item=0;rules=tone:distribution",
+    "item=1;rules=tone:distribution",
+    "item=2;rules=count:distribution,shape:row",
+    "item=3;rules=tone:column,shape:distribution",
+    "item=4;rules=shape:row,count:column,tone:column",
+    "item=5;rules=tone:distribution,count:row,shape:column",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 462,
+    "metrics": {
+      "acc1": 1,
+      "acc2": 1,
+      "acc3": 1,
+      "accuracy": 1,
+      "itemsCorrect": 12,
+      "medianSolveMs": 462,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 12,
+}
+`;
+
+exports[`golden scoring > pattern-recognition advanced - seed 11 1`] = `
+{
+  "correct": 12,
+  "labels": [
+    "item=0;rules=shape:column,tone:distribution,count:distribution",
+    "item=1;rules=count:distribution,tone:distribution,shape:column",
+    "item=2;rules=shape:column,count:column,tone:column",
+    "item=3;rules=tone:column,shape:row,count:distribution",
+    "item=4;rules=tone:row,count:row,shape:row",
+    "item=5;rules=shape:row,tone:distribution,count:row",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 523,
+    "metrics": {
+      "acc3": 1,
+      "accuracy": 1,
+      "itemsCorrect": 12,
+      "medianSolveMs": 523,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 12,
+}
+`;
+
+exports[`golden scoring > pattern-recognition advanced - seed 2026 1`] = `
+{
+  "correct": 12,
+  "labels": [
+    "item=0;rules=tone:distribution,count:distribution,shape:distribution",
+    "item=1;rules=tone:distribution,shape:column,count:column",
+    "item=2;rules=count:distribution,shape:row,tone:distribution",
+    "item=3;rules=tone:column,shape:distribution,count:row",
+    "item=4;rules=shape:row,count:column,tone:column",
+    "item=5;rules=tone:distribution,count:row,shape:column",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 462,
+    "metrics": {
+      "acc3": 1,
+      "accuracy": 1,
+      "itemsCorrect": 12,
+      "medianSolveMs": 462,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 12,
+}
+`;
+
+exports[`golden scoring > pattern-recognition beginner - seed 11 1`] = `
+{
+  "correct": 8,
+  "labels": [
+    "item=0;rules=shape:column",
+    "item=1;rules=count:distribution",
+    "item=2;rules=shape:column",
+    "item=3;rules=tone:column",
+    "item=4;rules=tone:row",
+    "item=5;rules=shape:row",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 523,
+    "metrics": {
+      "acc1": 1,
+      "accuracy": 1,
+      "itemsCorrect": 8,
+      "medianSolveMs": 523,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 8,
+}
+`;
+
+exports[`golden scoring > pattern-recognition beginner - seed 2026 1`] = `
+{
+  "correct": 8,
+  "labels": [
+    "item=0;rules=tone:distribution",
+    "item=1;rules=tone:distribution",
+    "item=2;rules=count:distribution",
+    "item=3;rules=tone:column",
+    "item=4;rules=shape:row",
+    "item=5;rules=tone:distribution",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 462,
+    "metrics": {
+      "acc1": 1,
+      "accuracy": 1,
+      "itemsCorrect": 8,
+      "medianSolveMs": 462,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 8,
+}
+`;
+
+exports[`golden scoring > pattern-recognition intermediate - seed 11 1`] = `
+{
+  "correct": 10,
+  "labels": [
+    "item=0;rules=shape:column,tone:distribution",
+    "item=1;rules=count:distribution,tone:distribution",
+    "item=2;rules=shape:column,count:column",
+    "item=3;rules=tone:column,shape:row",
+    "item=4;rules=tone:row,count:row",
+    "item=5;rules=shape:row,tone:distribution",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 523,
+    "metrics": {
+      "acc2": 1,
+      "accuracy": 1,
+      "itemsCorrect": 10,
+      "medianSolveMs": 523,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 10,
+}
+`;
+
+exports[`golden scoring > pattern-recognition intermediate - seed 2026 1`] = `
+{
+  "correct": 10,
+  "labels": [
+    "item=0;rules=tone:distribution,count:distribution",
+    "item=1;rules=tone:distribution,shape:column",
+    "item=2;rules=count:distribution,shape:row",
+    "item=3;rules=tone:column,shape:distribution",
+    "item=4;rules=shape:row,count:column",
+    "item=5;rules=tone:distribution,count:row",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 462,
+    "metrics": {
+      "acc2": 1,
+      "accuracy": 1,
+      "itemsCorrect": 10,
+      "medianSolveMs": 462,
+      "timeouts": 0,
+    },
+    "primaryMetric": "accuracy",
+  },
+  "trials": 10,
+}
+`;
+
+exports[`golden scoring > rule-shift advanced - seed 11 1`] = `
+{
+  "correct": 52,
+  "labels": [
+    "color=2;shape=0;count=3;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+    "color=3;shape=0;count=1;rule=color;prev=-",
+    "color=3;shape=2;count=0;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+    "color=0;shape=3;count=2;rule=shape;prev=color",
+  ],
+  "scored": {
+    "accuracy": 0.8666666666666667,
+    "metrics": {
+      "accuracy": 0.8666666666666667,
+      "categories": 7,
+      "failureToMaintainSet": 0,
+      "otherErrors": 8,
+      "perseverativeErrors": 0,
+      "trials": 60,
+      "trialsToFirstCategory": 5,
+    },
+    "primaryMetric": "categories",
+  },
+  "trials": 60,
+}
+`;
+
+exports[`golden scoring > rule-shift advanced - seed 2026 1`] = `
+{
+  "correct": 50,
+  "labels": [
+    "color=3;shape=1;count=2;rule=color;prev=-",
+    "color=3;shape=1;count=0;rule=color;prev=-",
+    "color=3;shape=1;count=0;rule=color;prev=-",
+    "color=3;shape=0;count=1;rule=color;prev=-",
+    "color=1;shape=0;count=3;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=shape;prev=color",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "metrics": {
+      "accuracy": 0.9090909090909091,
+      "categories": 8,
+      "failureToMaintainSet": 0,
+      "otherErrors": 5,
+      "perseverativeErrors": 0,
+      "trials": 55,
+      "trialsToFirstCategory": 5,
+    },
+    "primaryMetric": "categories",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > rule-shift beginner - seed 11 1`] = `
+{
+  "correct": 33,
+  "labels": [
+    "color=2;shape=0;count=3;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+    "color=3;shape=0;count=1;rule=color;prev=-",
+    "color=3;shape=2;count=0;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+    "color=0;shape=3;count=2;rule=color;prev=-",
+  ],
+  "scored": {
+    "accuracy": 0.9428571428571428,
+    "metrics": {
+      "accuracy": 0.9428571428571428,
+      "categories": 5,
+      "failureToMaintainSet": 0,
+      "otherErrors": 2,
+      "perseverativeErrors": 0,
+      "trials": 35,
+      "trialsToFirstCategory": 6,
+    },
+    "primaryMetric": "categories",
+  },
+  "trials": 35,
+}
+`;
+
+exports[`golden scoring > rule-shift beginner - seed 2026 1`] = `
+{
+  "correct": 32,
+  "labels": [
+    "color=3;shape=1;count=2;rule=color;prev=-",
+    "color=3;shape=1;count=0;rule=color;prev=-",
+    "color=3;shape=1;count=0;rule=color;prev=-",
+    "color=3;shape=0;count=1;rule=color;prev=-",
+    "color=1;shape=0;count=3;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+  ],
+  "scored": {
+    "accuracy": 0.8888888888888888,
+    "metrics": {
+      "accuracy": 0.8888888888888888,
+      "categories": 4,
+      "failureToMaintainSet": 0,
+      "otherErrors": 4,
+      "perseverativeErrors": 0,
+      "trials": 36,
+      "trialsToFirstCategory": 6,
+    },
+    "primaryMetric": "categories",
+  },
+  "trials": 36,
+}
+`;
+
+exports[`golden scoring > rule-shift intermediate - seed 11 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "color=2;shape=0;count=3;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+    "color=3;shape=0;count=1;rule=color;prev=-",
+    "color=3;shape=2;count=0;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+    "color=0;shape=3;count=2;rule=color;prev=-",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "categories": 3,
+      "failureToMaintainSet": 2,
+      "otherErrors": 5,
+      "perseverativeErrors": 0,
+      "trials": 48,
+      "trialsToFirstCategory": 8,
+    },
+    "primaryMetric": "categories",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > rule-shift intermediate - seed 2026 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "color=3;shape=1;count=2;rule=color;prev=-",
+    "color=3;shape=1;count=0;rule=color;prev=-",
+    "color=3;shape=1;count=0;rule=color;prev=-",
+    "color=3;shape=0;count=1;rule=color;prev=-",
+    "color=1;shape=0;count=3;rule=color;prev=-",
+    "color=3;shape=2;count=1;rule=color;prev=-",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "categories": 4,
+      "failureToMaintainSet": 1,
+      "otherErrors": 5,
+      "perseverativeErrors": 0,
+      "trials": 48,
+      "trialsToFirstCategory": 8,
+    },
+    "primaryMetric": "categories",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > sequence-recall adaptive - seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "2-3-0-5",
+    "1-2-5-3-0",
+    "4-3-0-1-5-2",
+    "2-0-3-5-2-1-0",
+    "0-3-2-4-1-5",
+    "2-5-3-4-2-0-4",
+  ],
+  "scored": {
+    "accuracy": 0.8850574712643678,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8850574712643678,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 0.9230769230769231,
+      "pos6": 0.6363636363636364,
+      "pos7": 0.3333333333333333,
+      "span": 7,
+      "threshold": 6.5,
+      "totalScore": 63,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > sequence-recall adaptive - seed 2026 1`] = `
+{
+  "correct": 7,
+  "labels": [
+    "0-4-5-1",
+    "3-1-4-0-5",
+    "4-0-2-5",
+    "3-2-1-5-4",
+    "4-5-2-1-0-3",
+    "0-3-5-1-2",
+  ],
+  "scored": {
+    "accuracy": 0.7846153846153846,
+    "metrics": {
+      "correctTrials": 7,
+      "itemAccuracy": 0.7846153846153846,
+      "itemErrors": 0,
+      "orderErrors": 14,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 0.9285714285714286,
+      "pos4": 0.6153846153846154,
+      "pos5": 0.25,
+      "pos6": 0,
+      "span": 5,
+      "threshold": 4.5,
+      "totalScore": 35,
+      "trials": 14,
+    },
+    "primaryMetric": "threshold",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > sequence-recall advanced - seed 11 1`] = `
+{
+  "correct": 5,
+  "labels": [
+    "3-5-0-8-7",
+    "1-3-8-5-4",
+    "6-5-0-2-1-7",
+    "3-0-5-8-1-2",
+    "0-5-4-3-7-2-1",
+    "3-8-4-6-1-5-0",
+  ],
+  "scored": {
+    "accuracy": 0.8846153846153846,
+    "metrics": {
+      "correctTrials": 5,
+      "itemAccuracy": 0.8846153846153846,
+      "itemErrors": 0,
+      "orderErrors": 6,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 0.8333333333333334,
+      "pos7": 0.25,
+      "pos8": 0,
+      "span": 7,
+      "totalScore": 35,
+      "trials": 8,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 8,
+}
+`;
+
+exports[`golden scoring > sequence-recall advanced - seed 2026 1`] = `
+{
+  "correct": 3,
+  "labels": [
+    "1-7-8-0-4",
+    "5-2-7-0-8",
+    "6-0-4-7-8-5",
+    "5-3-2-7-4-6",
+    "6-7-4-2-0-8-3",
+    "1-5-7-2-3-0-8",
+  ],
+  "scored": {
+    "accuracy": 0.8333333333333334,
+    "metrics": {
+      "correctTrials": 3,
+      "itemAccuracy": 0.8333333333333334,
+      "itemErrors": 0,
+      "orderErrors": 6,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.8333333333333334,
+      "pos5": 0.8333333333333334,
+      "pos6": 0.5,
+      "pos7": 0,
+      "span": 6,
+      "totalScore": 18,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > sequence-recall beginner - seed 11 1`] = `
+{
+  "correct": 9,
+  "labels": [
+    "1-2-0",
+    "0-1-3",
+    "2-0-1-3",
+    "1-0-2-3",
+    "0-2-1-3-1",
+    "1-3-2-1-0",
+  ],
+  "scored": {
+    "accuracy": 0.8809523809523809,
+    "metrics": {
+      "correctTrials": 9,
+      "itemAccuracy": 0.8809523809523809,
+      "itemErrors": 0,
+      "orderErrors": 10,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 0.9,
+      "pos6": 0.75,
+      "pos7": 0.6666666666666666,
+      "pos8": 0.25,
+      "pos9": 0,
+      "span": 8,
+      "totalScore": 72,
+      "trials": 14,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 14,
+}
+`;
+
+exports[`golden scoring > sequence-recall beginner - seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "0-3-1",
+    "2-1-3",
+    "2-0-1-3",
+    "2-1-3-0",
+    "2-3-1-0-3",
+    "0-2-3-2-1",
+  ],
+  "scored": {
+    "accuracy": 0.8333333333333334,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.8333333333333334,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 0.5,
+      "pos5": 0,
+      "span": 4,
+      "totalScore": 16,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > sequence-recall intermediate - seed 11 1`] = `
+{
+  "correct": 6,
+  "labels": [
+    "2-3-0-5",
+    "1-2-5-3",
+    "4-3-0-1-5",
+    "2-0-3-5-1",
+    "0-3-2-4-1-5",
+    "2-5-3-4-0-1",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "metrics": {
+      "correctTrials": 6,
+      "itemAccuracy": 0.9090909090909091,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 1,
+      "pos6": 0.5,
+      "pos7": 0,
+      "span": 6,
+      "totalScore": 36,
+      "trials": 8,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 8,
+}
+`;
+
+exports[`golden scoring > sequence-recall intermediate - seed 2026 1`] = `
+{
+  "correct": 4,
+  "labels": [
+    "0-4-5-1",
+    "3-1-4-0",
+    "4-0-2-5-3",
+    "3-2-1-5-4",
+    "4-5-2-1-0-3",
+    "0-3-5-1-2-4",
+  ],
+  "scored": {
+    "accuracy": 0.8666666666666667,
+    "metrics": {
+      "correctTrials": 4,
+      "itemAccuracy": 0.8666666666666667,
+      "itemErrors": 0,
+      "orderErrors": 4,
+      "pos1": 1,
+      "pos2": 1,
+      "pos3": 1,
+      "pos4": 1,
+      "pos5": 0.5,
+      "pos6": 0,
+      "span": 5,
+      "totalScore": 20,
+      "trials": 6,
+    },
+    "primaryMetric": "span",
+  },
+  "trials": 6,
+}
+`;
+
+exports[`golden scoring > stroop adaptive - seed 11 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "word=red;ink=green",
+    "word=XXXX;ink=red",
+    "word=red;ink=red",
+    "word=XXXX;ink=yellow",
+    "word=XXXX;ink=green",
+    "word=blue;ink=red",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 537,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "errorsIncongruent": 1,
+      "facilitation": 5,
+      "interference": 80,
+      "maxColors": 6,
+      "medianColors": 6,
+      "rtCongruent": 492,
+      "rtIncongruent": 577,
+      "rtNeutral": 497,
+      "timeouts": 3,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > stroop adaptive - seed 2026 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "word=yellow;ink=yellow",
+    "word=red;ink=green",
+    "word=XXXX;ink=yellow",
+    "word=red;ink=red",
+    "word=green;ink=green",
+    "word=XXXX;ink=blue",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 521,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "errorsIncongruent": 2,
+      "facilitation": -45,
+      "interference": 160,
+      "maxColors": 6,
+      "medianColors": 6,
+      "rtCongruent": 509,
+      "rtIncongruent": 624,
+      "rtNeutral": 464,
+      "timeouts": 2,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > stroop advanced - seed 11 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "word=yellow;ink=yellow",
+    "word=XXXX;ink=yellow",
+    "word=red;ink=red",
+    "word=orange;ink=orange",
+    "word=green;ink=yellow",
+    "word=green;ink=red",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 539,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "errorsIncongruent": 1,
+      "facilitation": -4,
+      "interference": 145,
+      "rtCongruent": 468,
+      "rtIncongruent": 609,
+      "rtNeutral": 464,
+      "timeouts": 3,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > stroop advanced - seed 2026 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "word=XXXX;ink=purple",
+    "word=blue;ink=blue",
+    "word=purple;ink=orange",
+    "word=XXXX;ink=blue",
+    "word=yellow;ink=yellow",
+    "word=XXXX;ink=blue",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 532,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "errorsIncongruent": 2,
+      "facilitation": -27,
+      "interference": 96,
+      "rtCongruent": 532,
+      "rtIncongruent": 601,
+      "rtNeutral": 505,
+      "timeouts": 2,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > stroop beginner - seed 11 1`] = `
+{
+  "correct": 24,
+  "labels": [
+    "word=red;ink=green",
+    "word=blue;ink=blue",
+    "word=blue;ink=red",
+    "word=green;ink=green",
+    "word=XXXX;ink=green",
+    "word=blue;ink=green",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 539,
+    "metrics": {
+      "accuracy": 1,
+      "errorsIncongruent": 0,
+      "facilitation": 60,
+      "interference": 85,
+      "rtCongruent": 483,
+      "rtIncongruent": 628,
+      "rtNeutral": 543,
+      "timeouts": 0,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 24,
+}
+`;
+
+exports[`golden scoring > stroop beginner - seed 2026 1`] = `
+{
+  "correct": 22,
+  "labels": [
+    "word=green;ink=blue",
+    "word=red;ink=blue",
+    "word=red;ink=green",
+    "word=green;ink=green",
+    "word=blue;ink=red",
+    "word=XXXX;ink=blue",
+  ],
+  "scored": {
+    "accuracy": 0.9166666666666666,
+    "medianRtMs": 509,
+    "metrics": {
+      "accuracy": 0.9166666666666666,
+      "errorsIncongruent": 1,
+      "facilitation": 63,
+      "interference": 20,
+      "rtCongruent": 436,
+      "rtIncongruent": 519,
+      "rtNeutral": 499,
+      "timeouts": 0,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 24,
+}
+`;
+
+exports[`golden scoring > stroop intermediate - seed 11 1`] = `
+{
+  "correct": 33,
+  "labels": [
+    "word=red;ink=yellow",
+    "word=XXXX;ink=blue",
+    "word=blue;ink=yellow",
+    "word=XXXX;ink=yellow",
+    "word=green;ink=red",
+    "word=blue;ink=blue",
+  ],
+  "scored": {
+    "accuracy": 0.9166666666666666,
+    "medianRtMs": 541,
+    "metrics": {
+      "accuracy": 0.9166666666666666,
+      "errorsIncongruent": 2,
+      "facilitation": 48,
+      "interference": 99,
+      "rtCongruent": 464,
+      "rtIncongruent": 611,
+      "rtNeutral": 512,
+      "timeouts": 2,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 36,
+}
+`;
+
+exports[`golden scoring > stroop intermediate - seed 2026 1`] = `
+{
+  "correct": 32,
+  "labels": [
+    "word=green;ink=blue",
+    "word=yellow;ink=blue",
+    "word=green;ink=yellow",
+    "word=XXXX;ink=yellow",
+    "word=red;ink=blue",
+    "word=XXXX;ink=blue",
+  ],
+  "scored": {
+    "accuracy": 0.8888888888888888,
+    "medianRtMs": 511,
+    "metrics": {
+      "accuracy": 0.8888888888888888,
+      "errorsIncongruent": 2,
+      "facilitation": 92,
+      "interference": 65,
+      "rtCongruent": 417,
+      "rtIncongruent": 574,
+      "rtNeutral": 509,
+      "timeouts": 1,
+    },
+    "primaryMetric": "interference",
+  },
+  "trials": 36,
+}
+`;
+
+exports[`golden scoring > sustained-attention advanced - seed 11 1`] = `
+{
+  "correct": 182,
+  "labels": [
+    "digit=7",
+    "digit=9",
+    "digit=3",
+    "digit=2",
+    "digit=8",
+    "digit=6",
+  ],
+  "scored": {
+    "accuracy": 0.8088888888888889,
+    "medianRtMs": 502,
+    "metrics": {
+      "accuracy": 0.8088888888888889,
+      "commissionRate": 0.24,
+      "commissions": 6,
+      "medianGoRt": 502,
+      "omissions": 21,
+      "preCorrectRt": 493,
+      "preErrorRt": 485,
+      "rtCv": 0.14,
+      "rtQ1": 497,
+      "rtQ2": 497,
+      "rtQ3": 519,
+      "rtQ4": 496,
+      "vigilanceChange": -1,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 225,
+}
+`;
+
+exports[`golden scoring > sustained-attention advanced - seed 2026 1`] = `
+{
+  "correct": 194,
+  "labels": [
+    "digit=9",
+    "digit=4",
+    "digit=3",
+    "digit=1",
+    "digit=5",
+    "digit=6",
+  ],
+  "scored": {
+    "accuracy": 0.8622222222222222,
+    "medianRtMs": 499,
+    "metrics": {
+      "accuracy": 0.8622222222222222,
+      "commissionRate": 0.2,
+      "commissions": 5,
+      "medianGoRt": 499,
+      "omissions": 14,
+      "preCorrectRt": 492,
+      "preErrorRt": 513,
+      "rtCv": 0.15,
+      "rtQ1": 513,
+      "rtQ2": 508,
+      "rtQ3": 468,
+      "rtQ4": 511,
+      "vigilanceChange": -2,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 225,
+}
+`;
+
+exports[`golden scoring > sustained-attention beginner - seed 11 1`] = `
+{
+  "correct": 48,
+  "labels": [
+    "digit=7",
+    "digit=9",
+    "digit=3",
+    "digit=2",
+    "digit=8",
+    "digit=6",
+  ],
+  "scored": {
+    "accuracy": 0.8888888888888888,
+    "medianRtMs": 497,
+    "metrics": {
+      "accuracy": 0.8888888888888888,
+      "commissionRate": 0.16666666666666666,
+      "commissions": 1,
+      "medianGoRt": 497,
+      "omissions": 3,
+      "rtCv": 0.14,
+      "rtQ1": 523,
+      "rtQ2": 500,
+      "rtQ3": 490,
+      "rtQ4": 453,
+      "vigilanceChange": -70,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 54,
+}
+`;
+
+exports[`golden scoring > sustained-attention beginner - seed 2026 1`] = `
+{
+  "correct": 49,
+  "labels": [
+    "digit=9",
+    "digit=4",
+    "digit=3",
+    "digit=1",
+    "digit=5",
+    "digit=6",
+  ],
+  "scored": {
+    "accuracy": 0.9074074074074074,
+    "medianRtMs": 521,
+    "metrics": {
+      "accuracy": 0.9074074074074074,
+      "commissionRate": 0.3333333333333333,
+      "commissions": 2,
+      "medianGoRt": 521,
+      "omissions": 1,
+      "preCorrectRt": 488,
+      "preErrorRt": 529,
+      "rtCv": 0.15,
+      "rtQ1": 433,
+      "rtQ2": 484,
+      "rtQ3": 535,
+      "rtQ4": 543,
+      "vigilanceChange": 110,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 54,
+}
+`;
+
+exports[`golden scoring > sustained-attention intermediate - seed 11 1`] = `
+{
+  "correct": 91,
+  "labels": [
+    "digit=7",
+    "digit=9",
+    "digit=3",
+    "digit=2",
+    "digit=8",
+    "digit=6",
+  ],
+  "scored": {
+    "accuracy": 0.8425925925925926,
+    "medianRtMs": 497,
+    "metrics": {
+      "accuracy": 0.8425925925925926,
+      "commissionRate": 0.08333333333333333,
+      "commissions": 1,
+      "medianGoRt": 497,
+      "omissions": 10,
+      "rtCv": 0.15,
+      "rtQ1": 502,
+      "rtQ2": 490,
+      "rtQ3": 537,
+      "rtQ4": 486,
+      "vigilanceChange": -16,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 108,
+}
+`;
+
+exports[`golden scoring > sustained-attention intermediate - seed 2026 1`] = `
+{
+  "correct": 96,
+  "labels": [
+    "digit=9",
+    "digit=4",
+    "digit=3",
+    "digit=1",
+    "digit=5",
+    "digit=6",
+  ],
+  "scored": {
+    "accuracy": 0.8888888888888888,
+    "medianRtMs": 509,
+    "metrics": {
+      "accuracy": 0.8888888888888888,
+      "commissionRate": 0.25,
+      "commissions": 3,
+      "medianGoRt": 509,
+      "omissions": 3,
+      "preCorrectRt": 488,
+      "preErrorRt": 529,
+      "rtCv": 0.15,
+      "rtQ1": 483,
+      "rtQ2": 538,
+      "rtQ3": 486,
+      "rtQ4": 545,
+      "vigilanceChange": 62,
+    },
+    "primaryMetric": "commissionRate",
+  },
+  "trials": 108,
+}
+`;
+
+exports[`golden scoring > symbol-matching adaptive - seed 11 1`] = `
+{
+  "correct": 49,
+  "labels": [
+    "triangle.2 | triangle.2",
+    "square.1 | square.3",
+    "hexagon.2 | hexagon.2",
+    "triangle.0 | triangle.0",
+    "circle.2 | circle.0",
+    "diamond.3 | diamond.0",
+  ],
+  "scored": {
+    "accuracy": 0.8909090909090909,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8909090909090909,
+      "correct": 49,
+      "correctPerMinute": 49,
+      "errors": 6,
+      "errorsOrder": 0,
+      "errorsShape": 0,
+      "errorsTone": 1,
+      "falseDifferent": 5,
+      "maxLength": 4,
+      "medianRt": 492,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > symbol-matching adaptive - seed 2026 1`] = `
+{
+  "correct": 50,
+  "labels": [
+    "circle.3 | circle.0",
+    "hexagon.1 | star.1",
+    "hexagon.0 | star.0",
+    "star.1 | star.1",
+    "hexagon.3 | hexagon.3",
+    "square.2 | square.3",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "medianRtMs": 517,
+    "metrics": {
+      "accuracy": 0.9090909090909091,
+      "correct": 50,
+      "correctPerMinute": 50,
+      "errors": 5,
+      "errorsOrder": 0,
+      "errorsShape": 2,
+      "errorsTone": 0,
+      "falseDifferent": 3,
+      "maxLength": 4,
+      "medianRt": 517,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > symbol-matching advanced - seed 11 1`] = `
+{
+  "correct": 49,
+  "labels": [
+    "triangle.2+circle.3+cross.1 | cross.1+circle.3+triangle.2",
+    "square.1+ring.3+square.1 | square.1+cross.3+square.1",
+    "hexagon.2+circle.1+circle.2 | hexagon.2+circle.1+circle.2",
+    "triangle.0+circle.2+ring.3 | triangle.0+circle.2+ring.3",
+    "circle.2+star.2+triangle.1 | circle.2+star.2+triangle.0",
+    "diamond.3+star.2+diamond.0 | diamond.3+star.2+diamond.2",
+  ],
+  "scored": {
+    "accuracy": 0.8909090909090909,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8909090909090909,
+      "correct": 49,
+      "correctPerMinute": 49,
+      "errors": 6,
+      "errorsOrder": 0,
+      "errorsShape": 0,
+      "errorsTone": 0,
+      "falseDifferent": 6,
+      "maxLength": 3,
+      "medianRt": 492,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > symbol-matching advanced - seed 2026 1`] = `
+{
+  "correct": 50,
+  "labels": [
+    "circle.3+ring.3+cross.0 | star.3+ring.3+cross.0",
+    "hexagon.1+cross.1+circle.3 | cross.1+cross.1+circle.3",
+    "hexagon.0+hexagon.1+cross.3 | hexagon.0+square.1+cross.3",
+    "star.1+triangle.3+star.2 | triangle.3+star.1+star.2",
+    "hexagon.3+diamond.0+circle.0 | hexagon.3+diamond.0+circle.1",
+    "square.2+cross.2+triangle.1 | square.1+cross.2+triangle.1",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "medianRtMs": 517,
+    "metrics": {
+      "accuracy": 0.9090909090909091,
+      "correct": 50,
+      "correctPerMinute": 50,
+      "errors": 5,
+      "errorsOrder": 1,
+      "errorsShape": 2,
+      "errorsTone": 1,
+      "falseDifferent": 1,
+      "maxLength": 3,
+      "medianRt": 517,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > symbol-matching beginner - seed 11 1`] = `
+{
+  "correct": 49,
+  "labels": [
+    "triangle.2 | triangle.2",
+    "square.1 | hexagon.1",
+    "hexagon.2 | hexagon.2",
+    "triangle.0 | triangle.0",
+    "circle.2 | diamond.2",
+    "diamond.3 | star.3",
+  ],
+  "scored": {
+    "accuracy": 0.8909090909090909,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8909090909090909,
+      "correct": 49,
+      "correctPerMinute": 49,
+      "errors": 6,
+      "errorsOrder": 0,
+      "errorsShape": 2,
+      "errorsTone": 0,
+      "falseDifferent": 4,
+      "maxLength": 1,
+      "medianRt": 492,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > symbol-matching beginner - seed 2026 1`] = `
+{
+  "correct": 50,
+  "labels": [
+    "circle.3 | square.3",
+    "hexagon.1 | star.1",
+    "hexagon.0 | star.0",
+    "star.1 | star.1",
+    "hexagon.3 | hexagon.3",
+    "square.2 | star.2",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "medianRtMs": 517,
+    "metrics": {
+      "accuracy": 0.9090909090909091,
+      "correct": 50,
+      "correctPerMinute": 50,
+      "errors": 5,
+      "errorsOrder": 0,
+      "errorsShape": 1,
+      "errorsTone": 0,
+      "falseDifferent": 4,
+      "maxLength": 1,
+      "medianRt": 517,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > symbol-matching intermediate - seed 11 1`] = `
+{
+  "correct": 49,
+  "labels": [
+    "triangle.2+circle.3 | triangle.2+hexagon.3",
+    "square.1+ring.3 | square.1+ring.3",
+    "hexagon.2+circle.1 | hexagon.2+circle.1",
+    "triangle.0+circle.2 | triangle.1+circle.2",
+    "circle.2+star.2 | circle.2+star.2",
+    "diamond.3+star.2 | diamond.3+star.2",
+  ],
+  "scored": {
+    "accuracy": 0.8909090909090909,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8909090909090909,
+      "correct": 49,
+      "correctPerMinute": 49,
+      "errors": 6,
+      "errorsOrder": 0,
+      "errorsShape": 1,
+      "errorsTone": 2,
+      "falseDifferent": 3,
+      "maxLength": 2,
+      "medianRt": 492,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > symbol-matching intermediate - seed 2026 1`] = `
+{
+  "correct": 50,
+  "labels": [
+    "circle.3+ring.3 | circle.3+square.3",
+    "hexagon.1+cross.1 | hexagon.1+cross.1",
+    "hexagon.0+hexagon.1 | hexagon.0+hexagon.2",
+    "star.1+triangle.3 | star.1+triangle.2",
+    "hexagon.3+diamond.0 | hexagon.3+diamond.0",
+    "square.2+cross.2 | square.2+cross.2",
+  ],
+  "scored": {
+    "accuracy": 0.9090909090909091,
+    "medianRtMs": 517,
+    "metrics": {
+      "accuracy": 0.9090909090909091,
+      "correct": 50,
+      "correctPerMinute": 50,
+      "errors": 5,
+      "errorsOrder": 0,
+      "errorsShape": 3,
+      "errorsTone": 0,
+      "falseDifferent": 2,
+      "maxLength": 2,
+      "medianRt": 517,
+    },
+    "primaryMetric": "correctPerMinute",
+  },
+  "trials": 55,
+}
+`;
+
+exports[`golden scoring > task-switching adaptive - seed 11 1`] = `
+{
+  "correct": 56,
+  "labels": [
+    "task=parity;digit=9;incongruent",
+    "task=parity;digit=9;incongruent",
+    "task=parity;digit=1;congruent",
+    "task=magnitude;digit=4;incongruent",
+    "task=parity;digit=1;congruent",
+    "task=magnitude;digit=9;incongruent",
+  ],
+  "scored": {
+    "accuracy": 0.875,
+    "medianRtMs": 548,
+    "metrics": {
+      "accuracy": 0.875,
+      "congruencyEffect": 14,
+      "errorSwitchCost": 5.2,
+      "rtRepeat": 483,
+      "rtSwitch": 627,
+      "switchCost": 144,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 64,
+}
+`;
+
+exports[`golden scoring > task-switching adaptive - seed 2026 1`] = `
+{
+  "correct": 59,
+  "labels": [
+    "task=magnitude;digit=9;incongruent",
+    "task=magnitude;digit=7;incongruent",
+    "task=magnitude;digit=1;congruent",
+    "task=magnitude;digit=1;congruent",
+    "task=parity;digit=1;congruent",
+    "task=parity;digit=2;incongruent",
+  ],
+  "scored": {
+    "accuracy": 0.921875,
+    "medianRtMs": 522,
+    "metrics": {
+      "accuracy": 0.921875,
+      "congruencyEffect": -29,
+      "errorSwitchCost": 3.4,
+      "rtRepeat": 506,
+      "rtSwitch": 622,
+      "switchCost": 116,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 64,
+}
+`;
+
+exports[`golden scoring > task-switching advanced - seed 11 1`] = `
+{
+  "correct": 56,
+  "labels": [
+    "task=parity;digit=1;congruent",
+    "task=magnitude;digit=8;congruent",
+    "task=magnitude;digit=1;congruent",
+    "task=parity;digit=2;incongruent",
+    "task=magnitude;digit=4;incongruent",
+    "task=magnitude;digit=8;congruent",
+  ],
+  "scored": {
+    "accuracy": 0.875,
+    "medianRtMs": 548,
+    "metrics": {
+      "accuracy": 0.875,
+      "congruencyEffect": 14,
+      "errorSwitchCost": 4.6,
+      "rtRepeat": 502,
+      "rtSwitch": 608,
+      "switchCost": 106,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 64,
+}
+`;
+
+exports[`golden scoring > task-switching advanced - seed 2026 1`] = `
+{
+  "correct": 59,
+  "labels": [
+    "task=parity;digit=2;incongruent",
+    "task=magnitude;digit=4;incongruent",
+    "task=parity;digit=3;congruent",
+    "task=magnitude;digit=7;incongruent",
+    "task=parity;digit=4;incongruent",
+    "task=parity;digit=6;congruent",
+  ],
+  "scored": {
+    "accuracy": 0.921875,
+    "medianRtMs": 532,
+    "metrics": {
+      "accuracy": 0.921875,
+      "congruencyEffect": -49,
+      "errorSwitchCost": -3.9,
+      "rtRepeat": 506,
+      "rtSwitch": 612,
+      "switchCost": 106,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 64,
+}
+`;
+
+exports[`golden scoring > task-switching beginner - seed 11 1`] = `
+{
+  "correct": 30,
+  "labels": [
+    "task=parity;digit=3;congruent",
+    "task=parity;digit=1;congruent",
+    "task=magnitude;digit=8;congruent",
+    "task=magnitude;digit=9;incongruent",
+    "task=parity;digit=9;incongruent",
+    "task=parity;digit=6;congruent",
+  ],
+  "scored": {
+    "accuracy": 0.9375,
+    "medianRtMs": 551,
+    "metrics": {
+      "accuracy": 0.9375,
+      "congruencyEffect": 10,
+      "errorSwitchCost": 13.3,
+      "rtRepeat": 512,
+      "rtSwitch": 611,
+      "switchCost": 99,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 32,
+}
+`;
+
+exports[`golden scoring > task-switching beginner - seed 2026 1`] = `
+{
+  "correct": 28,
+  "labels": [
+    "task=parity;digit=1;congruent",
+    "task=parity;digit=9;incongruent",
+    "task=magnitude;digit=8;congruent",
+    "task=magnitude;digit=9;incongruent",
+    "task=parity;digit=2;incongruent",
+    "task=parity;digit=9;incongruent",
+  ],
+  "scored": {
+    "accuracy": 0.875,
+    "medianRtMs": 502,
+    "metrics": {
+      "accuracy": 0.875,
+      "congruencyEffect": -10,
+      "errorSwitchCost": 0.8,
+      "rtRepeat": 495,
+      "rtSwitch": 502,
+      "switchCost": 7,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 32,
+}
+`;
+
+exports[`golden scoring > task-switching intermediate - seed 11 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "task=parity;digit=2;incongruent",
+    "task=magnitude;digit=4;incongruent",
+    "task=magnitude;digit=8;congruent",
+    "task=parity;digit=4;incongruent",
+    "task=magnitude;digit=7;incongruent",
+    "task=magnitude;digit=7;incongruent",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 545,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "congruencyEffect": 55,
+      "errorSwitchCost": -0.2,
+      "rtRepeat": 461,
+      "rtSwitch": 627,
+      "switchCost": 166,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > task-switching intermediate - seed 2026 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "task=parity;digit=3;congruent",
+    "task=magnitude;digit=8;congruent",
+    "task=parity;digit=7;incongruent",
+    "task=magnitude;digit=2;incongruent",
+    "task=parity;digit=8;congruent",
+    "task=parity;digit=6;congruent",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 526,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "congruencyEffect": 17,
+      "errorSwitchCost": -3.8,
+      "rtRepeat": 513,
+      "rtSwitch": 599,
+      "switchCost": 86,
+    },
+    "primaryMetric": "switchCost",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > visual-search adaptive - seed 11 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "conjunction;n=8;absent",
+    "conjunction;n=8;absent",
+    "conjunction;n=8;present",
+    "conjunction;n=8;present",
+    "conjunction;n=8;absent",
+    "conjunction;n=8;present",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "maxSetSize": 20,
+      "missRate": 0.08333333333333337,
+      "rtAbsent": 464,
+      "rtPresent": 501,
+      "slopeConjunction": -2.8,
+      "slopeFeature": 0,
+      "timeouts": 3,
+    },
+    "primaryMetric": "slopeConjunction",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > visual-search adaptive - seed 2026 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "conjunction;n=8;absent",
+    "conjunction;n=8;absent",
+    "conjunction;n=8;present",
+    "conjunction;n=8;present",
+    "conjunction;n=8;present",
+    "conjunction;n=8;absent",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 513,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "maxSetSize": 16,
+      "missRate": 0.08333333333333337,
+      "rtAbsent": 528,
+      "rtPresent": 464,
+      "slopeConjunction": 8.8,
+      "slopeFeature": 0,
+      "timeouts": 2,
+    },
+    "primaryMetric": "slopeConjunction",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > visual-search advanced - seed 11 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "conjunction;n=8;absent",
+    "conjunction;n=8;absent",
+    "conjunction;n=8;present",
+    "conjunction;n=16;absent",
+    "conjunction;n=8;present",
+    "conjunction;n=8;absent",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "maxSetSize": 24,
+      "missRate": 0.08333333333333337,
+      "rtAbsent": 464,
+      "rtPresent": 500,
+      "slopeConjunction": -4.9,
+      "slopeFeature": 0,
+      "timeouts": 3,
+    },
+    "primaryMetric": "slopeConjunction",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > visual-search advanced - seed 2026 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "conjunction;n=24;absent",
+    "conjunction;n=16;present",
+    "conjunction;n=16;present",
+    "conjunction;n=16;present",
+    "conjunction;n=16;present",
+    "conjunction;n=8;absent",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 513,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "maxSetSize": 24,
+      "missRate": 0.125,
+      "rtAbsent": 515,
+      "rtPresent": 513,
+      "slopeConjunction": -7.5,
+      "slopeFeature": 0,
+      "timeouts": 2,
+    },
+    "primaryMetric": "slopeConjunction",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > visual-search beginner - seed 11 1`] = `
+{
+  "correct": 24,
+  "labels": [
+    "feature;n=4;present",
+    "feature;n=8;absent",
+    "feature;n=4;absent",
+    "feature;n=8;present",
+    "feature;n=8;absent",
+    "feature;n=4;absent",
+  ],
+  "scored": {
+    "accuracy": 1,
+    "medianRtMs": 512,
+    "metrics": {
+      "accuracy": 1,
+      "maxSetSize": 8,
+      "missRate": 0,
+      "rtAbsent": 572,
+      "rtPresent": 461,
+      "slopeConjunction": 0,
+      "slopeFeature": -8.9,
+      "timeouts": 0,
+    },
+    "primaryMetric": "slopeFeature",
+  },
+  "trials": 24,
+}
+`;
+
+exports[`golden scoring > visual-search beginner - seed 2026 1`] = `
+{
+  "correct": 22,
+  "labels": [
+    "feature;n=4;present",
+    "feature;n=8;absent",
+    "feature;n=4;present",
+    "feature;n=8;present",
+    "feature;n=4;absent",
+    "feature;n=4;absent",
+  ],
+  "scored": {
+    "accuracy": 0.9166666666666666,
+    "medianRtMs": 484,
+    "metrics": {
+      "accuracy": 0.9166666666666666,
+      "maxSetSize": 8,
+      "missRate": 0.08333333333333337,
+      "rtAbsent": 429,
+      "rtPresent": 488,
+      "slopeConjunction": 0,
+      "slopeFeature": -4.2,
+      "timeouts": 0,
+    },
+    "primaryMetric": "slopeFeature",
+  },
+  "trials": 24,
+}
+`;
+
+exports[`golden scoring > visual-search intermediate - seed 11 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "conjunction;n=8;absent",
+    "conjunction;n=8;present",
+    "feature;n=4;present",
+    "feature;n=16;absent",
+    "feature;n=4;absent",
+    "conjunction;n=8;present",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 492,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "maxSetSize": 16,
+      "missRate": 0.125,
+      "rtAbsent": 464,
+      "rtPresent": 521,
+      "slopeConjunction": 8.9,
+      "slopeFeature": -1,
+      "timeouts": 3,
+    },
+    "primaryMetric": "slopeConjunction",
+  },
+  "trials": 48,
+}
+`;
+
+exports[`golden scoring > visual-search intermediate - seed 2026 1`] = `
+{
+  "correct": 43,
+  "labels": [
+    "conjunction;n=16;absent",
+    "conjunction;n=4;present",
+    "conjunction;n=4;absent",
+    "conjunction;n=4;present",
+    "conjunction;n=4;absent",
+    "conjunction;n=8;absent",
+  ],
+  "scored": {
+    "accuracy": 0.8958333333333334,
+    "medianRtMs": 513,
+    "metrics": {
+      "accuracy": 0.8958333333333334,
+      "maxSetSize": 16,
+      "missRate": 0.125,
+      "rtAbsent": 522,
+      "rtPresent": 509,
+      "slopeConjunction": 2,
+      "slopeFeature": -1.9,
+      "timeouts": 2,
+    },
+    "primaryMetric": "slopeConjunction",
+  },
+  "trials": 48,
+}
+`;
