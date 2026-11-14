@@ -42,6 +42,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const [round, setRound] = useState(0);
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [practiceScore, setPracticeScore] = useState<[number, number]>([0, 0]);
+  const [saveState, setSaveState] = useState<"saving" | "saved" | "failed">("saving");
 
   // Next.js keeps visited pages alive in the background; never resume a half-played round.
   useLayoutEffect(() => () => setStage((s) => (s === "run" || s === "practice" ? "overview" : s)), []);
@@ -105,10 +106,21 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
         trials: o.records,
         ...scored,
       };
-      actions.addExerciseResult(r);
-      if (run && programStep > -1) programActions.completeStep(run, programStep, r.id);
       setResult(r);
       setStage("result");
+      void persist(r);
+  };
+
+  /** Saves a result; the result screen shows the outcome and offers a retry. */
+  const persist = async (r: ExerciseResult) => {
+    setSaveState("saving");
+    const saved = await actions.addExerciseResult(r);
+    if (!saved.ok) {
+      setSaveState("failed");
+      return;
+    }
+    if (run && programStep > -1) await programActions.completeStep(run, programStep, r.id);
+    setSaveState("saved");
   };
 
   const quit = useCallback(() => setStage("overview"), []);
@@ -165,6 +177,8 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
           previous={history.filter((r) => r.id !== result.id)}
           onAgain={() => begin(false)}
           onSettings={() => setStage("overview")}
+          saveState={saveState}
+          onRetrySave={() => void persist(result)}
           programRun={run ? data.programRuns.find((r) => r.id === run.id) ?? null : null}
         />
       </div>

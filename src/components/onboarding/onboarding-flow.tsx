@@ -45,10 +45,11 @@ export function OnboardingFlow() {
   const toggleGoal = (g: GoalId) =>
     setGoals((prev) => (prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]));
 
-  const finish = (href: string) => {
-    actions.saveProfile({ name: name.trim(), goals, onboardedAt: new Date().toISOString() });
-    actions.updatePreferences({ showDemoData: showDemo });
-    router.push(href);
+  const finish = async (href: string) => {
+    const saved = await actions.saveProfile({ name: name.trim(), goals, onboardedAt: new Date().toISOString() });
+    const prefs = await actions.updatePreferences({ showDemoData: showDemo });
+    // On failure the global notice explains why; stay here so nothing looks saved.
+    if (saved.ok && prefs.ok) router.push(href);
   };
 
   const next = () => {

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
+import { PersistenceStatus } from "@/components/system/persistence-status";
 import { PreferencesSync } from "@/components/system/preferences-sync";
 import { THEME_SCRIPT } from "@/components/system/theme-script";
 import { getHtmlLang, getMessages } from "@/i18n";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {children}
         <PreferencesSync />
+        <PersistenceStatus />
       </body>
     </html>
   );

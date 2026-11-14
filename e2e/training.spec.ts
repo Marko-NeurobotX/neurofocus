@@ -162,7 +162,8 @@ test("v1 data migrates to schema v2 on first load", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Ana/ })).toBeVisible();
   const d = await storedData(page);
   expect(d.exerciseResults[0]).toMatchObject({ schemaVersion: 2, configKey: "stroop|legacy|v1|-", metrics: { rtIncongruent: 700 } });
-  expect(await page.evaluate(() => localStorage.getItem("neurofocus:data:v1"))).toBeNull();
+  // The legacy key stays as a backup; it is never deleted automatically.
+  expect(await page.evaluate(() => localStorage.getItem("neurofocus:data:v1"))).not.toBeNull();
 });
 
 test("patterns-instead-of-colours preference reaches exercises", async ({ page }) => {

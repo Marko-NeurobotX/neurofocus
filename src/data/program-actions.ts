@@ -31,20 +31,20 @@ export function stepFor(run: ProgramRun | null, exerciseId: ExerciseId) {
 }
 
 export const programActions = {
-  start(programId: ProgramId) {
+  /** Creates and stores a run. Resolves to null when it could not be saved. */
+  async start(programId: ProgramId): Promise<ProgramRun | null> {
     const steps = programSteps(programId, new Date());
     const run: ProgramRun = { id: createId("p"), programId, startedAt: new Date().toISOString(), steps, completed: steps.map(() => null) };
-    appStore.actions.saveProgramRun(run);
-    return run;
+    const result = await appStore.actions.saveProgramRun(run);
+    return result.ok ? run : null;
   },
   completeStep(run: ProgramRun, index: number, ref: string) {
     const completed = run.completed.map((c, i) => (i === index ? ref : c));
     const done = completed.every((c) => c !== null);
     const next: ProgramRun = { ...run, completed, ...(done ? { completedAt: new Date().toISOString() } : {}) };
-    appStore.actions.saveProgramRun(next);
-    return next;
+    return appStore.actions.saveProgramRun(next);
   },
   abandon(run: ProgramRun) {
-    appStore.actions.saveProgramRun({ ...run, abandonedAt: new Date().toISOString() });
+    return appStore.actions.saveProgramRun({ ...run, abandonedAt: new Date().toISOString() });
   },
 };

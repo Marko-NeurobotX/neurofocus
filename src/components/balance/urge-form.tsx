@@ -21,12 +21,16 @@ export function UrgeForm() {
   const [note, setNote] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (!trigger || !outcome) return;
-    actions.addDistraction({
+    if (!trigger || !outcome || saving) return;
+    setSaving(true);
+    setFailed(false);
+    const result = await actions.addDistraction({
       id: createId("u"),
       source: "user",
       kind: "urge",
@@ -36,6 +40,12 @@ export function UrgeForm() {
       outcome,
       ...(note.trim() ? { note: note.trim() } : {}),
     });
+    setSaving(false);
+    // Keep the entry on screen when it was not stored, so it can be submitted again.
+    if (!result.ok) {
+      setFailed(true);
+      return;
+    }
     setTrigger(null);
     setOutcome("");
     setNote("");
@@ -121,11 +131,11 @@ export function UrgeForm() {
       </Field>
 
       <div className="flex items-center gap-4">
-        <Button type="submit" size="lg">
-          {m.balance.submit}
+        <Button type="submit" size="lg" disabled={saving} aria-busy={saving}>
+          {saving ? m.persistence.saving : m.balance.submit}
         </Button>
         <p role="status" className="text-sm text-accent">
-          {saved ? m.balance.saved : ""}
+          {saved ? m.balance.saved : failed ? <span className="text-danger">{m.persistence.notSaved}</span> : ""}
         </p>
       </div>
     </form>

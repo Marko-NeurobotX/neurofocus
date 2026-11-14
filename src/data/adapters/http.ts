@@ -21,7 +21,7 @@ export function createHttpRepository(baseUrl: string): NeuroFocusRepository {
   return {
     load: notYet("load"),
     saveProfile: notYet("saveProfile"),
-    savePreferences: notYet("savePreferences"),
+    updatePreferences: notYet("updatePreferences"),
     addSession: notYet("addSession"),
     addDistractions: notYet("addDistractions"),
     deleteDistraction: notYet("deleteDistraction"),

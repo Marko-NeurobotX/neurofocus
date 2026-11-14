@@ -14,6 +14,7 @@ import { useActions, useAppState, useMessages } from "@/data/hooks";
 import { FOCUS_PRESETS, GOAL_IDS } from "@/domain/catalog";
 import type { Locale, MotionPreference, TextSize, ThemePreference } from "@/domain/types";
 import { AVAILABLE_LOCALES } from "@/i18n";
+import { downloadText } from "@/lib/download";
 import { cn } from "@/lib/utils";
 
 function Section({ title, children, lead }: { title: string; lead?: string; children: ReactNode }) {
@@ -59,19 +60,16 @@ export function SettingsScreen() {
       sessions: data.sessions,
       distractions: data.distractions,
       exerciseResults: data.exerciseResults,
+      programRuns: data.programRuns,
     };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `neurofocus-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(`neurofocus-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json");
   };
 
   const deleteAll = async () => {
-    activeFocusStore.set(null);
-    await actions.clearAll();
+    const result = await actions.clearAll();
     setConfirmOpen(false);
+    if (!result.ok) return; // announced globally; nothing was reported as deleted
+    activeFocusStore.set(null);
     router.push("/");
   };
 
@@ -146,9 +144,10 @@ export function SettingsScreen() {
         <Section title={m.settings.profile}>
           <form
             className="flex items-end gap-3"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              actions.saveProfile({ ...data.profile, name: name.trim() });
+              const result = await actions.saveProfile({ ...data.profile, name: name.trim() });
+              if (!result.ok) return;
               setNameDraft(null);
               setNameSaved(true);
               window.setTimeout(() => setNameSaved(false), 2500);

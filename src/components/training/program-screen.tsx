@@ -78,15 +78,16 @@ export function ProgramScreen({ id }: { id: ProgramId }) {
           <Button
             size="lg"
             disabled={!!otherActive}
-            onClick={() => {
-              const r = run ?? programActions.start(id);
-              router.push(stepHref(r.steps[run ? next : 0]));
+            onClick={async () => {
+              const r = run ?? (await programActions.start(id));
+              // A failed save is announced globally; stay on this page.
+              if (r) router.push(stepHref(r.steps[run ? next : 0]));
             }}
           >
             {run ? p.continue : p.start}
           </Button>
           {run ? (
-            <Button size="lg" variant="ghost" onClick={() => programActions.abandon(run)}>
+            <Button size="lg" variant="ghost" onClick={() => void programActions.abandon(run)}>
               {p.abandon}
             </Button>
           ) : null}

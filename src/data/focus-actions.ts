@@ -10,7 +10,10 @@ import {
 import { createId } from "@/lib/utils";
 import { activeFocusStore } from "./active-focus";
 import { activeProgramRun, nextStepIndex, programActions } from "./program-actions";
+import { PersistError, type WriteResult } from "./errors";
 import { appStore } from "./store";
+
+export type SaveResult = (WriteResult & { ok: false }) | { ok: true; session: FocusSession };
 
 /** Imperative focus-session commands shared by the dashboard and the focus screen. */
 const update = (fn: (f: NonNullable<ReturnType<typeof activeFocusStore.getSnapshot>>) => typeof f) => {
@@ -37,17 +40,22 @@ export const focusActions = {
   discard() {
     activeFocusStore.set(null);
   },
-  async save(rating?: FocusSession["rating"]) {
+  /**
+   * Saves the finished session. The running timer is cleared only after the
+   * save is confirmed, so a failed write leaves the summary on screen for a retry.
+   */
+  async save(rating?: FocusSession["rating"]): Promise<SaveResult> {
     const current = activeFocusStore.getSnapshot();
-    if (!current) return null;
+    if (!current) return { ok: false, error: new PersistError("unknown", "No active focus session") };
     const end = current.finishedAt ?? Date.now();
     const { session, interruptions } = toRecords(current, end, rating);
+    const result = await appStore.actions.addSession(session, interruptions);
+    if (!result.ok) return result;
     activeFocusStore.set(null);
-    await appStore.actions.addSession(session, interruptions);
     // A focus session saved during a programme completes its focus step.
     const run = activeProgramRun(appStore.getSnapshot().data.programRuns);
     const idx = run ? nextStepIndex(run) : -1;
-    if (run && idx > -1 && run.steps[idx].kind === "focus") programActions.completeStep(run, idx, session.id);
-    return session;
+    if (run && idx > -1 && run.steps[idx].kind === "focus") await programActions.completeStep(run, idx, session.id);
+    return { ok: true, session };
   },
 };

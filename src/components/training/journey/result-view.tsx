@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Download, Info } from "lucide-react";
 import { ExerciseTrend } from "@/components/charts/lazy";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Metric } from "@/components/ui/misc";
@@ -8,6 +8,7 @@ import { useExerciseCopy, useIntlLocale, useMessages } from "@/data/hooks";
 import { nextStepIndex } from "@/data/program-actions";
 import { exerciseHref, getExerciseMeta } from "@/domain/exercises";
 import type { ExerciseId, ExerciseResult, ProgramRun } from "@/domain/types";
+import { downloadText } from "@/lib/download";
 import { compare, formatMetric } from "./format";
 import { ReferenceList } from "./references";
 
@@ -26,12 +27,16 @@ export function ResultView({
   onAgain,
   onSettings,
   programRun,
+  saveState = "saved",
+  onRetrySave,
 }: {
   result: ExerciseResult;
   previous: ExerciseResult[];
   onAgain: () => void;
   onSettings: () => void;
   programRun: ProgramRun | null;
+  saveState?: "saving" | "saved" | "failed";
+  onRetrySave?: () => void;
 }) {
   const m = useMessages();
   const locale = useIntlLocale();
@@ -61,6 +66,28 @@ export function ResultView({
 
   return (
     <div className="flex max-w-3xl flex-col gap-10 animate-in">
+      {saveState === "failed" ? (
+        <div role="alert" className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-danger/40 bg-danger-soft/50 p-4">
+          <p className="font-medium">{m.persistence.resultNotSaved}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={onRetrySave}>
+              {m.persistence.resultSaveAgain}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => downloadText(`neurofocus-${result.exerciseId}-${result.completedAt.slice(0, 10)}.json`, JSON.stringify(result, null, 2), "application/json")}
+            >
+              <Download aria-hidden />
+              {m.persistence.resultDownload}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <p className="sr-only" role="status">
+          {saveState === "saving" ? m.persistence.saving : m.persistence.resultSaved}
+        </p>
+      )}
       <header className="flex flex-col gap-3">
         <p className="text-sm text-ink-muted">
           {copy.title}, {configLabel}

@@ -30,6 +30,8 @@ export function FocusSummary({
 }) {
   const m = useMessages();
   const [rating, setRating] = useState<FocusRating | "">("");
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const end = active.finishedAt ?? now;
   const focusedSeconds = Math.round(elapsedMs(active, end) / 1000);
   const planned = plannedMs(active) / 1000;
@@ -87,16 +89,26 @@ export function FocusSummary({
         />
       )}
 
+      {failed ? (
+        <p role="alert" className="text-sm text-danger">
+          {m.persistence.sessionNotSaved}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-3">
         <Button
           size="lg"
-          disabled={tooShort}
+          disabled={tooShort || saving}
+          aria-busy={saving}
           onClick={async () => {
-            const s = await focusActions.save(rating || undefined);
-            if (s) onSaved(s);
+            setSaving(true);
+            setFailed(false);
+            const r = await focusActions.save(rating || undefined);
+            setSaving(false);
+            if (r.ok) onSaved(r.session);
+            else setFailed(true);
           }}
         >
-          {m.focus.summary.save}
+          {saving ? m.persistence.saving : failed ? m.persistence.retry : m.focus.summary.save}
         </Button>
         <Button size="lg" variant="ghost" onClick={focusActions.discard}>
           {m.focus.summary.discard}
