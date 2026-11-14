@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+/*
+ * NeuroFocus tokens — direction "Jezero" (see docs/DESIGN.md).
+ * Theme is driven by data attributes on <html>, set before paint by
+ * the inline script in layout.tsx:
+ *   data-theme="light|dark"   data-motion="reduce"   data-contrast="more"   data-text="large"
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f2f4f2;
+  --surface: #fbfcfb;
+  --surface-2: #e8ece9;
+  --ink: #17201d;
+  --ink-muted: #55625d;
+  --line: #d8dfdb;
+  --line-strong: #b9c4bf;
+  --accent: #2c6658;
+  --accent-hover: #24574a;
+  --accent-soft: #dbe8e3;
+  --accent-ink: #ffffff;
+  --reed: #9a6a1f;
+  --reed-soft: #f1e6d3;
+  --danger: #a23b32;
+  --danger-soft: #f6e1de;
+  --ring: #2c6658;
+  --chart-mine: #1f7560;
+  --shadow-tint: 150 20% 20%;
+
+  /* Stroop ink colours: chosen for contrast on both grounds. */
+  --stroop-red: #c0392b;
+  --stroop-blue: #2563b8;
+  --stroop-green: #1f8a4c;
+  --stroop-yellow: #b58900;
+
+  /* Exercise categories: used only for small markers, always paired with a glyph shape. */
+  --cat-attention: #2f6fa8;
+  --cat-memory: #7d5ea3;
+  --cat-control: #b0592f;
+  --cat-speed: #2f8466;
+
+  /* Stimulus tones: Okabe–Ito colour-universal-design palette. Only inside exercises. */
+  --tone-0: #e69f00;
+  --tone-1: #0072b2;
+  --tone-2: #009e73;
+  --tone-3: #d55e00;
+  --tone-4: #56b4e9;
+  --tone-5: #cc79a7;
+  --tone-6: #f0e442;
+  --stroop-orange: #d9730d;
+  --stroop-purple: #7e3fa8;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 180ms;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0f1513;
+  --surface: #151d1a;
+  --surface-2: #1b2522;
+  --ink: #e4ebe8;
+  --ink-muted: #97a59f;
+  --line: #26322e;
+  --line-strong: #37463f;
+  --accent: #7dbbaa;
+  --accent-hover: #93c9ba;
+  --accent-soft: #1d332d;
+  --accent-ink: #0f1513;
+  --reed: #d7a657;
+  --reed-soft: #33291a;
+  --danger: #e58a80;
+  --danger-soft: #3a201d;
+  --ring: #7dbbaa;
+  --chart-mine: #4fb393;
+  --shadow-tint: 160 30% 2%;
+  --stroop-red: #ef6b5e;
+  --stroop-blue: #6ea3ee;
+  --stroop-green: #4cc27f;
+  --stroop-yellow: #e9c046;
+  --stroop-orange: #f0913a;
+  --stroop-purple: #b585e0;
+  --cat-attention: #7fb0de;
+  --cat-memory: #b79ad8;
+  --cat-control: #e39a72;
+  --cat-speed: #6cc5a1;
+  color-scheme: dark;
+}
+
+[data-contrast="more"] {
+  --ink-muted: #36423e;
+  --line: #a9b6b0;
+  --line-strong: #7f8e87;
+}
+[data-theme="dark"][data-contrast="more"] {
+  --ink-muted: #c3cfca;
+  --line: #4a5a53;
+  --line-strong: #6a7c74;
+}
+
+[data-text="large"] {
+  font-size: 112.5%;
+}
+
+[data-motion="reduce"] {
+  --dur: 0ms;
+}
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation-duration: 0ms !important;
+  transition-duration: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-chart-mine: var(--chart-mine);
+  --color-reed: var(--reed);
+  --color-reed-soft: var(--reed-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  dialog::backdrop {
+    background: hsl(var(--shadow-tint) / 0.45);
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .shadow-lift {
+    box-shadow:
+      0 1px 0 hsl(var(--shadow-tint) / 0.04),
+      0 12px 32px -18px hsl(var(--shadow-tint) / 0.35);
+  }
+  /* Demo data pattern: diagonal hatching, so demo never relies on colour alone. */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--line-strong) 0 2px,
+      transparent 2px 6px
+    );
+  }
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+}
+
+@keyframes nf-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-in {
+  animation: nf-fade-in 220ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}

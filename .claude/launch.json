@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "neurofocus-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "3211"], "port": 3211 }
+  ]
+}

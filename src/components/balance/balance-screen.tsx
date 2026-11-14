@@ -1,0 +1,132 @@
+"use client";
+
+import { Trash } from "lucide-react";
+import { useState } from "react";
+import { HourBlocks } from "@/components/charts/hour-blocks";
+import { DemoNotice } from "@/components/shared/demo-notice";
+import { Button, IconButton } from "@/components/ui/button";
+import { DemoTag, Metric, PageHeader, SectionTitle, Skeleton } from "@/components/ui/misc";
+import { useActions, useIntlLocale, useMessages, useRecords } from "@/data/hooks";
+import { dayKey } from "@/lib/dates";
+import { inLastDays, peakWindow, resistedPercent, triggerCounts, urgesByBlock } from "@/lib/stats";
+import { UrgeForm } from "./urge-form";
+
+const PAGE = 12;
+
+export function BalanceScreen() {
+  const m = useMessages();
+  const locale = useIntlLocale();
+  const records = useRecords();
+  const actions = useActions();
+  const [visible, setVisible] = useState(PAGE);
+
+  if (!records.ready) {
+    return (
+      <div className="flex flex-col gap-8" aria-busy>
+        <Skeleton className="h-10 w-72" />
+        <Skeleton className="h-80 w-full" />
+      </div>
+    );
+  }
+
+  const urges = records.distractions.filter((d) => d.kind === "urge");
+  const todayKey = dayKey(new Date());
+  const todayUrges = urges.filter((u) => dayKey(u.at) === todayKey);
+  const todayTop = triggerCounts(todayUrges)[0];
+  const todayResisted = todayUrges.filter((u) => u.outcome === "resisted").length;
+  const week = inLastDays(urges, (u) => u.at, 7);
+  const weekTop = triggerCounts(week)[0];
+  const peak = peakWindow(week);
+  const resisted = resistedPercent(week);
+  const journal = records.distractions;
+
+  return (
+    <div className="flex flex-col gap-12">
+      <PageHeader title={m.balance.title} lead={m.balance.lead} />
+
+      <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+        <section aria-labelledby="log-title" className="flex flex-col gap-6 rounded-[var(--radius-xl)] bg-surface p-5 shadow-lift md:p-8">
+          <SectionTitle id="log-title">{m.balance.logTitle}</SectionTitle>
+          <UrgeForm />
+        </section>
+
+        <div className="flex flex-col gap-10">
+          <section aria-labelledby="today-b" className="flex flex-col gap-5">
+            <SectionTitle id="today-b">{m.balance.todayTitle}</SectionTitle>
+            <dl className="grid grid-cols-3 gap-4">
+              <Metric value={todayUrges.length} label={m.balance.todayUrges} />
+              <Metric value={todayResisted} label={m.balance.todayResisted} />
+              <Metric
+                value={<span className="text-base font-semibold leading-tight">{todayTop ? m.triggers[todayTop.trigger] : m.balance.todayNone}</span>}
+                label={m.balance.todayTop}
+              />
+            </dl>
+          </section>
+
+          <section aria-labelledby="ins-b" className="flex flex-col gap-5">
+            <SectionTitle id="ins-b">{m.balance.insightsTitle}</SectionTitle>
+            {week.length < 3 ? (
+              <p className="text-ink-muted">{m.balance.insightNone}</p>
+            ) : (
+              <ul className="flex flex-col gap-3 leading-relaxed">
+                {weekTop ? <li>{m.balance.insightTop(m.triggers[weekTop.trigger], weekTop.total)}</li> : null}
+                {peak ? <li>{m.balance.insightTime(m.balance.timeWindows[peak])}</li> : null}
+                {resisted !== null ? <li>{m.balance.insightResisted(resisted)}</li> : null}
+              </ul>
+            )}
+            <HourBlocks blocks={urgesByBlock(week)} label={m.balance.hourChartLabel} />
+            <p className="text-sm text-ink-muted">{m.balance.hourChartLabel}</p>
+            {records.showDemo ? <DemoNotice /> : null}
+          </section>
+        </div>
+      </div>
+
+      <section aria-labelledby="journal" className="flex flex-col gap-4">
+        <SectionTitle id="journal">{m.balance.journalTitle}</SectionTitle>
+        {journal.length === 0 ? (
+          <p className="text-ink-muted">{m.balance.journalEmpty}</p>
+        ) : (
+          <>
+            <ul className="flex flex-col divide-y divide-line border-y border-line">
+              {journal.slice(0, visible).map((d) => (
+                <li key={d.id} className="flex items-start gap-4 py-4">
+                  <span
+                    aria-hidden
+                    className={d.kind === "urge" ? "mt-2 size-2 shrink-0 rounded-full bg-reed" : "mt-2 size-2 shrink-0 rounded-[2px] bg-ink-muted"}
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="font-medium">{m.triggers[d.trigger]}</span>
+                      {d.kind === "interruption" ? (
+                        <span className="text-sm text-ink-muted">{m.balance.fromFocus}</span>
+                      ) : null}
+                      {d.outcome ? (
+                        <span className="text-sm text-ink-muted">{m.balance.outcomes[d.outcome]}</span>
+                      ) : null}
+                      {d.intensity ? <span className="text-sm text-ink-muted">{m.balance.intensityValue(d.intensity)}</span> : null}
+                      {d.source === "demo" ? <DemoTag label={m.common.demo} /> : null}
+                    </div>
+                    {d.note ? <p className="text-sm text-ink-muted">{d.note}</p> : null}
+                    <span className="tnum text-xs text-ink-muted">
+                      {new Date(d.at).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                  </div>
+                  {d.source === "user" ? (
+                    <IconButton label={m.balance.journalDelete} onClick={() => actions.deleteDistraction(d.id)}>
+                      <Trash strokeWidth={1.75} aria-hidden />
+                    </IconButton>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {journal.length > visible ? (
+              <Button variant="secondary" className="w-fit" onClick={() => setVisible((v) => v + PAGE)}>
+                {m.insights.showMore}
+              </Button>
+            ) : null}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
