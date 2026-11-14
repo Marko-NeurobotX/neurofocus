@@ -106,5 +106,5 @@ test("library glyphs are drawn and the welcome page describes all exercises", as
   const cell = page.locator('a[href="/training/memory-grid"] [aria-hidden] span').first();
   expect((await cell.boundingBox())!.height).toBeGreaterThan(4);
   await page.goto("/");
-  await expect(page.getByText(/Dvanaest kratkih vježbi/)).toBeVisible();
+  await expect(page.getByText(/12 kratkih vježbi/)).toBeVisible();
 });

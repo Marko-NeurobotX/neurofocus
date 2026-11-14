@@ -285,6 +285,13 @@ export const me = {
     lead:
       "Kratke vježbe zasnovane na zadacima iz kognitivne psihologije. Rezultat opisuje vaš učinak na toj vježbi i postavci tog dana — ne inteligenciju niti opštu sposobnost.",
     scienceLink: "Nauka iza vježbi",
+    filterLabel: "Prikaži oblast",
+    filterAll: "Sve",
+    coreTitle: "Osnovne vježbe",
+    coreLead: "Četiri najpoznatija zadatka iz literature o pažnji, memoriji i kontroli. Dobro mjesto za početak.",
+    coreBadge: "Osnovna",
+    levelsCount: (n: number) => `${n} ${n === 1 ? "nivo" : n < 5 ? "nivoa" : "nivoa"} težine`,
+    tabs: { howTo: "Uputstvo", history: "Istorija", science: "Nauka" },
     minutes: (n: number) => `oko ${n} min`,
     categories: {
       attention: { title: "Pažnja i koncentracija", body: "Usmjeravanje i održavanje pažnje, otpornost na ometanje." },

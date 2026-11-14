@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { RecallRunner } from "@/components/training/engine/recall-runner";
 import { type RunOutcome, TrialRunner } from "@/components/training/engine/trial-runner";
-import { CategoryMark } from "@/components/training/category-mark";
+import { CATEGORY_CLASSES, CategoryChip, CategoryEmblem } from "@/components/training/category";
 import { getAdapter } from "@/components/training/tasks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
+import { Tabs } from "@/components/ui/tabs";
 import { useActions, useAppState, useExerciseCopy, useMessages } from "@/data/hooks";
 import { activeProgramRun, programActions, stepFor } from "@/data/program-actions";
 import { type ExerciseOptions, TASK_VERSIONS, configKey, getExerciseMeta, restoreOptions } from "@/domain/exercises";
@@ -44,6 +45,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [practiceScore, setPracticeScore] = useState<[number, number]>([0, 0]);
   const [saveState, setSaveState] = useState<"saving" | "saved" | "failed">("saving");
+  const [tab, setTab] = useState<"howto" | "history" | "science">("howto");
 
   // Next.js keeps visited pages alive in the background; never resume a half-played round.
   useLayoutEffect(() => () => setStage((s) => (s === "run" || s === "practice" ? "overview" : s)), []);
@@ -190,19 +192,108 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
 
   const levelOptions = meta.levels;
   const primary = history.at(-1)?.primaryMetric;
+  const k = CATEGORY_CLASSES[meta.category];
+  const options = copy.options as Record<string, { label: string; body: string }> | undefined;
+
+  const settings = (
+    <div className="flex flex-col gap-5">
+      {meta.variants ? (
+        <div className="flex flex-col gap-2">
+          <Segmented
+            label={m.training.overview.variant}
+            value={config.variant ?? meta.variants[0]}
+            onChange={(v) => setChosen({ ...config, variant: v })}
+            options={meta.variants.map((v) => ({ value: v, label: copy.variants?.[v]?.label ?? v }))}
+          />
+          <p className="text-sm text-ink-muted">{copy.variants?.[config.variant ?? meta.variants[0]]?.body}</p>
+        </div>
+      ) : null}
+
+      <fieldset className="flex flex-col gap-2" disabled={!!step}>
+        <legend className="mb-2 text-sm font-semibold">{m.training.overview.difficulty}</legend>
+        <div className={cn("grid gap-2", levelOptions.length > 3 ? "grid-cols-2" : "grid-cols-3")}>
+          {levelOptions.map((lv) => {
+            const on = lv === config.level;
+            return (
+              <label
+                key={lv}
+                className={cn(
+                  "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[var(--radius-md)] border-2 px-3 py-2 text-[0.9375rem] font-semibold transition-colors duration-[var(--dur)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
+                  on ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-line-strong",
+                  step && !on && "opacity-50",
+                )}
+              >
+                <input type="radio" name="level" className="size-4 shrink-0 accent-[var(--accent)]" checked={on} onChange={() => setChosen({ ...config, level: lv })} />
+                {m.training.levels[lv]}
+              </label>
+            );
+          })}
+        </div>
+        <p className="mt-1 text-sm text-ink-muted" aria-live="polite">
+          {copy.levels[config.level]}
+        </p>
+        {step ? <p className="text-xs text-ink-muted">{m.training.overview.programLocked}</p> : null}
+        {config.level === "adaptive" && copy.adaptiveRule ? (
+          <p className="text-sm text-ink-muted">
+            <span className="font-semibold text-ink">{m.training.overview.adaptiveRule}: </span>
+            {copy.adaptiveRule}
+          </p>
+        ) : null}
+        {copy.noAdaptiveReason ? <p className="text-sm text-ink-muted">{copy.noAdaptiveReason}</p> : null}
+      </fieldset>
+
+      {meta.options?.length ? (
+        <div className="flex flex-col gap-4">
+          {meta.options.map((o) =>
+            o.kind === "toggle" ? (
+              <Switch
+                key={o.id}
+                label={options?.[o.id]?.label ?? o.id}
+                description={options?.[o.id]?.body}
+                checked={!!(config.options as Record<string, ParamValue>)[o.id]}
+                onChange={(v) => setChosen({ ...config, options: { ...config.options, [o.id]: v } })}
+              />
+            ) : (
+              <Segmented
+                key={o.id}
+                size="sm"
+                label={copy.options?.speed?.label ?? o.id}
+                value={String((config.options as Record<string, ParamValue>)[o.id] ?? o.default)}
+                onChange={(v) => setChosen({ ...config, options: { ...config.options, [o.id]: v } })}
+                options={(o.choices ?? []).map((c) => ({ value: c, label: copy.options?.speed?.choices[c] ?? c }))}
+              />
+            ),
+          )}
+        </div>
+      ) : null}
+
+      {tones ? <p className="text-xs text-ink-muted">{m.training.overview.patternsOn}</p> : null}
+
+      <div className="flex flex-col gap-2 border-t border-line pt-5">
+        <Button size="lg" onClick={() => begin(false)}>
+          <Play aria-hidden />
+          {m.training.overview.start}
+        </Button>
+        <Button variant="secondary" onClick={() => begin(true)}>
+          {m.training.overview.practice}
+        </Button>
+        <p className="text-xs text-ink-muted">{m.training.overview.practiceHelp}</p>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 pb-20 lg:pb-0">
       {back}
       {step ? (
-        <p className="rounded-[12px] border border-dashed border-line-strong px-4 py-2.5 text-sm text-ink-muted">
+        <p className="rounded-[var(--radius-md)] border border-dashed border-line-strong bg-surface px-4 py-2.5 text-sm text-ink-muted">
           {m.training.overview.programStep(programStep + 1, run!.steps.length, m.training.programs.items[run!.programId].title)}
         </p>
       ) : null}
 
       {stage === "practice-done" ? (
-        <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] bg-accent-soft/60 p-5" role="status">
-          <h2 className="font-semibold">{m.training.run.practiceDone}</h2>
+        <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] bg-accent-soft p-5" role="status">
+          <h2 className="font-sans font-bold">{m.training.run.practiceDone}</h2>
           <p className="text-ink-muted">{m.training.run.practiceDoneBody(practiceScore[0], practiceScore[1])}</p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => begin(false)}>
@@ -216,164 +307,104 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
         </div>
       ) : null}
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-14">
-        <div className="flex max-w-xl flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <CategoryMark category={meta.category} />
-                {m.training.categories[meta.category].title}
-              </span>
-              <span className="inline-flex items-center gap-1.5" title={m.training.evidenceHelp[meta.evidence]}>
-                <FlaskConical className="size-3.5" aria-hidden />
-                {m.training.evidence[meta.evidence]}
-              </span>
-            </p>
-            <h1 className="text-[1.75rem] font-semibold md:text-[2.25rem]">{copy.title}</h1>
-            <p className="text-[1.0625rem] leading-relaxed text-ink-muted">{copy.purpose}</p>
+      <header className={cn("relative flex items-start justify-between gap-4 overflow-hidden rounded-[var(--radius-xl)] p-5 md:p-7", k.soft)}>
+        <span aria-hidden className="lab-grid absolute inset-0 opacity-50" />
+        <div className="relative flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <CategoryChip category={meta.category} label={m.training.categories[meta.category].title} className="bg-surface/80" />
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-surface/80 px-2.5 text-xs font-semibold text-ink-muted" title={m.training.evidenceHelp[meta.evidence]}>
+              <FlaskConical className="size-3.5" aria-hidden />
+              {m.training.evidence[meta.evidence]}
+            </span>
           </div>
-
-          <section aria-labelledby="involves" className="flex flex-col gap-1.5">
-            <h2 id="involves" className="text-sm font-semibold">
-              {m.training.overview.involves}
-            </h2>
-            <p className="text-ink-muted">{copy.constructs}</p>
-          </section>
-
-          <section aria-labelledby="howto" className="flex flex-col gap-4">
-            <h2 id="howto" className="font-semibold">
-              {m.training.overview.howTo}
-            </h2>
-            <ol className="flex flex-col gap-3">
-              {copy.steps.map((s, i) => (
-                <li key={s} className="flex gap-4 leading-relaxed">
-                  <span className="tnum flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-sm font-medium">{i + 1}</span>
-                  <span className="pt-0.5">{s}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {copy.note ? (
-            <p className="flex gap-2.5 rounded-[12px] border border-dashed border-line-strong px-4 py-3 text-sm text-ink-muted">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {copy.note}
-            </p>
-          ) : null}
-
-          <section aria-labelledby="hist" className="flex flex-col gap-3 border-t border-line pt-6">
-            <h2 id="hist" className="font-semibold">
-              {m.training.overview.history}
-            </h2>
-            {history.length === 0 || !primary ? (
-              <p className="text-sm text-ink-muted">{m.training.overview.historyEmpty}</p>
-            ) : (
-              <div className="flex flex-wrap items-center gap-6">
-                <div className="flex flex-col gap-0.5">
-                  <span className="tnum text-2xl font-semibold">{formatMetric(m, copy.metrics[primary], history.at(-1)!.metrics[primary])}</span>
-                  <span className="text-sm text-ink-muted">
-                    {copy.metrics[primary]?.label}, {m.insights.exerciseAttempts(history.length)}
-                  </span>
-                </div>
-                <Sparkline values={history.slice(-10).map((r) => r.metrics[primary] ?? 0)} label={copy.metrics[primary]?.label ?? ""} />
-              </div>
-            )}
-          </section>
-
-          <section aria-labelledby="sci" className="flex flex-col gap-2 border-t border-line pt-6">
-            <h2 id="sci" className="font-semibold">
-              {m.training.overview.science}
-            </h2>
-            <p className="text-sm leading-relaxed text-ink-muted">{copy.science.paradigm}</p>
-            <p className="text-sm leading-relaxed text-ink-muted">{copy.science.cannotTell}</p>
-            <Link href={`/science#${id}`} className="w-fit text-sm font-medium text-accent underline-offset-4 hover:underline">
-              {m.training.scienceLink}
-            </Link>
-          </section>
+          <h1 className="text-[1.9rem] font-extrabold leading-tight md:text-[2.5rem]">{copy.title}</h1>
+          <p className="max-w-[60ch] text-[1.0625rem] leading-relaxed text-ink-muted">{copy.purpose}</p>
         </div>
+        <CategoryEmblem category={meta.category} className="relative hidden size-20 md:block" />
+      </header>
 
-        <aside aria-label={m.training.overview.difficulty} className="flex flex-col gap-6 self-start rounded-[var(--radius-xl)] bg-surface p-5 shadow-lift md:p-6 lg:sticky lg:top-8">
-          {meta.variants ? (
-            <div className="flex flex-col gap-2">
-              <Segmented
-                label={m.training.overview.variant}
-                value={config.variant ?? meta.variants[0]}
-                onChange={(v) => setChosen({ ...config, variant: v })}
-                options={meta.variants.map((v) => ({ value: v, label: copy.variants?.[v]?.label ?? v }))}
-              />
-              <p className="text-sm text-ink-muted">{copy.variants?.[config.variant ?? meta.variants[0]]?.body}</p>
-            </div>
-          ) : null}
-
-          <fieldset className="flex flex-col gap-2" disabled={!!step}>
-            <legend className="mb-2 text-sm font-medium">{m.training.overview.difficulty}</legend>
-            {levelOptions.map((lv) => {
-              const on = lv === config.level;
-              return (
-                <label
-                  key={lv}
-                  className={cn(
-                    "flex cursor-pointer gap-3 rounded-[12px] border px-3.5 py-3 transition-colors duration-[var(--dur)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
-                    on ? "border-accent bg-accent-soft/50" : "border-line hover:border-line-strong",
-                    step && !on && "opacity-50",
-                  )}
-                >
-                  <input type="radio" name="level" className="mt-1 accent-[var(--accent)]" checked={on} onChange={() => setChosen({ ...config, level: lv })} />
-                  <span className="flex flex-col gap-0.5">
-                    <span className="font-medium">{m.training.levels[lv]}</span>
-                    <span className="text-sm text-ink-muted">{copy.levels[lv]}</span>
-                  </span>
-                </label>
-              );
-            })}
-            {step ? <p className="text-xs text-ink-muted">{m.training.overview.programLocked}</p> : null}
-            {config.level === "adaptive" && copy.adaptiveRule ? (
-              <p className="mt-1 text-sm text-ink-muted">
-                <span className="font-medium text-ink">{m.training.overview.adaptiveRule}: </span>
-                {copy.adaptiveRule}
-              </p>
-            ) : null}
-            {copy.noAdaptiveReason ? <p className="mt-1 text-sm text-ink-muted">{copy.noAdaptiveReason}</p> : null}
-          </fieldset>
-
-          {meta.options?.length ? (
-            <div className="flex flex-col gap-4">
-              {meta.options.map((o) =>
-                o.kind === "toggle" ? (
-                  <Switch
-                    key={o.id}
-                    label={(copy.options as Record<string, { label: string; body: string }> | undefined)?.[o.id]?.label ?? o.id}
-                    description={(copy.options as Record<string, { label: string; body: string }> | undefined)?.[o.id]?.body}
-                    checked={!!(config.options as Record<string, ParamValue>)[o.id]}
-                    onChange={(v) => setChosen({ ...config, options: { ...config.options, [o.id]: v } })}
-                  />
-                ) : (
-                  <Segmented
-                    key={o.id}
-                    size="sm"
-                    label={copy.options?.speed?.label ?? o.id}
-                    value={String((config.options as Record<string, ParamValue>)[o.id] ?? o.default)}
-                    onChange={(v) => setChosen({ ...config, options: { ...config.options, [o.id]: v } })}
-                    options={(o.choices ?? []).map((c) => ({ value: c, label: copy.options?.speed?.choices[c] ?? c }))}
-                  />
-                ),
-              )}
-            </div>
-          ) : null}
-
-          {tones ? <p className="text-xs text-ink-muted">{m.training.overview.patternsOn}</p> : null}
-
-          <div className="flex flex-col gap-2 border-t border-line pt-5">
-            <Button size="lg" onClick={() => begin(false)}>
-              <Play aria-hidden />
-              {m.training.overview.start}
-            </Button>
-            <Button variant="secondary" onClick={() => begin(true)}>
-              {m.training.overview.practice}
-            </Button>
-            <p className="text-xs text-ink-muted">{m.training.overview.practiceHelp}</p>
-          </div>
+      <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
+        {/* Settings first in reading order on small screens: start is one scroll away at most. */}
+        <aside aria-label={m.training.overview.difficulty} className="self-start rounded-[var(--radius-xl)] border border-line bg-surface p-5 shadow-lift md:p-6 lg:sticky lg:top-8 lg:order-2">
+          {settings}
         </aside>
+
+        <div className="flex min-w-0 flex-col gap-6 lg:order-1">
+          <p className="text-sm text-ink-muted">
+            <span className="font-semibold text-ink">{m.training.overview.involves}: </span>
+            {copy.constructs}
+          </p>
+          <Tabs
+            label={copy.title}
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { value: "howto", label: m.training.tabs.howTo },
+              { value: "history", label: m.training.tabs.history },
+              { value: "science", label: m.training.tabs.science },
+            ]}
+          >
+            {tab === "howto" ? (
+              <div className="flex flex-col gap-5">
+                <ol className="flex flex-col gap-3">
+                  {copy.steps.map((s, i) => (
+                    <li key={s} className="flex gap-4 leading-relaxed">
+                      <span className={cn("tnum flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold", k.soft, k.ink)}>{i + 1}</span>
+                      <span className="pt-0.5">{s}</span>
+                    </li>
+                  ))}
+                </ol>
+                {copy.note ? (
+                  <p className="flex gap-2.5 rounded-[var(--radius-md)] border border-dashed border-line-strong px-4 py-3 text-sm text-ink-muted">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    {copy.note}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            {tab === "history" ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-ink-muted">{m.training.overview.history}</p>
+                {history.length === 0 || !primary ? (
+                  <p className="text-ink-muted">{m.training.overview.historyEmpty}</p>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-6">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="tnum font-display text-3xl font-bold">{formatMetric(m, copy.metrics[primary], history.at(-1)!.metrics[primary])}</span>
+                      <span className="text-sm text-ink-muted">
+                        {copy.metrics[primary]?.label}, {m.insights.exerciseAttempts(history.length)}
+                      </span>
+                    </div>
+                    <Sparkline values={history.slice(-10).map((r) => r.metrics[primary] ?? 0)} label={copy.metrics[primary]?.label ?? ""} />
+                  </div>
+                )}
+              </div>
+            ) : null}
+            {tab === "science" ? (
+              <div className="flex flex-col gap-3">
+                <p className="leading-relaxed text-ink-muted">{copy.science.paradigm}</p>
+                <p className="leading-relaxed text-ink-muted">{copy.science.cannotTell}</p>
+                <Link href={`/science#${id}`} className="w-fit text-sm font-semibold text-accent-hover underline-offset-4 hover:underline dark:text-accent">
+                  {m.training.scienceLink}
+                </Link>
+              </div>
+            ) : null}
+          </Tabs>
+        </div>
+      </div>
+
+      {/* Always-reachable start on phones and tablets. */}
+      <div className="fixed inset-x-0 bottom-16 z-20 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur pb-safe lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <span className="min-w-0 flex-1 truncate text-sm">
+            <span className="font-semibold">{copy.title}</span>
+            <span className="text-ink-muted">, {m.training.levels[config.level].toLowerCase()}</span>
+          </span>
+          <Button onClick={() => begin(false)} aria-label={`${m.training.overview.start}: ${copy.title}`}>
+            <Play aria-hidden />
+            {m.training.overview.start}
+          </Button>
+        </div>
       </div>
     </div>
   );

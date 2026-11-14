@@ -11,7 +11,8 @@ test("library groups 12 exercises into 4 categories and lists programmes", async
   for (const t of ["Pažnja i koncentracija", "Memorija i radna memorija", "Kognitivna kontrola", "Brzina obrade i fleksibilnost"]) {
     await expect(page.getByRole("heading", { name: t })).toBeVisible();
   }
-  await expect(page.locator('a[href^="/training/"]:not([href*="programs"])')).toHaveCount(12);
+  const hrefs = await page.locator('a[href^="/training/"]:not([href*="programs"])').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")))]);
+  expect(hrefs).toHaveLength(12);
   await expect(page.locator('a[href^="/training/programs/"]')).toHaveCount(4);
 });
 
@@ -22,7 +23,7 @@ test("flanker: practice with feedback, full run, scored and persisted with trial
   await expect(page.getByText("Probni krug je završen")).toBeVisible();
   expect(await storedData(page).then((d) => d?.exerciseResults?.length ?? 0)).toBe(0); // practice is not saved
 
-  await page.getByRole("button", { name: "Počni vježbu" }).first().click();
+  await page.getByRole("button", { name: "Počni vježbu", exact: true }).first().click();
   await playUntilDone(page, flankerAnswer);
   await expect(page.getByText("Šta ovo znači")).toBeVisible();
   await expect(page.getByText("Efekat susjeda").first()).toBeVisible();
@@ -91,7 +92,7 @@ test("memory grid forward: span procedure ends after two failures at a length", 
       const out: number[] = [];
       const t0 = performance.now();
       while (performance.now() - t0 < 15000) {
-        const lit = cells().findIndex((b) => b.className.includes("bg-[var(--cat-memory)]"));
+        const lit = cells().findIndex((b) => b.className.includes("bg-[var(--stim-lit)]"));
         if (lit > -1 && out.at(-1) !== lit) out.push(lit);
         if (cells().length && !(cells()[0] as HTMLButtonElement).disabled) return out;
         await new Promise((r) => setTimeout(r, 30));

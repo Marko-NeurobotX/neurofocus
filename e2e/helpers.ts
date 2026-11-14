@@ -28,6 +28,6 @@ export async function storedData(page: Page) {
 
 export async function start(page: Page, level: RegExp, practice = false) {
   await page.getByRole("radio", { name: level }).check();
-  await page.getByRole("button", { name: practice ? "Probni krug" : "Počni vježbu" }).click();
+  await page.getByRole("button", { name: practice ? "Probni krug" : "Počni vježbu", exact: true }).first().click();
   await expect(page.getByText(/Pripremite se/)).toBeVisible();
 }

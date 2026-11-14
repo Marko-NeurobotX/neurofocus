@@ -312,6 +312,16 @@ export function TrialRunner({
         </div>
       </div>
 
+      {session.total || session.timeLimitMs ? (
+        <div className="-mt-4 mb-6 h-1 w-full overflow-hidden rounded-full bg-line" aria-hidden>
+          <div
+            className="h-full rounded-full bg-accent transition-[width] duration-300"
+            style={{
+              width: `${Math.min(100, session.total ? (done / session.total) * 100 : (1 - (remaining ?? 0) / Math.round((session.timeLimitMs ?? 1) / 1000)) * 100)}%`,
+            }}
+          />
+        </div>
+      ) : null}
       <div
         className={cn("relative flex w-full items-center justify-center", adapter.stageClass ?? "min-h-[260px] md:min-h-[320px]")}
         aria-live="polite"
