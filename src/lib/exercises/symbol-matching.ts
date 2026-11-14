@@ -48,6 +48,7 @@ export function smTrial(length: number, diffs: string[], rand: () => number, blo
     condition: diff === "none" ? "same" : `diff-${diff}`,
     stimulus: { left, right, diff },
     label: `${enc(left)} | ${enc(right)}`,
+    data: { left: left.map((g) => ({ ...g })), right: right.map((g) => ({ ...g })), diff, length },
     expected: diff === "none" ? "same" : "different",
     stimulusMs: null,
     windowMs: null,

@@ -7,7 +7,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { useActions, useMessages } from "@/data/hooks";
 import { TRIGGERS } from "@/domain/catalog";
 import type { DistractionEvent, TriggerId } from "@/domain/types";
-import { cn, createId } from "@/lib/utils";
+import { cn, newId } from "@/lib/utils";
 
 type Intensity = NonNullable<DistractionEvent["intensity"]>;
 type Outcome = NonNullable<DistractionEvent["outcome"]>;
@@ -31,7 +31,7 @@ export function UrgeForm() {
     setSaving(true);
     setFailed(false);
     const result = await actions.addDistraction({
-      id: createId("u"),
+      id: newId(),
       source: "user",
       kind: "urge",
       at: new Date().toISOString(),

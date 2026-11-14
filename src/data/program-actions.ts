@@ -1,7 +1,7 @@
 import { dayKey } from "@/lib/dates";
 import type { ExerciseId, ProgramId, ProgramRun } from "@/domain/types";
 import { programSteps } from "@/domain/programs";
-import { createId } from "@/lib/utils";
+import { newId } from "@/lib/utils";
 import { appStore } from "./store";
 
 /** The unfinished programme run started today, if any. */
@@ -34,7 +34,7 @@ export const programActions = {
   /** Creates and stores a run. Resolves to null when it could not be saved. */
   async start(programId: ProgramId): Promise<ProgramRun | null> {
     const steps = programSteps(programId, new Date());
-    const run: ProgramRun = { id: createId("p"), programId, startedAt: new Date().toISOString(), steps, completed: steps.map(() => null) };
+    const run: ProgramRun = { id: newId(), programId, startedAt: new Date().toISOString(), steps, completed: steps.map(() => null) };
     const result = await appStore.actions.saveProgramRun(run);
     return result.ok ? run : null;
   },

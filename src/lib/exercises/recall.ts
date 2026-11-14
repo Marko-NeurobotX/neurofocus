@@ -1,6 +1,6 @@
-import type { DifficultyLevel, TrialRecord } from "@/domain/types";
+import type { DifficultyLevel, InputSource, TrialRecord } from "@/domain/types";
 import type { ExerciseOptions } from "@/domain/exercises";
-import type { Scored } from "./engine";
+import { type Scored, trialAccuracy } from "./engine";
 import { mean } from "./metrics";
 import { substream } from "./rng";
 
@@ -116,7 +116,7 @@ export function makeRecallLogic(
 }
 
 /** Record for one recall trial. `response` in tap order. */
-export function recallRecord(t: RecallTrial, response: number[], rtMs: number): TrialRecord {
+export function recallRecord(t: RecallTrial, response: number[], rtMs: number, input?: InputSource): TrialRecord {
   const expected = expectedResponse(t);
   const correct =
     t.order === "any"
@@ -127,11 +127,16 @@ export function recallRecord(t: RecallTrial, response: number[], rtMs: number): 
     block: 0,
     condition: `length-${t.length}`,
     stimulus: t.items.join("-"),
+    stimulusData: { items: [...t.items], order: t.order, presentation: t.presentation, length: t.length },
+    responseMode: "recall",
+    scored: true,
     expected: expected.join("-"),
     response: response.join("-"),
     correct,
     rtMs: Math.round(rtMs),
+    outcome: correct ? "correct" : "incorrect",
     level: t.length,
+    ...(input ? { input } : {}),
   };
 }
 
@@ -169,7 +174,8 @@ export function scoreRecall(records: TrialRecord[], p: RecallParams): Scored {
   const threshold = p.procedure === "staircase" ? Math.round(mean(records.slice(-8).map((r) => r.level ?? 0)) * 10) / 10 : 0;
   return {
     primaryMetric: p.procedure === "staircase" ? "threshold" : "span",
-    accuracy: itemsTotal ? itemsRight / itemsTotal : 0,
+    // Shared definition: correct ÷ scored trials. Item-level accuracy is metrics.itemAccuracy.
+    accuracy: trialAccuracy(records),
     metrics: {
       span,
       totalScore: span * correctTrials.length,

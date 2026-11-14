@@ -13,11 +13,12 @@ import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { useActions, useAppState, useExerciseCopy, useMessages } from "@/data/hooks";
 import { activeProgramRun, programActions, stepFor } from "@/data/program-actions";
-import { type ExerciseOptions, configKey, getExerciseMeta } from "@/domain/exercises";
+import { type ExerciseOptions, TASK_VERSIONS, configKey, getExerciseMeta, optionsFromConfigKey } from "@/domain/exercises";
 import type { DifficultyLevel, ExerciseId, ExerciseResult, ParamValue } from "@/domain/types";
 import { LOGIC } from "@/lib/exercises/registry";
 import { newSeed } from "@/lib/exercises/rng";
-import { cn, createId } from "@/lib/utils";
+import { captureContext } from "@/lib/result-context";
+import { cn, newId } from "@/lib/utils";
 import { formatMetric } from "./format";
 import { ResultView } from "./result-view";
 import { Sparkline } from "./sparkline";
@@ -56,7 +57,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
     const opts: ExerciseOptions = {};
     for (const o of meta.options ?? []) (opts as Record<string, ParamValue>)[o.id] = o.default;
     if (last) {
-      return { level: last.difficulty.level, variant: last.variant ?? meta.variants?.[0], options: { ...opts, ...pickOptions(last.difficulty.params) } };
+      return { level: last.difficulty.level, variant: last.variant ?? meta.variants?.[0], options: { ...opts, ...restoreOptions(last) } };
     }
     return { level: meta.levels.includes("intermediate") ? "intermediate" : meta.levels[0], variant: meta.variants?.[0], options: opts };
   }, [data.exerciseResults, id, meta]);
@@ -90,13 +91,14 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
       }
       const scored = logic.score(o.records, params as never);
       const r: ExerciseResult = {
-        id: createId("e"),
-        schemaVersion: 2,
+        id: newId(),
+        schemaVersion: 3,
+        taskVersion: TASK_VERSIONS[id],
         source: "user",
         exerciseId: id,
-        sessionId: run && programStep > -1 ? run.id : createId("x"),
+        sessionId: run && programStep > -1 ? run.id : newId(),
         ...(config.variant ? { variant: config.variant } : {}),
-        difficulty: { level: config.level, params },
+        difficulty: { level: config.level, params, options: optionsRecord(fullOptions) },
         configKey: key,
         seed,
         startedAt: new Date(o.startedAt).toISOString(),
@@ -105,6 +107,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
         interruptions: o.interruptions,
         trials: o.records,
         ...scored,
+        context: captureContext(o.inputs),
       };
       setResult(r);
       setStage("result");
@@ -376,9 +379,16 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   );
 }
 
-function pickOptions(params: Record<string, ParamValue>): ExerciseOptions {
+/** User-chosen options of an earlier result. The tones option follows the current preference, not history. */
+export function restoreOptions(r: Pick<ExerciseResult, "difficulty" | "configKey">): ExerciseOptions {
+  const stored = r.difficulty.options ?? optionsFromConfigKey(r.configKey);
   const out: ExerciseOptions = {};
-  if (typeof params.deadlineMs === "number") out.timed = params.deadlineMs > 0;
-  if (typeof params.shapeOnly === "boolean") out.shapeOnly = params.shapeOnly;
+  if (typeof stored.timed === "boolean") out.timed = stored.timed;
+  if (typeof stored.shapeOnly === "boolean") out.shapeOnly = stored.shapeOnly;
+  if (typeof stored.speed === "string") out.speed = stored.speed;
   return out;
+}
+
+function optionsRecord(o: ExerciseOptions): Record<string, ParamValue> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Record<string, ParamValue>;
 }

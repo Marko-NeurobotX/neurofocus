@@ -47,6 +47,7 @@ export function stroopBlock(colors: number, n: number, rand: () => number, block
       condition: s.condition,
       stimulus: { word: s.word, ink: s.ink, length: s.length },
       label: `word=${s.word ?? "XXXX"};ink=${s.ink}`,
+      data: { word: s.word, ink: s.ink, colors },
       expected: s.ink,
       stimulusMs: null,
       windowMs: deadlineMs || null,

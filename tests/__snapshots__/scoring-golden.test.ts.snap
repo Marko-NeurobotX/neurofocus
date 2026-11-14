@@ -726,7 +726,7 @@ exports[`golden scoring > memory-grid adaptive forward seed 11 1`] = `
     "6-15-8-11-7-1-10-5",
   ],
   "scored": {
-    "accuracy": 0.8850574712643678,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8850574712643678,
@@ -763,7 +763,7 @@ exports[`golden scoring > memory-grid adaptive forward seed 2026 1`] = `
     "2-10-13-4-5-14",
   ],
   "scored": {
-    "accuracy": 0.84,
+    "accuracy": 0.5714285714285714,
     "metrics": {
       "correctTrials": 8,
       "itemAccuracy": 0.84,
@@ -873,7 +873,7 @@ exports[`golden scoring > memory-grid adaptive reverse seed 11 1`] = `
     "6-15-8-11-7-1-10-5",
   ],
   "scored": {
-    "accuracy": 0.8850574712643678,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8850574712643678,
@@ -910,7 +910,7 @@ exports[`golden scoring > memory-grid adaptive reverse seed 2026 1`] = `
     "2-10-13-4-5-14",
   ],
   "scored": {
-    "accuracy": 0.84,
+    "accuracy": 0.5714285714285714,
     "metrics": {
       "correctTrials": 8,
       "itemAccuracy": 0.84,
@@ -946,7 +946,7 @@ exports[`golden scoring > memory-grid advanced forward seed 11 1`] = `
     "10-24-13-18-11-2",
   ],
   "scored": {
-    "accuracy": 0.9090909090909091,
+    "accuracy": 0.75,
     "metrics": {
       "correctTrials": 6,
       "itemAccuracy": 0.9090909090909091,
@@ -981,7 +981,7 @@ exports[`golden scoring > memory-grid advanced forward seed 2026 1`] = `
     "3-16-21-15-6-8",
   ],
   "scored": {
-    "accuracy": 0.8666666666666667,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.8666666666666667,
@@ -1087,7 +1087,7 @@ exports[`golden scoring > memory-grid advanced reverse seed 11 1`] = `
     "10-24-13-18-11-2",
   ],
   "scored": {
-    "accuracy": 0.9090909090909091,
+    "accuracy": 0.75,
     "metrics": {
       "correctTrials": 6,
       "itemAccuracy": 0.9090909090909091,
@@ -1122,7 +1122,7 @@ exports[`golden scoring > memory-grid advanced reverse seed 2026 1`] = `
     "3-16-21-15-6-8",
   ],
   "scored": {
-    "accuracy": 0.8666666666666667,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.8666666666666667,
@@ -1156,7 +1156,7 @@ exports[`golden scoring > memory-grid beginner forward seed 11 1`] = `
     "3-8-4-6",
   ],
   "scored": {
-    "accuracy": 0.8571428571428571,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8571428571428571,
@@ -1192,7 +1192,7 @@ exports[`golden scoring > memory-grid beginner forward seed 2026 1`] = `
     "1-5-7-2",
   ],
   "scored": {
-    "accuracy": 0.7777777777777778,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.7777777777777778,
@@ -1292,7 +1292,7 @@ exports[`golden scoring > memory-grid beginner reverse seed 11 1`] = `
     "3-8-4-6",
   ],
   "scored": {
-    "accuracy": 0.8571428571428571,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8571428571428571,
@@ -1328,7 +1328,7 @@ exports[`golden scoring > memory-grid beginner reverse seed 2026 1`] = `
     "1-5-7-2",
   ],
   "scored": {
-    "accuracy": 0.7777777777777778,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.7777777777777778,
@@ -1360,7 +1360,7 @@ exports[`golden scoring > memory-grid intermediate forward seed 11 1`] = `
     "6-15-8-11-7",
   ],
   "scored": {
-    "accuracy": 0.8809523809523809,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8809523809523809,
@@ -1397,7 +1397,7 @@ exports[`golden scoring > memory-grid intermediate forward seed 2026 1`] = `
     "2-10-13-4-5",
   ],
   "scored": {
-    "accuracy": 0.8333333333333334,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.8333333333333334,
@@ -1502,7 +1502,7 @@ exports[`golden scoring > memory-grid intermediate reverse seed 11 1`] = `
     "6-15-8-11-7",
   ],
   "scored": {
-    "accuracy": 0.8809523809523809,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8809523809523809,
@@ -1539,7 +1539,7 @@ exports[`golden scoring > memory-grid intermediate reverse seed 2026 1`] = `
     "2-10-13-4-5",
   ],
   "scored": {
-    "accuracy": 0.8333333333333334,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.8333333333333334,
@@ -2472,7 +2472,7 @@ exports[`golden scoring > sequence-recall adaptive - seed 11 1`] = `
     "2-5-3-4-2-0-4",
   ],
   "scored": {
-    "accuracy": 0.8850574712643678,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8850574712643678,
@@ -2508,7 +2508,7 @@ exports[`golden scoring > sequence-recall adaptive - seed 2026 1`] = `
     "0-3-5-1-2",
   ],
   "scored": {
-    "accuracy": 0.7846153846153846,
+    "accuracy": 0.5,
     "metrics": {
       "correctTrials": 7,
       "itemAccuracy": 0.7846153846153846,
@@ -2543,7 +2543,7 @@ exports[`golden scoring > sequence-recall advanced - seed 11 1`] = `
     "3-8-4-6-1-5-0",
   ],
   "scored": {
-    "accuracy": 0.8846153846153846,
+    "accuracy": 0.625,
     "metrics": {
       "correctTrials": 5,
       "itemAccuracy": 0.8846153846153846,
@@ -2579,7 +2579,7 @@ exports[`golden scoring > sequence-recall advanced - seed 2026 1`] = `
     "1-5-7-2-3-0-8",
   ],
   "scored": {
-    "accuracy": 0.8333333333333334,
+    "accuracy": 0.5,
     "metrics": {
       "correctTrials": 3,
       "itemAccuracy": 0.8333333333333334,
@@ -2614,7 +2614,7 @@ exports[`golden scoring > sequence-recall beginner - seed 11 1`] = `
     "1-3-2-1-0",
   ],
   "scored": {
-    "accuracy": 0.8809523809523809,
+    "accuracy": 0.6428571428571429,
     "metrics": {
       "correctTrials": 9,
       "itemAccuracy": 0.8809523809523809,
@@ -2651,7 +2651,7 @@ exports[`golden scoring > sequence-recall beginner - seed 2026 1`] = `
     "0-2-3-2-1",
   ],
   "scored": {
-    "accuracy": 0.8333333333333334,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.8333333333333334,
@@ -2684,7 +2684,7 @@ exports[`golden scoring > sequence-recall intermediate - seed 11 1`] = `
     "2-5-3-4-0-1",
   ],
   "scored": {
-    "accuracy": 0.9090909090909091,
+    "accuracy": 0.75,
     "metrics": {
       "correctTrials": 6,
       "itemAccuracy": 0.9090909090909091,
@@ -2719,7 +2719,7 @@ exports[`golden scoring > sequence-recall intermediate - seed 2026 1`] = `
     "0-3-5-1-2-4",
   ],
   "scored": {
-    "accuracy": 0.8666666666666667,
+    "accuracy": 0.6666666666666666,
     "metrics": {
       "correctTrials": 4,
       "itemAccuracy": 0.8666666666666667,

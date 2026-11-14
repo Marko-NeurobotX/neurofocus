@@ -23,7 +23,7 @@ export async function playUntilDone(page: Page, answer: (page: Page) => Promise<
 }
 
 export async function storedData(page: Page) {
-  return page.evaluate(() => JSON.parse(localStorage.getItem("neurofocus:data:v2") ?? "null"));
+  return page.evaluate(() => JSON.parse(localStorage.getItem("neurofocus:data:v3") ?? "null"));
 }
 
 export async function start(page: Page, level: RegExp, practice = false) {

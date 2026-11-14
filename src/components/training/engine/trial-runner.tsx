@@ -4,7 +4,7 @@ import { Check, Pause, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, type ComponentType } from "react";
 import { Button } from "@/components/ui/button";
 import { useMessages, usePreferences } from "@/data/hooks";
-import type { TrialRecord } from "@/domain/types";
+import type { InputSource, TrialRecord } from "@/domain/types";
 import { type Trial, type TrialSession, recordTrial } from "@/lib/exercises/engine";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ export type StimulusPhase = "cue" | "stimulus" | "masked";
 
 export interface TaskAdapter {
   Stimulus: ComponentType<{ trial: Trial; phase: StimulusPhase; patterns: boolean }>;
-  Pad: ComponentType<{ trial: Trial | null; respond: (key: string) => void; disabled: boolean; patterns: boolean }>;
+  Pad: ComponentType<{ trial: Trial | null; respond: (key: string, input?: InputSource) => void; disabled: boolean; patterns: boolean }>;
   /** KeyboardEvent.key → response key */
   keys: Record<string, string>;
   /** Optional legend describing the keys. */
@@ -23,6 +23,8 @@ export interface TaskAdapter {
 export interface RunOutcome {
   records: TrialRecord[];
   interruptions: number;
+  /** Responses per input device, for the result context. */
+  inputs: Partial<Record<InputSource, number>>;
   startedAt: number;
   durationMs: number;
 }
@@ -45,7 +47,8 @@ class Runner {
   interruptions = 0;
   private timers = new Set<number>();
   private trial: Trial | null = null;
-  private response: { key: string; rt: number } | null = null;
+  private response: { key: string; rt: number; input?: InputSource } | null = null;
+  inputs: Partial<Record<InputSource, number>> = {};
   private onset = 0;
   private state: "idle" | "between" | "cue" | "awaiting-onset" | "stimulus" | "masked" | "paused" | "done" = "idle";
   private activeMs = 0;
@@ -134,9 +137,10 @@ class Runner {
     if (t.windowMs !== null) this.later(t.windowMs, () => this.end());
   }
 
-  respond(key: string) {
+  respond(key: string, input?: InputSource) {
     if ((this.state !== "stimulus" && this.state !== "masked") || this.response || !this.trial) return;
-    this.response = { key, rt: performance.now() - this.onset };
+    this.response = { key, rt: performance.now() - this.onset, input };
+    if (input) this.inputs[input] = (this.inputs[input] ?? 0) + 1;
     if (this.trial.fixedSoa) {
       this.onView({ phase: this.state, trial: this.trial, n: this.records.length, responded: true, live: true });
     } else this.end();
@@ -148,7 +152,7 @@ class Runner {
     // Keep the session time limit; clear only trial timers.
     this.clear();
     this.armTimeLimit();
-    const rec = recordTrial(t, this.records.length, this.response?.key ?? null, this.response?.rt ?? null);
+    const rec = recordTrial(t, this.records.length, this.response?.key ?? null, this.response?.rt ?? null, this.response?.input);
     this.records.push(rec);
     this.state = "between";
     if (this.practice || t.feedback) {
@@ -193,7 +197,13 @@ class Runner {
     if (this.state === "done") return;
     this.clear();
     this.state = "done";
-    this.onFinish({ records: this.records, interruptions: this.interruptions, startedAt: this.startedAt, durationMs: Math.round(this.elapsed()) });
+    this.onFinish({
+      records: this.records,
+      interruptions: this.interruptions,
+      inputs: this.inputs,
+      startedAt: this.startedAt,
+      durationMs: Math.round(this.elapsed()),
+    });
   }
 
   stop() {
@@ -262,7 +272,7 @@ export function TrialRunner({
       const key = adapter.keys[e.key];
       if (key) {
         e.preventDefault();
-        runner.respond(key);
+        runner.respond(key, "keyboard");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -335,7 +345,7 @@ export function TrialRunner({
       </div>
 
       <div className={cn("mt-6 w-full", view.phase === "paused" && "pointer-events-none opacity-40")}>
-        <adapter.Pad trial={padTrial} respond={(k) => runner.respond(k)} disabled={!accepting} patterns={stimulusPatterns} />
+        <adapter.Pad trial={padTrial} respond={(k, input) => runner.respond(k, input)} disabled={!accepting} patterns={stimulusPatterns} />
       </div>
       {adapter.keyHint ? (
         <p className="mt-4 hidden text-center text-xs text-ink-muted md:block">

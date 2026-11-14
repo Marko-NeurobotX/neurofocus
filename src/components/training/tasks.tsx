@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Shape, type ShapeKind } from "@/components/training/stimuli/shape";
 import { useExerciseCopy } from "@/data/hooks";
-import type { ExerciseId } from "@/domain/types";
+import type { ExerciseId, InputSource } from "@/domain/types";
+import { inputOf } from "@/lib/result-context";
 import type { Trial } from "@/lib/exercises/engine";
 import type { FlankerStimulus } from "@/lib/exercises/flanker";
 import type { GngStimulus } from "@/lib/exercises/go-no-go";
@@ -21,15 +22,17 @@ import type { StimulusPhase, TaskAdapter } from "./engine/trial-runner";
 
 /* ---------- shared pads ---------- */
 
-/** Pointer-down for timing accuracy; keyboard activation (detail 0) still works. */
-function press(respond: (k: string) => void, key: string) {
+type Respond = (k: string, input?: InputSource) => void;
+
+/** Pointer-down for timing accuracy; keyboard activation (detail 0) still works. Records the input device. */
+function press(respond: Respond, key: string) {
   return {
     onPointerDown: (e: React.PointerEvent) => {
       e.preventDefault();
-      respond(key);
+      respond(key, inputOf(e));
     },
     onClick: (e: React.MouseEvent) => {
-      if (e.detail === 0) respond(key);
+      if (e.detail === 0) respond(key, "keyboard");
     },
   };
 }
@@ -41,7 +44,7 @@ function ChoicePad({
   cols = 2,
 }: {
   options: { key: string; label: ReactNode; hint?: string }[];
-  respond: (k: string) => void;
+  respond: Respond;
   disabled: boolean;
   cols?: number;
 }) {
@@ -66,7 +69,7 @@ function ChoicePad({
   );
 }
 
-function GoPad({ label, respond, disabled, hint }: { label: string; respond: (k: string) => void; disabled: boolean; hint: string }) {
+function GoPad({ label, respond, disabled, hint }: { label: string; respond: Respond; disabled: boolean; hint: string }) {
   return (
     <button
       type="button"
@@ -106,7 +109,7 @@ function StroopStim({ trial }: { trial: Trial }) {
 }
 
 function makeStroopPad(colors: number) {
-  return function StroopPad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+  return function StroopPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
     const copy = useExerciseCopy("stroop");
     return (
       <ChoicePad
@@ -143,7 +146,7 @@ function SearchStim({ trial, patterns }: { trial: Trial; patterns: boolean }) {
   );
 }
 
-function SearchPad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+function SearchPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
   const copy = useExerciseCopy("visual-search");
   return (
     <ChoicePad
@@ -169,7 +172,7 @@ function SartStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
   );
 }
 
-function SartPad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+function SartPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
   const copy = useExerciseCopy("sustained-attention");
   return <GoPad label={copy.responses?.go ?? "Go"} respond={respond} disabled={disabled} hint="Razmak" />;
 }
@@ -189,7 +192,7 @@ function GngStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
   );
 }
 
-function GngPad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+function GngPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
   const copy = useExerciseCopy("go-no-go");
   return <GoPad label={copy.responses?.go ?? "Go"} respond={respond} disabled={disabled} hint="Razmak" />;
 }
@@ -213,7 +216,7 @@ function FlankerStim({ trial }: { trial: Trial }) {
 }
 
 function LeftRightPad({ id }: { id: ExerciseId }) {
-  return function Pad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+  return function Pad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
     const copy = useExerciseCopy(id);
     return (
       <ChoicePad
@@ -255,7 +258,7 @@ function TsStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
   );
 }
 
-function TsPad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+function TsPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
   const copy = useExerciseCopy("task-switching");
   const r = copy.responses!;
   return (
@@ -289,7 +292,7 @@ function NBackStim({ trial, phase }: { trial: Trial; phase: StimulusPhase }) {
   return visible ? <Shape kind={NB_SHAPES[s.item]} tone={1} patterns={false} size={140} className="text-ink" /> : <span aria-hidden className="text-2xl text-line-strong">+</span>;
 }
 
-function NBackPad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+function NBackPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
   const copy = useExerciseCopy("n-back");
   return (
     <button
@@ -327,7 +330,7 @@ function SmStim({ trial, patterns }: { trial: Trial; patterns: boolean }) {
   );
 }
 
-function SmPad({ respond, disabled }: { respond: (k: string) => void; disabled: boolean }) {
+function SmPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
   const copy = useExerciseCopy("symbol-matching");
   return (
     <ChoicePad
@@ -361,7 +364,7 @@ function RsStim({ trial, patterns }: { trial: Trial; patterns: boolean }) {
   return <RsCardView count={card.count + 1} shape={card.shape} tone={card.color} patterns={patterns} />;
 }
 
-function RsPad({ respond, disabled, patterns }: { respond: (k: string) => void; disabled: boolean; patterns: boolean }) {
+function RsPad({ respond, disabled, patterns }: { respond: Respond; disabled: boolean; patterns: boolean }) {
   return (
     <div className="mx-auto grid w-full max-w-lg grid-cols-4 gap-2.5">
       {[0, 1, 2, 3].map((i) => (
@@ -398,13 +401,13 @@ function PrStim({ trial, patterns }: { trial: Trial; patterns: boolean }) {
   );
 }
 
-function PrPad({ trial, respond, disabled, patterns }: { trial: Trial | null; respond: (k: string) => void; disabled: boolean; patterns: boolean }) {
+function PrPad({ trial, respond, disabled, patterns }: { trial: Trial | null; respond: Respond; disabled: boolean; patterns: boolean }) {
   if (!trial) return <div className="h-24" />;
   const s = trial.stimulus as PrStimulus;
   return (
     <div className={cn("mx-auto grid w-full gap-2", s.options.length > 4 ? "max-w-[330px] grid-cols-3" : "max-w-[440px] grid-cols-4")}>
       {s.options.map((o, i) => (
-        <button key={i} type="button" onClick={() => respond(String(i))} aria-disabled={disabled} aria-label={`${i + 1}`} className="aspect-[4/3] rounded-[12px] border border-line bg-surface p-1.5 hover:border-line-strong">
+        <button key={i} type="button" onClick={(e) => respond(String(i), e.detail === 0 ? "keyboard" : "mouse")} aria-disabled={disabled} aria-label={`${i + 1}`} className="aspect-[4/3] rounded-[12px] border border-line bg-surface p-1.5 hover:border-line-strong">
           <PrCellView cell={o} patterns={patterns} size="clamp(14px,4.2vw,24px)" />
         </button>
       ))}

@@ -60,6 +60,7 @@ function makeTrials(conditions: SearchCondition[], sizes: number[], n: number, r
       condition: c.condition,
       stimulus: { items: searchDisplay(c.condition, c.size, c.present, rand), present: c.present, setSize: c.size },
       label: `${c.condition};n=${c.size};${c.present ? "present" : "absent"}`,
+      data: { condition: c.condition, setSize: c.size, present: c.present },
       expected: c.present ? "present" : "absent",
       stimulusMs: null,
       windowMs: 6000,
@@ -103,7 +104,7 @@ export const visualSearch: DiscreteLogic<SearchParams, SearchStimulus> = {
       for (const r of rs) {
         const rt = validRts([r])[0];
         if (rt === undefined) continue;
-        xs.push(Number(/n=(\d+)/.exec(r.stimulus)?.[1] ?? 0));
+        xs.push(Number(r.stimulusData?.setSize ?? /n=(\d+)/.exec(r.stimulus)?.[1] ?? 0));
         ys.push(rt);
       }
       return new Set(xs).size >= 2 ? slope(xs, ys) : 0;

@@ -32,6 +32,8 @@ export function gngBlock(n: number, goP: number, variant: string, rand: () => nu
       condition: kind,
       stimulus: { kind, variant },
       label: `${variant}:${kind}`,
+      data: { kind, variant, goProbability: goP },
+      responseMode: "detection",
       expected: kind === "go" ? "go" : null,
       stimulusMs: GNG_TIMING.stimulusMs,
       windowMs: GNG_TIMING.windowMs,

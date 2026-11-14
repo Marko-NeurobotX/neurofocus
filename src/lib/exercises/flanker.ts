@@ -31,6 +31,7 @@ export function flankerTrials(n: number, items: number, spacingEm: number, rand:
       condition: s.condition,
       stimulus: s,
       label: `${s.condition};target=${s.target};spacing=${s.spacingEm}`,
+      data: { condition: s.condition, target: s.target, items: s.items, spacingEm: s.spacingEm },
       expected: s.target,
       stimulusMs: null,
       windowMs: 2000,

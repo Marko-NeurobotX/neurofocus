@@ -91,48 +91,96 @@ export type DifficultyLevel = "beginner" | "intermediate" | "advanced" | "adapti
 
 export type ParamValue = number | string | boolean;
 
+/** JSON-serialisable value, for structured stimulus descriptions. */
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
+/**
+ * How a trial is answered, which fixes the outcome vocabulary:
+ * - "choice": pick one of several responses (outcomes: correct / incorrect / timeout)
+ * - "detection": respond or withhold (outcomes: hit / miss / false-alarm / correct-rejection)
+ * - "recall": reproduce a sequence (outcomes: correct / incorrect)
+ */
+export type ResponseMode = "choice" | "detection" | "recall";
+
+export type TrialOutcome = "hit" | "miss" | "false-alarm" | "correct-rejection" | "correct" | "incorrect" | "timeout";
+
+export type InputSource = "keyboard" | "mouse" | "touch" | "pen";
+
 /** One presented trial, as recorded. Enough to re-score a session later. */
 export interface TrialRecord {
   index: number;
   block: number;
   condition: string;
-  /** Compact, human-readable description of the stimulus, e.g. "word=red;ink=blue". */
+  /** Compact, human-readable description, e.g. "word=red;ink=blue". Kept for display and v2 compatibility. */
   stimulus: string;
+  /** Structured stimulus parameters (schema v3). Scoring prefers this over parsing `stimulus`. */
+  stimulusData?: { [key: string]: JsonValue };
+  responseMode: ResponseMode;
+  /** False for warm-up/filler trials that never count (e.g. the first n of an n-back block). */
+  scored: boolean;
   /** Correct response key; null when the correct behaviour is to withhold. */
   expected: string | null;
   response: string | null;
   correct: boolean;
   /** Milliseconds from stimulus onset to response; null when there was no response. */
   rtMs: number | null;
-  outcome?: "hit" | "miss" | "false-alarm" | "correct-rejection";
+  outcome: TrialOutcome;
   /** Response faster than the anticipation cutoff; excluded from RT statistics. */
   anticipation?: boolean;
   /** Value of the adaptive parameter when this trial ran. */
   level?: number;
+  /** Device used for the response. */
+  input?: InputSource;
 }
 
+/** Environment a result was recorded in. Reaction times are only comparable within similar contexts. */
+export interface ResultContext {
+  /** IANA zone, e.g. "Europe/Podgorica", for server-side day bucketing. */
+  timezone: string;
+  /** Minutes east of UTC at completion time. */
+  tzOffsetMinutes: number;
+  locale: string;
+  /** Dominant input during the run; "mixed" when no source exceeded 80 % of responses. */
+  inputMethod: InputSource | "mixed" | "none";
+  viewport: { width: number; height: number };
+  devicePixelRatio: number;
+  reducedMotion: boolean;
+  userAgent: string;
+  appVersion: string;
+}
+
+export const RESULT_SCHEMA_VERSION = 3;
+
 export interface ExerciseResult {
+  /** UUID. Also the idempotency key when the result is sent to a server. */
   id: string;
-  schemaVersion: 2;
+  schemaVersion: 3;
+  /** Version of the task's generation and scoring code (see TASK_VERSIONS). */
+  taskVersion: number;
   source: DataSource;
   exerciseId: ExerciseId;
-  /** Groups results recorded within one sitting (e.g. one programme run). */
+  /** UUID grouping results recorded within one sitting (a programme run, or a single exercise). */
   sessionId: string;
   variant?: string;
-  difficulty: { level: DifficultyLevel; params: Record<string, ParamValue> };
+  /** level + generated params + the user-facing options that produced them. */
+  difficulty: { level: DifficultyLevel; params: Record<string, ParamValue>; options: Record<string, ParamValue> };
   /** Results are only compared with others that share this key. */
   configKey: string;
   seed: number;
+  /** ISO-8601 UTC timestamps. */
   startedAt: ISODateString;
   completedAt: ISODateString;
+  /** Active time, excluding pauses. */
   durationMs: number;
   interruptions: number;
   trials: TrialRecord[];
   metrics: Record<string, number>;
   primaryMetric: string;
-  /** 0–1 */
+  /** Correct ÷ scored trials (0–1). Item-level accuracy, where relevant, lives in metrics. */
   accuracy: number;
+  /** Median RT of correct, scored, non-anticipation responses. Absent for untimed recall tasks. */
   medianRtMs?: number;
+  context?: ResultContext;
 }
 
 export type ProgramId = "daily-focus" | "memory-control" | "deep-work-prep" | "balanced";

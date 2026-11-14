@@ -21,10 +21,13 @@ export function sartTrials(n: number, digitMs: number, maskMs: number, rand: () 
     for (const digit of shuffle(rand, [1, 2, 3, 4, 5, 6, 7, 8, 9])) {
       if (out.length >= n) break;
       const nogo = digit === NOGO_DIGIT;
+      const scale = FONT_SCALES[Math.floor(rand() * FONT_SCALES.length)];
       out.push({
         condition: nogo ? "nogo" : "go",
-        stimulus: { digit, scale: FONT_SCALES[Math.floor(rand() * FONT_SCALES.length)], digitMs },
+        stimulus: { digit, scale, digitMs },
         label: `digit=${digit}`,
+        data: { digit, scale },
+        responseMode: "detection",
         expected: nogo ? null : "go",
         stimulusMs: digitMs,
         windowMs: digitMs + maskMs,

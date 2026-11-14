@@ -45,6 +45,7 @@ export function tsTrials(sequence: string, n: number, csiMs: number, rand: () =>
       condition: transition,
       stimulus: { task, digit, cueMs: csiMs },
       label: `task=${task};digit=${digit};${congruent ? "congruent" : "incongruent"}`,
+      data: { task, digit, congruent, csiMs },
       expected: correctKey(task, digit),
       cueMs: csiMs,
       stimulusMs: null,
@@ -72,7 +73,8 @@ export const taskSwitching: DiscreteLogic<TsParams, TsStimulus> = {
         if (history.length >= p.trials) return null;
         const block = Math.floor(history.length / BLOCK);
         const step = adaptiveCsiStep(history);
-        const prev = history.length ? (/task=(\w+)/.exec(history[block * BLOCK - 1]?.stimulus ?? "")?.[1] as TsTask | undefined) : undefined;
+        const last = history[block * BLOCK - 1];
+        const prev = (last?.stimulusData?.task ?? /task=(\w+)/.exec(last?.stimulus ?? "")?.[1]) as TsTask | undefined;
         return tsTrials("random", BLOCK, CSI_STEPS[step], substream(seed, block, step), block, prev, CSI_STEPS[step])[history.length % BLOCK];
       },
     };
@@ -87,7 +89,7 @@ export const taskSwitching: DiscreteLogic<TsParams, TsStimulus> = {
     const rtSwitch = medianRt(clean, (r) => r.condition === "switch");
     const accRepeat = accuracy(records, (r) => r.condition === "repeat");
     const accSwitch = accuracy(records, (r) => r.condition === "switch");
-    const isCong = (r: TrialRecord) => r.stimulus.includes(";congruent");
+    const isCong = (r: TrialRecord) => (typeof r.stimulusData?.congruent === "boolean" ? r.stimulusData.congruent : r.stimulus.includes(";congruent"));
     return {
       primaryMetric: "switchCost",
       accuracy: accuracy(records),

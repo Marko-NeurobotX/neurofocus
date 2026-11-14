@@ -1,15 +1,15 @@
 import { DEFAULT_PREFERENCES, EMPTY_PROFILE } from "@/domain/catalog";
 import type { AppData } from "@/domain/types";
 import { PersistError, fromStorageException } from "../errors";
-import { migrateV1Result } from "../migrations";
+import { type V2Result, migrateDataV2toV3, migrateV1Result } from "../migrations";
 import type { NeuroFocusRepository } from "../repository";
 import { describeAppDataProblem } from "../validate";
 
 /** Bump when the stored shape changes; add a migration in ../migrations.ts. */
-export const STORAGE_VERSION = 2;
+export const STORAGE_VERSION = 3;
 export const STORAGE_KEY = `neurofocus:data:v${STORAGE_VERSION}`;
 /** Older keys, newest first. They are read for migration and never deleted automatically. */
-export const LEGACY_KEYS = ["neurofocus:data:v1"];
+export const LEGACY_KEYS = ["neurofocus:data:v2", "neurofocus:data:v1"];
 /** Read by the inline theme script before hydration. Kept tiny on purpose. */
 export const PREFS_MIRROR_KEY = "neurofocus:prefs";
 /** Unreadable data is moved here (with a timestamp) only when the user chooses to start fresh. */
@@ -104,7 +104,9 @@ export class LocalStorageRepository implements NeuroFocusRepository {
       const legacy = s.getItem(key);
       if (legacy === null) continue;
       const old = this.parse(key, legacy) as Partial<AppData> & { exerciseResults?: unknown[] };
-      const data = normalise({ ...old, exerciseResults: (old.exerciseResults ?? []).map(migrateV1Result) });
+      // v1 results are first lifted to v2; v2 documents go straight to v3.
+      const v2Results = (old.exerciseResults ?? []).map((r) => (key.endsWith(":v1") ? migrateV1Result(r) : (r as unknown as V2Result)));
+      const data = migrateDataV2toV3({ ...normalise({ ...old, exerciseResults: [] }), exerciseResults: v2Results });
       // Best effort: if the migrated copy cannot be written, the legacy key still holds everything.
       try {
         this.write(data);

@@ -1,11 +1,12 @@
 "use client";
 
 import { Check, Pause, Undo2, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Shape, type ShapeKind } from "@/components/training/stimuli/shape";
 import { Button } from "@/components/ui/button";
 import { useMessages, usePreferences } from "@/data/hooks";
-import type { TrialRecord } from "@/domain/types";
+import type { InputSource, TrialRecord } from "@/domain/types";
+import { inputOf } from "@/lib/result-context";
 import { type RecallParams, type RecallTrial, expectedResponse, patternShowMs, recallRecord } from "@/lib/exercises/recall";
 import { cn } from "@/lib/utils";
 import type { RunOutcome } from "./trial-runner";
@@ -57,30 +58,43 @@ export function RecallRunner({
   const activeMs = useRef(0);
   const runningSince = useRef(0);
   const pausedRef = useRef(false);
+  const inputs = useRef<Partial<Record<InputSource, number>>>({});
+  const lastInput = useRef<InputSource | undefined>(undefined);
+  // Latest callbacks in refs: the phase timers must not restart when the parent re-renders
+  // and passes new function identities.
+  const nextRef = useRef(next);
+  const finishRef = useRef(onFinish);
+  useLayoutEffect(() => {
+    nextRef.current = next;
+    finishRef.current = onFinish;
+  });
 
   useEffect(() => {
     started.current = Date.now();
     runningSince.current = performance.now();
   }, []);
 
-  const finish = useCallback(
-    (recs: TrialRecord[]) => {
-      activeMs.current += performance.now() - runningSince.current;
-      onFinish({ records: recs, interruptions: interruptions.current, startedAt: started.current, durationMs: Math.round(activeMs.current) });
-    },
-    [onFinish],
-  );
+  const finish = useCallback((recs: TrialRecord[]) => {
+    activeMs.current += performance.now() - runningSince.current;
+    finishRef.current({
+      records: recs,
+      interruptions: interruptions.current,
+      inputs: inputs.current,
+      startedAt: started.current,
+      durationMs: Math.round(activeMs.current),
+    });
+  }, []);
 
   const advance = useCallback(
     (recs: TrialRecord[]) => {
-      const t = next(recs);
+      const t = nextRef.current(recs);
       if (!t) return finish(recs);
       setTrial(t);
       setResponse([]);
       setStep(0);
       setPhase("present");
     },
-    [next, finish],
+    [finish],
   );
 
   // Phase timers.
@@ -135,16 +149,18 @@ export function RecallRunner({
 
   const submit = (resp: number[]) => {
     if (!trial) return;
-    const rec = recallRecord(trial, resp, performance.now() - recallStart.current);
+    const rec = recallRecord(trial, resp, performance.now() - recallStart.current, lastInput.current);
     const recs = [...records, rec];
     setRecords(recs);
     setLastCorrect(rec.correct);
     setPhase("feedback");
   };
 
-  const pick = (item: number) => {
+  const pick = (item: number, input: InputSource) => {
     if (phase !== "recall" || !trial) return;
     if (trial.order === "any" && response.includes(item)) return;
+    inputs.current[input] = (inputs.current[input] ?? 0) + 1;
+    lastInput.current = input;
     const resp = [...response, item];
     setResponse(resp);
     if (resp.length === trial.items.length) submit(resp);
@@ -155,7 +171,7 @@ export function RecallRunner({
       if (e.key === "Escape") pause();
       if (kind === "symbols" && phase === "recall") {
         const n = Number(e.key);
-        if (n >= 1 && n <= params.pool) pick(n - 1);
+        if (n >= 1 && n <= params.pool) pick(n - 1, "keyboard");
         if (e.key === "Backspace") setResponse((r) => r.slice(0, -1));
       }
     };
@@ -232,9 +248,9 @@ export function RecallRunner({
                 disabled={phase !== "recall"}
                 onPointerDown={(e) => {
                   e.preventDefault();
-                  pick(i);
+                  pick(i, inputOf(e));
                 }}
-                onClick={(e) => e.detail === 0 && pick(i)}
+                onClick={(e) => e.detail === 0 && pick(i, "keyboard")}
                 className={cn(
                   "relative aspect-square rounded-[12px] border transition-colors duration-150 disabled:cursor-default",
                   lit.has(i) ? "border-[var(--cat-memory)] bg-[var(--cat-memory)]" : chosenAt > -1 ? "border-accent bg-accent" : "border-line bg-surface",
@@ -278,9 +294,9 @@ export function RecallRunner({
                 disabled={phase !== "recall"}
                 onPointerDown={(e) => {
                   e.preventDefault();
-                  pick(i);
+                  pick(i, inputOf(e));
                 }}
-                onClick={(e) => e.detail === 0 && pick(i)}
+                onClick={(e) => e.detail === 0 && pick(i, "keyboard")}
                 className="flex h-16 items-center justify-center rounded-[14px] border border-line bg-surface transition-colors hover:border-line-strong disabled:opacity-50"
                 aria-label={`${i + 1}`}
               >

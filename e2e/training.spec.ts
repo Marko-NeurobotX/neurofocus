@@ -143,7 +143,7 @@ test("science page: every reference links to its DOI and hash opens the exercise
   expect(dois).toContain("https://doi.org/10.1037/h0054651");
 });
 
-test("v1 data migrates to schema v2 on first load", async ({ page }) => {
+test("v1 data migrates to schema v3 on first load", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.clear();
@@ -161,7 +161,7 @@ test("v1 data migrates to schema v2 on first load", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: /Ana/ })).toBeVisible();
   const d = await storedData(page);
-  expect(d.exerciseResults[0]).toMatchObject({ schemaVersion: 2, configKey: "stroop|legacy|v1|-", metrics: { rtIncongruent: 700 } });
+  expect(d.exerciseResults[0]).toMatchObject({ schemaVersion: 3, configKey: "stroop|legacy|v1|-", metrics: { rtIncongruent: 700 } });
   // The legacy key stays as a backup; it is never deleted automatically.
   expect(await page.evaluate(() => localStorage.getItem("neurofocus:data:v1"))).not.toBeNull();
 });

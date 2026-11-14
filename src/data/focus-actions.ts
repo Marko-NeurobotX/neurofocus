@@ -7,7 +7,7 @@ import {
   startFocus,
   toRecords,
 } from "@/lib/focus/timer";
-import { createId } from "@/lib/utils";
+import { newId } from "@/lib/utils";
 import { activeFocusStore } from "./active-focus";
 import { activeProgramRun, nextStepIndex, programActions } from "./program-actions";
 import { PersistError, type WriteResult } from "./errors";
@@ -23,7 +23,7 @@ const update = (fn: (f: NonNullable<ReturnType<typeof activeFocusStore.getSnapsh
 
 export const focusActions = {
   start(goal: string, minutes: number) {
-    activeFocusStore.set(startFocus(createId("s"), goal, minutes, Date.now()));
+    activeFocusStore.set(startFocus(newId(), goal, minutes, Date.now()));
   },
   pause() {
     update((f) => pauseFocus(f, Date.now()));
@@ -32,7 +32,7 @@ export const focusActions = {
     update((f) => resumeFocus(f, Date.now()));
   },
   log(trigger: TriggerId, note?: string) {
-    update((f) => logInterruption(f, createId("d"), trigger, Date.now(), note?.trim() || undefined));
+    update((f) => logInterruption(f, newId(), trigger, Date.now(), note?.trim() || undefined));
   },
   finish() {
     update((f) => finishFocus(f, Date.now()));

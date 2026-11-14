@@ -75,6 +75,7 @@ function prTrial(ruleCount: number, optionCount: number, rand: () => number, ind
     condition: `rules-${ruleCount}`,
     stimulus: { cells: item.cells, options: item.options, rules: item.rules },
     label: `item=${index};rules=${item.rules.map((r) => `${r.attr}:${r.rule}`).join(",")}`,
+    data: { item: index, rules: item.rules.map((r) => ({ ...r })), answerIndex: item.answerIndex, options: item.options.length },
     expected: String(item.answerIndex),
     stimulusMs: null,
     windowMs: 60_000,

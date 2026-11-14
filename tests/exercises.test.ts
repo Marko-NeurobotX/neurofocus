@@ -343,9 +343,16 @@ describe("shared utilities", () => {
   });
 
   it("flags anticipations and excludes them from RT", () => {
-    const t = { condition: "x", stimulus: null, label: "x", expected: "a", stimulusMs: null, windowMs: null, itiMs: 0, block: 0 };
+    const t = { condition: "x", stimulus: null, label: "x", data: {}, expected: "a", stimulusMs: null, windowMs: null, itiMs: 0, block: 0 };
     expect(recordTrial(t, 0, "a", 90).anticipation).toBe(true);
-    expect(recordTrial({ ...t, expected: null }, 0, "a", 300).outcome).toBe("false-alarm");
+    const go = { ...t, responseMode: "detection" as const };
+    expect(recordTrial({ ...go, expected: null }, 0, "a", 300).outcome).toBe("false-alarm");
+    expect(recordTrial({ ...go, expected: null }, 0, null, null).outcome).toBe("correct-rejection");
+    expect(recordTrial(go, 0, "a", 300).outcome).toBe("hit");
+    expect(recordTrial(go, 0, null, null).outcome).toBe("miss");
+    expect(recordTrial(t, 0, "a", 300).outcome).toBe("correct");
+    expect(recordTrial(t, 0, "b", 300).outcome).toBe("incorrect");
+    expect(recordTrial(t, 0, null, null).outcome).toBe("timeout");
   });
 
   it("builds config keys that separate options", () => {

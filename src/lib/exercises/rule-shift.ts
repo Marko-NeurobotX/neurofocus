@@ -75,6 +75,7 @@ export const ruleShift: DiscreteLogic<RsParams, RsStimulus> = {
           condition: state.prev ? "after-shift" : "first-rule",
           stimulus: { card },
           label: `color=${card.color};shape=${card.shape};count=${card.count};rule=${state.rule};prev=${state.prev ?? "-"}`,
+          data: { color: card.color, shape: card.shape, count: card.count, rule: state.rule, prev: state.prev },
           expected: String(card[state.rule]),
           stimulusMs: null,
           windowMs: null,
@@ -92,7 +93,11 @@ export const ruleShift: DiscreteLogic<RsParams, RsStimulus> = {
     return ruleShift.session(practiceParams, seed + 99);
   },
   score(records, p) {
-    const parse = (r: TrialRecord) => Object.fromEntries(r.stimulus.split(";").map((kv) => kv.split("=")));
+    // v3 trials carry structured data; v2 trials only the label.
+    const parse = (r: TrialRecord): Record<string, string> =>
+      r.stimulusData
+        ? Object.fromEntries(Object.entries(r.stimulusData).map(([k, v]) => [k, v === null ? "-" : String(v)]))
+        : Object.fromEntries(r.stimulus.split(";").map((kv) => kv.split("=")));
     let run = 0;
     let perseverative = 0;
     let failureToMaintain = 0;

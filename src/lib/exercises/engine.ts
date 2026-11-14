@@ -1,4 +1,4 @@
-import type { DifficultyLevel, ParamValue, TrialRecord } from "@/domain/types";
+import type { DifficultyLevel, InputSource, JsonValue, ParamValue, ResponseMode, TrialOutcome, TrialRecord } from "@/domain/types";
 import type { ExerciseOptions } from "@/domain/exercises";
 import { ANTICIPATION_MS } from "./metrics";
 
@@ -8,6 +8,12 @@ export interface Trial<S = unknown> {
   stimulus: S;
   /** Compact description stored with the record. */
   label: string;
+  /** Structured stimulus parameters stored with the record (schema v3). */
+  data: { [key: string]: JsonValue };
+  /** Defaults to "choice". Respond/withhold tasks use "detection". */
+  responseMode?: Exclude<ResponseMode, "recall">;
+  /** Defaults to true. False for fillers that never count. */
+  scored?: boolean;
   /** Correct response key; null = withhold. */
   expected: string | null;
   /** Cue shown before the stimulus (e.g. task-switching rule). */
@@ -74,28 +80,57 @@ export function listSession<S>(trials: Trial<S>[]): TrialSession<S> {
   return { next: ({ history }) => trials[history.length] ?? null, total: trials.length };
 }
 
-/** Turns a presented trial and the user's response into a record. */
-export function recordTrial(trial: Trial, index: number, response: string | null, rtMs: number | null): TrialRecord {
+/**
+ * One outcome vocabulary per response mode:
+ * detection → hit / miss / false-alarm / correct-rejection; choice → correct / incorrect / timeout.
+ */
+export function outcomeFor(mode: ResponseMode, expected: string | null, response: string | null): TrialOutcome {
   const responded = response !== null;
+  if (mode === "detection") {
+    if (expected === null) return responded ? "false-alarm" : "correct-rejection";
+    if (!responded) return "miss";
+    // A key other than the target key is not a signal-detection event; it stays out of hit/FA counts.
+    return response === expected ? "hit" : "incorrect";
+  }
+  if (!responded) return "timeout";
+  return response === expected ? "correct" : "incorrect";
+}
+
+/** Turns a presented trial and the user's response into a record. */
+export function recordTrial(
+  trial: Trial,
+  index: number,
+  response: string | null,
+  rtMs: number | null,
+  input?: InputSource,
+): TrialRecord {
+  const responded = response !== null;
+  const mode = trial.responseMode ?? "choice";
   const correct = trial.expected === null ? !responded : response === trial.expected;
-  let outcome: TrialRecord["outcome"];
-  if (trial.expected === null) outcome = responded ? "false-alarm" : "correct-rejection";
-  else if (!responded) outcome = "miss";
-  else if (correct) outcome = "hit";
   const rec: TrialRecord = {
     index,
     block: trial.block,
     condition: trial.condition,
     stimulus: trial.label,
+    stimulusData: trial.data,
+    responseMode: mode,
+    scored: trial.scored ?? true,
     expected: trial.expected,
     response,
     correct,
     rtMs: responded && rtMs !== null ? Math.round(rtMs) : null,
+    outcome: outcomeFor(mode, trial.expected, response),
   };
-  if (outcome) rec.outcome = outcome;
   if (responded && rtMs !== null && rtMs < ANTICIPATION_MS) rec.anticipation = true;
   if (trial.level !== undefined) rec.level = trial.level;
+  if (responded && input) rec.input = input;
   return rec;
+}
+
+/** Correct ÷ scored trials — the single definition of `ExerciseResult.accuracy`. */
+export function trialAccuracy(records: TrialRecord[]) {
+  const scored = records.filter((r) => r.scored !== false);
+  return scored.length ? scored.filter((r) => r.correct).length / scored.length : 0;
 }
 
 /** Jittered interval drawn deterministically. */

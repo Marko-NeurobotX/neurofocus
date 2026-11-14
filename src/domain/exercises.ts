@@ -1,4 +1,4 @@
-import type { DifficultyLevel, EvidenceClass, ExerciseCategory, ExerciseId } from "./types";
+import type { DifficultyLevel, EvidenceClass, ExerciseCategory, ExerciseId, ParamValue } from "./types";
 
 /**
  * Structural facts about each exercise. Labels and explanations live in i18n;
@@ -81,4 +81,37 @@ export function configKey(id: ExerciseId, level: DifficultyLevel, variant: strin
     .sort()
     .join(",");
   return [id, variant ?? "default", level, opts || "-"].join("|");
+}
+
+/**
+ * Version of each task's generation and scoring code. Bump an exercise's
+ * number whenever a change could alter trials or scores for the same seed and
+ * configuration, and record why in docs/research-framework.md. Results keep the
+ * version they were recorded with.
+ */
+export const TASK_VERSIONS: Record<ExerciseId, number> = {
+  stroop: 1,
+  "visual-search": 1,
+  "sustained-attention": 1,
+  "memory-grid": 1,
+  "n-back": 1,
+  "sequence-recall": 1,
+  "go-no-go": 1,
+  "task-switching": 1,
+  flanker: 1,
+  "symbol-matching": 1,
+  "rule-shift": 1,
+  "pattern-recognition": 1,
+};
+
+/** Parses the options segment of a config key back into option values. */
+export function optionsFromConfigKey(key: string): Record<string, ParamValue> {
+  const segment = key.split("|")[3];
+  if (!segment || segment === "-") return {};
+  return Object.fromEntries(
+    segment.split(",").map((kv) => {
+      const [k, v] = kv.split("=");
+      return [k, v === "true" ? true : v === "false" ? false : v];
+    }),
+  );
 }

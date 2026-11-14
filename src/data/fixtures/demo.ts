@@ -169,12 +169,13 @@ function demoExercise(
   const r = (n: number) => Math.round(n);
   const base = {
     id,
-    schemaVersion: 2 as const,
+    schemaVersion: 3 as const,
+    taskVersion: 1,
     source: "demo" as const,
     exerciseId: ex.id,
     sessionId: id,
     ...(ex.variant ? { variant: ex.variant } : {}),
-    difficulty: { level: "intermediate" as const, params: {} },
+    difficulty: { level: "intermediate" as const, params: {}, options: {} },
     configKey: configKey(ex.id, "intermediate", ex.variant, {}),
     seed: 0,
     startedAt: new Date(at.getTime() - 180_000).toISOString(),
