@@ -9,7 +9,43 @@ frontend. It has no backend, accounts or AI, and all data stays in the browser.
 
 UI language: Montenegrin (Latin script). The codebase is prepared for English.
 
-## Phase 2: cognitive training (current)
+## Stabilisation (current): reliable data before Django
+
+**Data protection** (`src/data/adapters/local-storage.ts`, `src/data/store.ts`):
+- Unreadable or malformed stored data is never overwritten.
+  - The app enters a recovery state and blocks writes.
+  - The raw text can be downloaded.
+  - "Počni sa praznim podacima" (start with empty data) first copies it to
+    `neurofocus:corrupt:<timestamp>`.
+- Quota-exceeded and blocked-storage errors surface as typed `PersistError`s
+  (`src/data/errors.ts`) and are announced by a global notice.
+- Store actions resolve to `WriteResult`. Success is shown only after a write
+  is confirmed. On failure, memory is re-synced from storage and the screen
+  keeps the user's input for a retry. A failed exercise result offers "Sačuvaj
+  ponovo" (save again) and a JSON download.
+- Writes are queued in order and expose `pendingWrites`.
+- Writes are record-level patches. Every write re-reads storage, and other
+  tabs reload on the `storage` event, including the running focus timer.
+- Migrations copy data; old keys (`neurofocus:data:v1`, `…:v2`) are never
+  deleted automatically.
+
+**Result contract v3** (`src/domain/types.ts`):
+- UUID ids.
+- `taskVersion`.
+- `difficulty.options`.
+- Structured `stimulusData` per trial.
+- `responseMode` with one outcome vocabulary per mode.
+- `scored` flag, and `accuracy` = correct ÷ scored trials everywhere.
+- Optional `context`: timezone, offset, locale, dominant input, viewport,
+  device pixel ratio, reduced motion, user agent, app version.
+- `validateExerciseResult()` in `src/data/validate.ts` is the future
+  POST contract.
+- Golden snapshots (`tests/scoring-golden.test.ts`, 124 cases) pin all scores.
+  The only deliberate change: recall tasks' top-level `accuracy`, which moved
+  from item-level to trial-level; item accuracy stays in
+  `metrics.itemAccuracy`.
+
+## Phase 2: cognitive training
 
 Phase 2 turned three demo games into a library of **12 exercises in 4
 categories**. Every exercise is based on a documented paradigm, has
@@ -87,8 +123,9 @@ npm install
 npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
-npm test           # Vitest: 45 tests (timer, all 12 exercise engines, stats, i18n)
-npm run e2e        # Playwright: 13 browser tests (needs `npx playwright install chromium` once)
+npm test           # Vitest: 204 tests (engines, golden scoring snapshots, storage failures, contracts, migrations)
+npm run e2e        # Playwright: 20 browser tests (needs `npx playwright install chromium` once)
+                   # if a dev server is already running: E2E_PORT=3000 npm run e2e
 npm run build
 ```
 

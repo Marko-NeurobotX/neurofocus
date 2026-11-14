@@ -66,10 +66,41 @@ GET    /api/v1/me/export          (same JSON format as the client export)
    AI-written reflections. These would need an explicit consent screen and
    must avoid any diagnostic language.
 
-## Frontend changes needed
-- `src/data/store.ts`: choose the repository by sync state; surface load and
-  save errors (the store already writes optimistically, so only an error
-  channel is missing).
-- Add `loading` and `error` states to `useAppState` consumers. Skeletons
-  already exist for the initial load.
-- Onboarding: add an optional sign-in step after "Privatnost".
+## Frontend readiness (done in the stabilisation phase)
+- **Async contract.** `NeuroFocusRepository` (`src/data/repository.ts`):
+  - Every method resolves only after the change is durable, or rejects with a
+    `PersistError`.
+  - Writes are record-level: `updatePreferences(patch)`, and an atomic
+    `addSession(session, interruptions)`.
+  - Optional `subscribe()` reports external changes.
+- **Error vocabulary** (`src/data/errors.ts`). The HTTP adapter should map:
+  - 401/403 → `unauthorized`
+  - 409 → `conflict`
+  - 413 → `quota`
+  - 5xx, 503 → `unavailable`
+  - fetch failure → `network`
+  - anything else → `unknown`
+- **Store** (`src/data/store.ts`):
+  - writes are ordered
+  - `pendingWrites`, `lastWriteError` and `loadError` are tracked
+  - memory re-syncs after a failure
+  - the UI shows success only on a confirmed write
+- **Idempotency.** Every new record has a v4 UUID (`newId()`). Legacy ids were
+  mapped to stable UUIDs during migration. Use the id as the primary key, or
+  as a unique `(user, client_id)` pair, so retried POSTs never duplicate.
+- **Contract.** Schema-3 `ExerciseResult` and `TrialRecord`
+  (`src/domain/types.ts`). `validateExerciseResult()` mirrors what the DRF
+  serializer must enforce. Store `taskVersion` and recompute scores on the
+  server from `trials[].stimulusData` and the responses.
+- **Timestamps** are ISO-8601 UTC. Results carry `context.timezone` and
+  `tzOffsetMinutes` for day bucketing on the server.
+
+## Frontend changes still needed for Django
+- Implement `createHttpRepository` (fetch with CSRF, the error mapping above,
+  and `credentials: "include"`) and pick the repository by auth state.
+- Add an offline outbox for failed writes. Today a failed write is reported
+  and the caller keeps its input; nothing is retried automatically.
+- Add an auth context (`/auth/me`), route guards, and an optional sign-in step
+  after "Privatnost" (privacy) in onboarding.
+- First-sync upload of local records; ids are already UUIDs.
+- Paginate history (exercise results with trials grow quickly).

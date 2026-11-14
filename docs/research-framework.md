@@ -89,6 +89,22 @@ processing speed are added as supporting categories.
   correctness, RT, outcome, adaptive level) are stored with every result so a
   future backend can re-score sessions.
 
+### Result semantics (schema v3)
+
+- `accuracy` = correct ÷ scored trials, for every exercise. Unscored trials:
+  the first n items of each n-back block. Item-level accuracy for recall tasks
+  is `metrics.itemAccuracy`.
+- Outcomes per response mode:
+  - choice: `correct`, `incorrect`, `timeout`
+  - detection (SART, Go/No-Go, N-back): `hit`, `miss`, `false-alarm`,
+    `correct-rejection`. A key other than the target key is `incorrect` and is
+    left out of signal-detection counts.
+  - recall: `correct`, `incorrect`
+- `taskVersion` (`TASK_VERSIONS` in `src/domain/exercises.ts`) is bumped for
+  any change that could alter trials or scores for the same seed and
+  configuration. Golden snapshots (`tests/scoring-golden.test.ts`) fail on
+  such changes until they are made deliberately.
+
 ### Difficulty model
 
 Each exercise exposes up to four levels — Beginner, Intermediate, Advanced and
