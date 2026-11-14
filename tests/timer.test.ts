@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   elapsedMs,
+  endTime,
+  finishFocus,
   isComplete,
   logInterruption,
   longestStretchSeconds,
@@ -66,5 +68,27 @@ describe("focus timer", () => {
     expect(longestStretchSeconds([], 1500)).toBe(1500);
     expect(longestStretchSeconds([300, 1200], 1500)).toBe(900);
     expect(longestStretchSeconds([1400, 100], 1500)).toBe(1300);
+  });
+});
+
+describe("focus completion timestamp", () => {
+  it("uses the moment the planned time ran out, not the save time", () => {
+    const f = startFocus("s1", "", 25, T0);
+    const savedLater = T0 + min(90);
+    expect(endTime(f, savedLater)).toBe(T0 + min(25));
+    expect(toRecords(f, endTime(f, savedLater)).session.endedAt).toBe(new Date(T0 + min(25)).toISOString());
+  });
+
+  it("accounts for pauses when the timer ran out", () => {
+    let f = startFocus("s1", "", 25, T0);
+    f = pauseFocus(f, T0 + min(10));
+    f = resumeFocus(f, T0 + min(15)); // 5 minutes paused
+    expect(endTime(f, T0 + min(60))).toBe(T0 + min(30));
+  });
+
+  it("uses the finish time when the user ended early, and now while still running", () => {
+    const f = finishFocus(startFocus("s1", "", 25, T0), T0 + min(12));
+    expect(endTime(f, T0 + min(50))).toBe(T0 + min(12));
+    expect(endTime(startFocus("s2", "", 25, T0), T0 + min(5))).toBe(T0 + min(5));
   });
 });

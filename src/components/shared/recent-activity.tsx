@@ -2,9 +2,8 @@
 
 import { Shapes, Scale, Timer } from "lucide-react";
 import { DemoTag } from "@/components/ui/misc";
-import { useIntlLocale, useMessages, type Records } from "@/data/hooks";
+import { useExerciseCopyLookup, useIntlLocale, useMessages, type Records } from "@/data/hooks";
 import { formatMetric } from "@/components/training/journey/format";
-import { getExerciseCopy } from "@/i18n";
 import { addDays, dayKey } from "@/lib/dates";
 
 interface Item {
@@ -19,6 +18,7 @@ interface Item {
 export function RecentActivity({ records, limit = 6 }: { records: Records; limit?: number }) {
   const m = useMessages();
   const locale = useIntlLocale();
+  const copyOf = useExerciseCopyLookup();
   const items: Item[] = [
     ...records.sessions.slice(0, limit).map((s) => ({
       id: s.id,
@@ -33,8 +33,8 @@ export function RecentActivity({ records, limit = 6 }: { records: Records; limit
       at: r.completedAt,
       demo: r.source === "demo",
       icon: Shapes,
-      title: getExerciseCopy(locale === "en-GB" ? "en" : "me", r.exerciseId).title,
-      meta: `${m.training.levels[r.difficulty.level]}, ${getExerciseCopy("me", r.exerciseId).metrics[r.primaryMetric]?.label ?? ""}: ${formatMetric(m, getExerciseCopy("me", r.exerciseId).metrics[r.primaryMetric], r.metrics[r.primaryMetric])}`,
+      title: copyOf(r.exerciseId).title,
+      meta: `${m.training.levels[r.difficulty.level]}, ${copyOf(r.exerciseId).metrics[r.primaryMetric]?.label ?? ""}: ${formatMetric(m, copyOf(r.exerciseId).metrics[r.primaryMetric], r.metrics[r.primaryMetric])}`,
     })),
     ...records.distractions
       .filter((d) => d.kind === "urge")

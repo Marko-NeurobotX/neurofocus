@@ -115,3 +115,13 @@ export function optionsFromConfigKey(key: string): Record<string, ParamValue> {
     }),
   );
 }
+
+/** User-chosen options of an earlier result. The tones option follows the current preference, not history. */
+export function restoreOptions(r: { difficulty: { options?: Record<string, ParamValue> }; configKey: string }): ExerciseOptions {
+  const stored = r.difficulty.options ?? optionsFromConfigKey(r.configKey);
+  const out: ExerciseOptions = {};
+  if (typeof stored.timed === "boolean") out.timed = stored.timed;
+  if (typeof stored.shapeOnly === "boolean") out.shapeOnly = stored.shapeOnly;
+  if (typeof stored.speed === "string") out.speed = stored.speed;
+  return out;
+}

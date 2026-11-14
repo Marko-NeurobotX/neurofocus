@@ -6,12 +6,11 @@ import { useRouter } from "next/navigation";
 import { CategoryMark } from "@/components/training/category-mark";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Skeleton } from "@/components/ui/misc";
-import { useAppState, useIntlLocale, useMessages } from "@/data/hooks";
+import { useAppState, useExerciseCopyLookup, useIntlLocale, useMessages } from "@/data/hooks";
 import { activeProgramRun, completedToday, nextStepIndex, programActions } from "@/data/program-actions";
 import { exerciseHref, getExerciseMeta } from "@/domain/exercises";
 import { programSteps } from "@/domain/programs";
 import type { ProgramId, ProgramStep } from "@/domain/types";
-import { getExerciseCopy } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 function stepHref(s: ProgramStep) {
@@ -20,6 +19,7 @@ function stepHref(s: ProgramStep) {
 
 export function ProgramScreen({ id }: { id: ProgramId }) {
   const m = useMessages();
+  const copyOf = useExerciseCopyLookup();
   const locale = useIntlLocale();
   const router = useRouter();
   const { ready, data } = useAppState();
@@ -36,7 +36,7 @@ export function ProgramScreen({ id }: { id: ProgramId }) {
 
   const label = (s: ProgramStep) => {
     if (s.kind === "focus") return p.stepFocus(s.minutes);
-    const copy = getExerciseCopy(data.preferences.locale, s.exerciseId);
+    const copy = copyOf(s.exerciseId);
     const variant = s.variant ? copy.variants?.[s.variant]?.label : null;
     return `${copy.title}, ${m.training.levels[s.level].toLowerCase()}${variant ? `, ${variant.toLowerCase()}` : ""}`;
   };

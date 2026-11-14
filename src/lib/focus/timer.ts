@@ -59,6 +59,16 @@ export function finishFocus(f: ActiveFocus, now: number): ActiveFocus {
   return { ...pauseFocus(f, now), finishedAt: f.finishedAt ?? now };
 }
 
+/**
+ * When the session actually ended: the user's "finish" time, or the moment the
+ * planned time ran out — not the later moment the summary was saved.
+ */
+export function endTime(f: ActiveFocus, now: number) {
+  if (f.finishedAt !== undefined) return f.finishedAt;
+  if (f.runningSince !== null && isComplete(f, now)) return f.runningSince + (plannedMs(f) - f.bankedMs);
+  return now;
+}
+
 /** The session is over (time ran out or the user finished) and awaits save or discard. */
 export function isOver(f: ActiveFocus, now: number) {
   return f.finishedAt !== undefined || isComplete(f, now);

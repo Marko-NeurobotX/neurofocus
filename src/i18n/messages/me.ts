@@ -70,8 +70,8 @@ export const me = {
         body: "Tajmer sa ciljem sesije. Svako ometanje bilježite jednim dodirom, a sažetak vam pokaže gdje se pažnja prekidala.",
       },
       {
-        title: "Kratke vježbe pažnje",
-        body: "Memorijska mreža, Stroop i Go/No-Go. Rezultate poredite samo sa sopstvenim prethodnim pokušajima.",
+        title: "Kognitivni trening",
+        body: "Dvanaest kratkih vježbi u četiri oblasti: pažnja, memorija, kognitivna kontrola i brzina obrade. Rezultate poredite samo sa sopstvenim prethodnim pokušajima.",
       },
       {
         title: "Digitalni balans",

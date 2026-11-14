@@ -10,6 +10,8 @@ export type { Messages };
 
 /** Locales users can pick today. English is wired but not yet complete. */
 export const AVAILABLE_LOCALES: Locale[] = ["me"];
+/** Locale used where no user preference is available (server metadata). */
+export const DEFAULT_LOCALE: Locale = "me";
 export const PLANNED_LOCALES: Locale[] = ["en"];
 
 const htmlLang: Record<Locale, string> = { me: "sr-Latn-ME", en: "en" };

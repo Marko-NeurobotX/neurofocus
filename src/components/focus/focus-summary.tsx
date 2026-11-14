@@ -8,7 +8,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { useMessages } from "@/data/hooks";
 import { focusActions } from "@/data/focus-actions";
 import type { FocusRating, FocusSession, TriggerId } from "@/domain/types";
-import { elapsedMs, longestStretchSeconds, plannedMs, type ActiveFocus } from "@/lib/focus/timer";
+import { elapsedMs, endTime, longestStretchSeconds, plannedMs, type ActiveFocus } from "@/lib/focus/timer";
 
 function topTrigger(triggers: TriggerId[]) {
   const counts = new Map<TriggerId, number>();
@@ -32,7 +32,7 @@ export function FocusSummary({
   const [rating, setRating] = useState<FocusRating | "">("");
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const end = active.finishedAt ?? now;
+  const end = endTime(active, now);
   const focusedSeconds = Math.round(elapsedMs(active, end) / 1000);
   const planned = plannedMs(active) / 1000;
   const offsets = active.interruptions.map((i) => i.offsetSeconds);

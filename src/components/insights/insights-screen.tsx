@@ -8,9 +8,8 @@ import { DemoNotice } from "@/components/shared/demo-notice";
 import { Button } from "@/components/ui/button";
 import { DemoTag, PageHeader, SectionTitle, Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
-import { useIntlLocale, useMessages, useRecords } from "@/data/hooks";
+import { useExerciseCopyLookup, useIntlLocale, useMessages, useRecords } from "@/data/hooks";
 import { EXERCISE_META } from "@/domain/exercises";
-import { getExerciseCopy } from "@/i18n";
 import { lastNDays } from "@/lib/dates";
 import { dominantConfig, focusMinutesByDay, inLastDays, originShare, totalFocusMinutes, triggerCounts } from "@/lib/stats";
 
@@ -20,6 +19,7 @@ export function InsightsScreen() {
   const m = useMessages();
   const locale = useIntlLocale();
   const records = useRecords();
+  const copyOf = useExerciseCopyLookup();
   const [range, setRange] = useState<Range>("14");
   const [historyCount, setHistoryCount] = useState(8);
   const [showTable, setShowTable] = useState(false);
@@ -145,7 +145,7 @@ export function InsightsScreen() {
             }).filter((x) => x.series.length >= 2);
             if (shown.length === 0) return <p className="text-sm text-ink-muted">{m.insights.exercisesEmpty}</p>;
             return shown.map(({ ex, series }) => {
-              const copy = getExerciseCopy(locale === "en-GB" ? "en" : "me", ex.id);
+              const copy = copyOf(ex.id);
               const pm = series.at(-1)!.primaryMetric;
               const mc = copy.metrics[pm];
               const last = series.at(-1)!;

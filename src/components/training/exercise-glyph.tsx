@@ -4,12 +4,14 @@ import type { ExerciseId } from "@/domain/types";
 /** Small illustration drawn from each exercise's own stimuli. Decorative. */
 export function ExerciseGlyph({ id }: { id: ExerciseId }) {
   const box = "flex size-16 shrink-0 items-center justify-center rounded-[14px] bg-surface";
+  // Grid glyphs must not also be flex containers, or their cells collapse.
+  const gridBox = "grid size-16 shrink-0 place-items-center rounded-[14px] bg-surface";
   switch (id) {
     case "stroop":
       return <div className={`${box} text-[0.8rem] font-bold`} style={{ color: "var(--stroop-blue)" }} aria-hidden>ŽUTA</div>;
     case "visual-search":
       return (
-        <div className={`${box} grid grid-cols-3 gap-0.5 p-2`} aria-hidden>
+        <div className={`${gridBox} grid-cols-3 gap-0.5 p-2`} aria-hidden>
           {["square", "circle", "square", "circle", "square", "circle"].map((k, i) => (
             <Shape key={i} kind={k as "circle"} tone={i === 1 ? 0 : k === "square" ? 0 : 1} patterns={false} size={12} />
           ))}
@@ -19,8 +21,10 @@ export function ExerciseGlyph({ id }: { id: ExerciseId }) {
       return <div className={`${box} tnum gap-1 text-lg font-semibold`} aria-hidden><span>7</span><span className="text-reed">3</span><span className="text-sm">5</span></div>;
     case "memory-grid":
       return (
-        <div className={`${box} grid grid-cols-3 gap-1 p-2.5`} aria-hidden>
-          {Array.from({ length: 9 }, (_, i) => <span key={i} className={[1, 5, 6].includes(i) ? "rounded-[3px] bg-[var(--cat-memory)]" : "rounded-[3px] bg-surface-2"} />)}
+        <div className={`${gridBox} grid-cols-3 gap-1 p-2.5`} aria-hidden>
+          {Array.from({ length: 9 }, (_, i) => (
+            <span key={i} className={`aspect-square w-full rounded-[3px] ${[1, 5, 6].includes(i) ? "bg-[var(--cat-memory)]" : "bg-surface-2"}`} />
+          ))}
         </div>
       );
     case "n-back":
@@ -39,7 +43,7 @@ export function ExerciseGlyph({ id }: { id: ExerciseId }) {
       return <div className={`${box} gap-1`} aria-hidden><Shape kind="star" tone={1} patterns={false} size={16} /><Shape kind="star" tone={1} patterns={false} size={16} /><Shape kind="cross" tone={2} patterns={false} size={16} /></div>;
     case "pattern-recognition":
       return (
-        <div className={`${box} grid grid-cols-3 gap-0.5 p-2`} aria-hidden>
+        <div className={`${gridBox} grid-cols-3 gap-0.5 p-2`} aria-hidden>
           {Array.from({ length: 9 }, (_, i) => (i === 8 ? <span key={i} className="rounded-[2px] border border-dashed border-line-strong" /> : <Shape key={i} kind="circle" tone={2 + (i % 3)} patterns={false} size={11} />))}
         </div>
       );

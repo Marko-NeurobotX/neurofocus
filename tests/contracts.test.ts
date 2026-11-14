@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LocalStorageRepository, STORAGE_KEY } from "@/data/adapters/local-storage";
 import { migrateDataV2toV3, parseLabel } from "@/data/migrations";
 import { validateExerciseResult } from "@/data/validate";
-import { EXERCISE_META, TASK_VERSIONS, configKey } from "@/domain/exercises";
+import { EXERCISE_META, TASK_VERSIONS, configKey, restoreOptions } from "@/domain/exercises";
 import type { ExerciseResult, TrialRecord } from "@/domain/types";
 import { recordTrial, trialAccuracy } from "@/lib/exercises/engine";
 import { expectedResponse, recallRecord } from "@/lib/exercises/recall";
@@ -196,5 +196,15 @@ describe("migration to v3", () => {
   it("parses legacy labels", () => {
     expect(parseLabel("word=red;ink=blue", "choice")).toEqual({ word: "red", ink: "blue" });
     expect(parseLabel("color=0;shape=2;count=1;rule=color;prev=-", "choice")).toEqual({ color: 0, shape: 2, count: 1, rule: "color", prev: null });
+  });
+});
+
+describe("restoring options from history", () => {
+  it("restores the Memory Grid speed and other options", () => {
+    expect(restoreOptions({ difficulty: { options: { speed: "fast" } }, configKey: "memory-grid|forward|intermediate|speed=fast" })).toEqual({ speed: "fast" });
+    // v2 results without stored options fall back to the config key.
+    expect(restoreOptions({ difficulty: {}, configKey: "memory-grid|forward|intermediate|speed=slow" })).toEqual({ speed: "slow" });
+    expect(restoreOptions({ difficulty: {}, configKey: "stroop|default|advanced|timed=true" })).toEqual({ timed: true });
+    expect(restoreOptions({ difficulty: { options: { tones: "pattern" } }, configKey: "x|default|beginner|tones=pattern" })).toEqual({});
   });
 });

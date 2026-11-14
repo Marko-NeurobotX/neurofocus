@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { DistractionEvent, ExerciseResult, FocusSession } from "@/domain/types";
 import type { ExerciseId } from "@/domain/types";
 import { getExerciseCopy, getMessages, getIntlLocale } from "@/i18n";
@@ -28,6 +28,12 @@ export function useMessages() {
 export function useExerciseCopy(id: ExerciseId) {
   const { locale } = usePreferences();
   return getExerciseCopy(locale, id);
+}
+
+/** Copy lookup for lists of exercises, in the user's locale. */
+export function useExerciseCopyLookup() {
+  const { locale } = usePreferences();
+  return useCallback((id: ExerciseId) => getExerciseCopy(locale, id), [locale]);
 }
 
 export function useIntlLocale() {

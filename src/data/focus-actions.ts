@@ -1,5 +1,6 @@
 import type { FocusSession, TriggerId } from "@/domain/types";
 import {
+  endTime,
   finishFocus,
   logInterruption,
   pauseFocus,
@@ -47,7 +48,7 @@ export const focusActions = {
   async save(rating?: FocusSession["rating"]): Promise<SaveResult> {
     const current = activeFocusStore.getSnapshot();
     if (!current) return { ok: false, error: new PersistError("unknown", "No active focus session") };
-    const end = current.finishedAt ?? Date.now();
+    const end = endTime(current, Date.now());
     const { session, interruptions } = toRecords(current, end, rating);
     const result = await appStore.actions.addSession(session, interruptions);
     if (!result.ok) return result;

@@ -6,14 +6,14 @@ import { CategoryMark } from "@/components/training/category-mark";
 import { ExerciseGlyph } from "@/components/training/exercise-glyph";
 import { formatMetric } from "@/components/training/journey/format";
 import { DemoTag, PageHeader } from "@/components/ui/misc";
-import { useAppState, useMessages, useRecords } from "@/data/hooks";
+import { useAppState, useExerciseCopyLookup, useMessages, useRecords } from "@/data/hooks";
 import { activeProgramRun, completedToday } from "@/data/program-actions";
 import { CATEGORIES, EXERCISE_META, exerciseHref } from "@/domain/exercises";
 import { PROGRAM_IDS } from "@/domain/programs";
-import { getExerciseCopy } from "@/i18n";
 
 export function TrainingLibrary() {
   const m = useMessages();
+  const copyOf = useExerciseCopyLookup();
   const records = useRecords();
   const { data } = useAppState();
   const active = activeProgramRun(data.programRuns);
@@ -71,7 +71,7 @@ export function TrainingLibrary() {
           </div>
           <ul className="flex flex-col divide-y divide-line border-y border-line">
             {EXERCISE_META.filter((e) => e.category === cat).map((e) => {
-              const copy = getExerciseCopy(data.preferences.locale, e.id);
+              const copy = copyOf(e.id);
               const last = records.exerciseResults.find((r) => r.exerciseId === e.id);
               const pm = last?.primaryMetric;
               return (

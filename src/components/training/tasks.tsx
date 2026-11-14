@@ -108,9 +108,11 @@ function StroopStim({ trial }: { trial: Trial }) {
   );
 }
 
-function makeStroopPad(colors: number) {
-  return function StroopPad({ respond, disabled }: { respond: Respond; disabled: boolean }) {
+/** Buttons match the active ink set: the trial's level in adaptive mode, else the configured count. */
+function makeStroopPad(defaultColors: number) {
+  return function StroopPad({ trial, respond, disabled }: { trial: Trial | null; respond: Respond; disabled: boolean }) {
     const copy = useExerciseCopy("stroop");
+    const colors = trial?.level ?? defaultColors;
     return (
       <ChoicePad
         cols={colors > 4 ? 3 : 2}
@@ -423,9 +425,9 @@ export function getAdapter(id: ExerciseId, params: Record<string, unknown>): Tas
       const colors = Number(params.colors ?? 4);
       return {
         Stimulus: StroopStim,
-        Pad: makeStroopPad(params.adaptive ? 6 : colors),
+        Pad: makeStroopPad(colors),
         keys: Object.fromEntries(STROOP_COLORS.map((c, i) => [String(i + 1), c])),
-        keyHint: `1–${params.adaptive ? 6 : colors}`,
+        keyHint: params.adaptive ? "1–6" : `1–${colors}`,
       };
     }
     case "visual-search":

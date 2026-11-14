@@ -13,7 +13,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { useActions, useAppState, useExerciseCopy, useMessages } from "@/data/hooks";
 import { activeProgramRun, programActions, stepFor } from "@/data/program-actions";
-import { type ExerciseOptions, TASK_VERSIONS, configKey, getExerciseMeta, optionsFromConfigKey } from "@/domain/exercises";
+import { type ExerciseOptions, TASK_VERSIONS, configKey, getExerciseMeta, restoreOptions } from "@/domain/exercises";
 import type { DifficultyLevel, ExerciseId, ExerciseResult, ParamValue } from "@/domain/types";
 import { LOGIC } from "@/lib/exercises/registry";
 import { newSeed } from "@/lib/exercises/rng";
@@ -377,16 +377,6 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
       </div>
     </div>
   );
-}
-
-/** User-chosen options of an earlier result. The tones option follows the current preference, not history. */
-export function restoreOptions(r: Pick<ExerciseResult, "difficulty" | "configKey">): ExerciseOptions {
-  const stored = r.difficulty.options ?? optionsFromConfigKey(r.configKey);
-  const out: ExerciseOptions = {};
-  if (typeof stored.timed === "boolean") out.timed = stored.timed;
-  if (typeof stored.shapeOnly === "boolean") out.shapeOnly = stored.shapeOnly;
-  if (typeof stored.speed === "string") out.speed = stored.speed;
-  return out;
 }
 
 function optionsRecord(o: ExerciseOptions): Record<string, ParamValue> {

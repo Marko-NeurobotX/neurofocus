@@ -21,7 +21,7 @@ export const exercisesMe: Record<ExerciseId, ExerciseCopy> = {
     steps: [
       "Na ekranu se pojavljuje riječ ili niz slova XXXX, napisan nekom bojom.",
       "Izaberite boju kojom je napisano, a zanemarite značenje riječi.",
-      "Odgovarajte brzo, ali tačno. Možete koristiti tastere 1–6.",
+      "Odgovarajte brzo, ali tačno. Na tastaturi: 1 za prvu boju na dugmadima, 2 za drugu i tako redom.",
     ],
     levels: {
       beginner: "3 boje, 24 riječi. Manje mogućih odgovora, lakše biranje.",
