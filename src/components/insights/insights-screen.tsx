@@ -26,7 +26,8 @@ export function InsightsScreen() {
   const [historyCount, setHistoryCount] = useState(8);
   const [showTable, setShowTable] = useState(false);
   const [sourceChoice, setSourceChoice] = useState<DataSource | null>(null);
-  const signedIn = inAccount(useAuth().status);
+  const authStatus = useAuth().status;
+  const signedIn = inAccount(authStatus);
 
   if (!records.ready) {
     return (
@@ -47,6 +48,10 @@ export function InsightsScreen() {
     distractions: records.distractions.filter((r) => r.source === source),
     exerciseResults: records.exerciseResults.filter((r) => r.source === source),
   };
+  // Signed in and online, with the user's own data: one source of numbers — the server.
+  // Otherwise (guest, offline, expired session, or the demo example): this device's data, labelled as such.
+  const serverMode = authStatus === "signed-in" && source === "user";
+  const deviceNote = source === "demo" ? null : signedIn ? m.insights.deviceAccountNote : m.insights.deviceGuestNote;
   const days = Number(range);
   const sessions = inLastDays(view.sessions, (s) => s.startedAt, days);
   const distractions = inLastDays(view.distractions, (d) => d.at, days);
@@ -68,6 +73,7 @@ export function InsightsScreen() {
         title={m.insights.title}
         lead={m.insights.lead}
         actions={
+          serverMode ? undefined : (
           <Segmented<Range>
             label={m.insights.rangeLabel}
             hideLabel
@@ -76,6 +82,7 @@ export function InsightsScreen() {
             onChange={setRange}
             options={(["7", "14", "30"] as const).map((r) => ({ value: r, label: m.insights.ranges[r] }))}
           />
+          )
         }
       />
 
@@ -100,6 +107,14 @@ export function InsightsScreen() {
       {/* Server-side analytics of the account; only the user's own records, never demo data. */}
       {signedIn && source === "user" ? <AccountAnalytics /> : null}
 
+      {!serverMode && deviceNote ? (
+        <p data-testid="device-view-note" className="rounded-[var(--radius-lg)] border border-dashed border-line-strong px-4 py-3 text-sm text-ink-muted">
+          {deviceNote}
+        </p>
+      ) : null}
+
+      {serverMode ? null : (
+      <>
       <section aria-labelledby="focus-t" className="flex flex-col gap-5">
         <SectionTitle id="focus-t" aside={<span className="tnum text-sm text-ink-muted">{m.insights.focusTotal(totalFocusMinutes(sessions))}</span>}>
           {m.insights.focusTitle}
@@ -209,6 +224,9 @@ export function InsightsScreen() {
           })()}
         </section>
       </div>
+
+      </>
+      )}
 
       <section aria-labelledby="hist-t" className="flex flex-col gap-4">
         <SectionTitle id="hist-t">{m.insights.historyTitle}</SectionTitle>

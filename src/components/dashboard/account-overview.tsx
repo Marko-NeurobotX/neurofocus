@@ -25,14 +25,13 @@ export function AccountOverview() {
     [o.summary.currentStreakDays, a.tiles.streak],
     [Math.round(o.summary.focusedMinutes), a.tiles.focus],
     [o.programs.programs.reduce((n, p) => n + p.completed, 0), a.tiles.programs],
-    [o.balance.urges.resisted, a.tiles.resisted],
   ];
   return (
     <section data-testid="account-overview" aria-labelledby="acc-overview" className="flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
       <h3 id="acc-overview" className="font-bold">
         {a.overviewTitle}
       </h3>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map(([value, label]) => (
           <div key={label} className="flex flex-col gap-0.5">
             <dd className="tnum font-display text-[1.6rem] font-bold leading-none">{value}</dd>

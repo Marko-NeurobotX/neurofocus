@@ -196,6 +196,44 @@ test("a real exercise result shows the server's verification on the result scree
   await expect(v).toContainText("Provjera je tehnička");
 });
 
+test("one source of numbers: server view when online, labelled device view otherwise", async ({ page, browser }) => {
+  await register(page);
+  const at = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+  const urges = ["stress", "stress", "notification"].map((trigger, i) => ({
+    id: crypto.randomUUID(), source: "user", at: at(i + 1), trigger, kind: "urge", outcome: "resisted",
+  }));
+  expect((await api(page, "POST", "distractions/", urges)).status).toBe(201);
+
+  await page.goto("/insights");
+  await expect(section(page)).toBeVisible();
+  // The old device-computed duplicates are not shown next to the server's numbers.
+  await expect(page.getByRole("heading", { name: "Vrijeme fokusa" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Trend vježbi" })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Period" })).toHaveCount(0);
+  await expect(page.getByTestId("device-view-note")).toHaveCount(0);
+  const triggers = page.getByTestId("server-triggers");
+  await expect(triggers).toContainText("Stres");
+  await expect(triggers.locator("li").first()).toContainText("2");
+
+  // Server unreachable: the device view comes back, clearly labelled.
+  await page.context().route("**/api/v1/**", (r) => r.abort("connectionrefused"));
+  await page.reload();
+  await expect(page.getByTestId("device-view-note")).toContainText("Nema veze sa serverom");
+  await expect(page.getByRole("heading", { name: "Vrijeme fokusa" })).toBeVisible();
+  await expect(page.getByTestId("account-analytics-offline")).toBeVisible();
+  await page.context().unroute("**/api/v1/**");
+
+  // A guest sees this browser's data, labelled as such.
+  const guest = await browser.newPage();
+  await guest.goto("/insights");
+  await guest.waitForLoadState("networkidle");
+  // A new guest starts on the demo example (no own data yet); switch to "Moji podaci".
+  await guest.getByRole("radio", { name: "Moji podaci" }).click();
+  await expect(guest.getByTestId("device-view-note")).toContainText("iz ovog pregledača");
+  await expect(guest.getByTestId("account-analytics")).toHaveCount(0);
+  await guest.close();
+});
+
 test.afterAll(() => {
   spawnSync(`${BACKEND}/.venv/bin/python`, ["manage.py", "shell", "-c", `from apps.accounts.models import User; User.objects.filter(email__startswith="e2e-analytics-${stamp}").delete()`], { cwd: BACKEND });
 });

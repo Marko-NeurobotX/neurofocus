@@ -351,6 +351,30 @@ function TrendView({ exercise, trend: t }: { exercise: ExerciseId; trend: Trend 
   );
 }
 
+function TriggerBars({ data }: { data: DistractionPatterns }) {
+  const m = useMessages();
+  const max = Math.max(1, ...data.byTrigger.map((t) => t.count));
+  const internal = data.byTrigger.filter((t) => t.origin === "internal").reduce((n, t) => n + t.count, 0);
+  const pct = (x: number) => Math.round((x / Math.max(1, data.total)) * 100);
+  return (
+    <div className="flex flex-col gap-3" data-testid="server-triggers">
+      <h3 className="text-sm font-semibold">{m.accountAnalytics.triggersTitle}</h3>
+      <ul className="flex flex-col gap-2.5">
+        {data.byTrigger.map((t) => (
+          <li key={t.trigger} className="grid grid-cols-[minmax(0,10rem)_1fr_2.5rem] items-center gap-3 text-sm">
+            <span className="truncate">{m.triggers[t.trigger as keyof typeof m.triggers] ?? t.trigger}</span>
+            <span className="flex h-3" aria-hidden>
+              <span className="rounded-[3px] bg-reed" style={{ width: `${(t.count / max) * 100}%` }} />
+            </span>
+            <span className="tnum text-right text-ink-muted">{t.count}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-ink-muted">{m.insights.originSplit(pct(internal), 100 - pct(internal))}</p>
+    </div>
+  );
+}
+
 function TimingSection() {
   const m = useMessages();
   const a = m.accountAnalytics;
@@ -365,6 +389,8 @@ function TimingSection() {
             <p className="text-sm text-ink-muted">{a.timingEmpty}</p>
           ) : (
             <>
+              <TriggerBars data={d} />
+              <h3 className="text-sm font-semibold">{a.hoursTitle}</h3>
               <HourBlocks
                 label={a.timingChart}
                 blocks={Array.from({ length: 8 }, (_, i) => ({

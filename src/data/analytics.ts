@@ -73,6 +73,7 @@ export interface Trend {
 
 export interface DistractionPatterns {
   total: number;
+  byTrigger: { trigger: string; origin: "internal" | "external"; count: number }[];
   byHour: { hour: number; count: number }[];
   byWeekday: { isoWeekday: number; count: number }[];
   urges: { total: number; resisted: number; gaveIn: number };
