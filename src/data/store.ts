@@ -128,7 +128,7 @@ export function createStore(initialRepository: NeuroFocusRepository, opts: { hel
       try {
         const receipt = (await op()) as Partial<WriteReceipt> | undefined;
         patch({ pendingWrites: state.pendingWrites - 1, lastWriteError: null });
-        return { ok: true, status: receipt?.queued ? "queued" : "saved" };
+        return { ok: true, status: receipt?.queued ? "queued" : "saved", ...(receipt?.validation ? { validation: receipt.validation } : {}) };
       } catch (e) {
         const error = toError(e);
         resyncAfterQueue = true;
@@ -232,13 +232,19 @@ export function createStore(initialRepository: NeuroFocusRepository, opts: { hel
           (d) => (removed && !d.distractions.some((x) => x.id === id) ? { ...d, distractions: [...d.distractions.slice(0, index), removed, ...d.distractions.slice(index)] } : d),
         );
       },
-      addExerciseResult(result: ExerciseResult) {
+      async addExerciseResult(result: ExerciseResult) {
         const previous = state.data.exerciseResults.find((r) => r.id === result.id);
-        return write(
+        const out = await write(
           (d) => ({ ...d, exerciseResults: [result, ...d.exerciseResults.filter((r) => r.id !== result.id)] }),
           () => repository.addExerciseResult(result),
           (d) => ({ ...d, exerciseResults: previous ? d.exerciseResults.map((r) => (r.id === result.id ? previous : r)) : d.exerciseResults.filter((r) => r.id !== result.id) }),
         );
+        // Keep the server's scoring check with the record, as a reload from the account would.
+        if (out.ok && out.validation) {
+          const validation = out.validation;
+          patch({ data: { ...state.data, exerciseResults: state.data.exerciseResults.map((r) => (r.id === result.id ? { ...r, validation } : r)) } });
+        }
+        return out;
       },
       saveProgramRun(run: ProgramRun) {
         const previous = state.data.programRuns.find((r) => r.id === run.id);

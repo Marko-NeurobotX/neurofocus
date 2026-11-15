@@ -15,7 +15,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { useActions, useAppState, useExerciseCopy, useMessages } from "@/data/hooks";
 import { activeProgramRun, programActions, stepFor } from "@/data/program-actions";
 import { type ExerciseOptions, TASK_VERSIONS, configKey, getExerciseMeta, restoreOptions } from "@/domain/exercises";
-import type { DifficultyLevel, ExerciseId, ExerciseResult, ParamValue } from "@/domain/types";
+import type { DifficultyLevel, ExerciseId, ExerciseResult, ParamValue, ResultValidation } from "@/domain/types";
 import { LOGIC } from "@/lib/exercises/registry";
 import { newSeed } from "@/lib/exercises/rng";
 import { captureContext } from "@/lib/result-context";
@@ -45,6 +45,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [practiceScore, setPracticeScore] = useState<[number, number]>([0, 0]);
   const [saveState, setSaveState] = useState<"saving" | "saved" | "queued" | "failed">("saving");
+  const [verification, setVerification] = useState<ResultValidation | undefined>(undefined);
   const [tab, setTab] = useState<"howto" | "history" | "science">("howto");
 
   // Next.js keeps visited pages alive in the background; never resume a half-played round.
@@ -119,12 +120,14 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   /** Saves a result; the result screen shows the outcome and offers a retry. */
   const persist = async (r: ExerciseResult) => {
     setSaveState("saving");
+    setVerification(undefined);
     const saved = await actions.addExerciseResult(r);
     if (!saved.ok) {
       setSaveState("failed");
       return;
     }
     if (run && programStep > -1) await programActions.completeStep(run, programStep, r.id);
+    setVerification(saved.validation);
     setSaveState(saved.status === "queued" ? "queued" : "saved");
   };
 
@@ -183,6 +186,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
           onAgain={() => begin(false)}
           onSettings={() => setStage("overview")}
           saveState={saveState}
+          verification={verification ?? data.exerciseResults.find((x) => x.id === result.id)?.validation}
           onRetrySave={() => void persist(result)}
           programRun={run ? data.programRuns.find((r) => r.id === run.id) ?? null : null}
         />

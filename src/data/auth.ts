@@ -301,6 +301,17 @@ export function createAuth(deps: AuthDeps) {
       return { ok: true };
     },
 
+    /** Records (or withdraws) consent to research use. Needs the server; never queued. */
+    async setResearchConsent(value: boolean): Promise<AuthResult> {
+      try {
+        const { data } = await client.request<Me["profile"]>("PATCH", "me/profile/", { researchConsent: value });
+        if (state.user) set({ user: { ...state.user, profile: { ...state.user.profile, researchConsent: data.researchConsent } } });
+        return { ok: true };
+      } catch (e) {
+        return fail(e);
+      }
+    },
+
     async changePassword(currentPassword: string, newPassword: string): Promise<AuthResult> {
       try {
         await client.request("POST", "auth/password/", { currentPassword, newPassword });

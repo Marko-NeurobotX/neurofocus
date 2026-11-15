@@ -72,7 +72,7 @@ const ME = {
 const EXPORT = { data: { ...emptyData(), profile: ME.profile } };
 
 function setup(routes: Parameters<typeof fakeApi>[0]) {
-  const api = fakeApi({ "GET me/export/": () => ({ status: 200, body: EXPORT }), ...routes });
+  const api = fakeApi({ "GET me/state/": () => ({ status: 200, body: EXPORT }), ...routes });
   const local = named("local");
   const store = createStore(local, { held: true });
   store.subscribe(() => {});
@@ -93,7 +93,7 @@ describe("auth", () => {
     await flush();
     expect(auth.getSnapshot()).toMatchObject({ status: "signed-in", user: { email: "ana@example.test" } });
     expect(store.getSnapshot().data.profile.name).toBe("");
-    expect(api.calls.some((c) => c.path === "me/export/")).toBe(true);
+    expect(api.calls.some((c) => c.path === "me/state/")).toBe(true); // the light copy, no trials
   });
 
   it("no session → anonymous, local data", async () => {

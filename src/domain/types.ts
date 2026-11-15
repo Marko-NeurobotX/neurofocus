@@ -181,6 +181,18 @@ export interface ExerciseResult {
   /** Median RT of correct, scored, non-anticipation responses. Absent for untimed recall tasks. */
   medianRtMs?: number;
   context?: ResultContext;
+  /**
+   * Server-side fields, present on results read back from the account (never sent by the client):
+   * whether the server re-scored the trials and agreed, and how many trials are stored.
+   */
+  validation?: ResultValidation;
+  trialCount?: number;
+}
+
+/** Technical scoring check by the server: "verified" = re-scored and equal; "unverified" = no server scorer for this exercise yet. */
+export interface ResultValidation {
+  status: "verified" | "mismatch" | "unverified";
+  notes?: string[];
 }
 
 export type ProgramId = "daily-focus" | "memory-control" | "deep-work-prep" | "balanced";

@@ -9,10 +9,12 @@ import {
   CategoryEmblem,
 } from "@/components/training/category";
 import { Metric } from "@/components/ui/misc";
-import { useExerciseCopy, useIntlLocale, useMessages, usePendingState } from "@/data/hooks";
+import { VerificationBadge, VerificationNote, verificationState } from "@/components/training/verification-badge";
+import { inAccount } from "@/data/auth";
+import { useAuth, useExerciseCopy, useIntlLocale, useMessages, usePendingState } from "@/data/hooks";
 import { nextStepIndex } from "@/data/program-actions";
 import { exerciseHref, getExerciseMeta } from "@/domain/exercises";
-import type { ExerciseId, ExerciseResult, ProgramRun } from "@/domain/types";
+import type { ExerciseId, ExerciseResult, ProgramRun, ResultValidation } from "@/domain/types";
 import { downloadText } from "@/lib/download";
 import { cn } from "@/lib/utils";
 import { compare, formatMetric, honestDomain } from "./format";
@@ -55,6 +57,7 @@ export function ResultView({
   programRun,
   saveState = "saved",
   onRetrySave,
+  verification,
 }: {
   result: ExerciseResult;
   previous: ExerciseResult[];
@@ -63,6 +66,8 @@ export function ResultView({
   programRun: ProgramRun | null;
   saveState?: "saving" | "saved" | "queued" | "failed";
   onRetrySave?: () => void;
+  /** The server's technical scoring check, once the result is on the account. */
+  verification?: ResultValidation;
 }) {
   const m = useMessages();
   const locale = useIntlLocale();
@@ -103,6 +108,8 @@ export function ResultView({
   // the label disappears when the server confirmed it.
   const pending = usePendingState(result.id);
   const queuedState = saveState === "failed" ? null : pending;
+  const signedIn = inAccount(useAuth().status);
+  const vState = saveState === "saving" || saveState === "failed" ? null : verificationState(verification, pending, signedIn);
   const nextStep = programRun ? nextStepIndex(programRun) : -1;
   const next = programRun && nextStep > -1 ? programRun.steps[nextStep] : null;
 
@@ -158,6 +165,12 @@ export function ResultView({
           {saveState === "saving" ? m.persistence.saving : m.persistence.resultSaved}
         </p>
       )}
+      {vState ? (
+        <div className="-mt-4 flex flex-col gap-2" data-testid="result-verification">
+          <VerificationBadge state={vState} className="w-fit" />
+          <VerificationNote state={vState} />
+        </div>
+      ) : null}
       <header
         className={cn(
           "relative flex flex-col gap-6 overflow-hidden rounded-[var(--radius-xl)] p-5 md:p-7",

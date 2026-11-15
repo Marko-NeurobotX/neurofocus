@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/misc";
+import { Switch } from "@/components/ui/switch";
 import { Tabs } from "@/components/ui/tabs";
 import { api } from "@/data/api";
 import type { Me } from "@/data/auth";
@@ -304,6 +305,31 @@ function LogoutButton() {
   );
 }
 
+function ResearchConsent({ user }: { user: Me }) {
+  const m = useMessages();
+  const t = m.auth.research;
+  const auth = useAuthActions();
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  return (
+    <section data-testid="research-consent" className="flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+      <h2 className="text-lg font-bold">{t.title}</h2>
+      <p className="text-sm text-ink-muted">{t.body}</p>
+      <Switch
+        label={t.label}
+        checked={user.profile.researchConsent}
+        onChange={async (v) => {
+          setState("saving");
+          const r = await auth.setResearchConsent(v);
+          setState(r.ok ? "saved" : "failed");
+        }}
+      />
+      <p aria-live="polite" className={state === "failed" ? "text-sm text-danger" : "text-sm text-ink-muted"}>
+        {state === "saved" ? t.saved : state === "failed" ? t.failed : ""}
+      </p>
+    </section>
+  );
+}
+
 function SignedIn({ user }: { user: Me }) {
   const m = useMessages();
   return (
@@ -317,6 +343,7 @@ function SignedIn({ user }: { user: Me }) {
         <LogoutButton />
       </section>
       <ImportCard user={user} />
+      <ResearchConsent user={user} />
       <section className="flex flex-col gap-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
         <PasswordChange />
         <div className="border-t border-line pt-6">

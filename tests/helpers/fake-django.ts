@@ -52,6 +52,9 @@ export function fakeDjango() {
 
     if (path === "me/") return json(200, { id: u.id, email: u.email, isStaff: false, roles: ["user"], dateJoined: "", profile: { ...d.profile, timezone: "UTC", researchConsent: false }, preferences: d.preferences });
     if (path === "me/export/") return json(200, { account: { email: u.email }, data: d });
+    // Like Django's me/state/: results without trials, with trialCount.
+    if (path === "me/state/")
+      return json(200, { trialsIncluded: false, account: { email: u.email }, data: { ...d, exerciseResults: d.exerciseResults.map(({ trials, ...r }) => ({ ...r, trialCount: trials.length })) } });
     if (path === "exercise-results/" && method === "POST") {
       const r = body as ExerciseResult;
       if (state.invalid.has(r.id)) return json(400, { error: { code: "validation", message: "Neispravni podaci.", fields: { trials: ["x"] } } });

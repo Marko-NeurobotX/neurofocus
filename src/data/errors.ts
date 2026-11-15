@@ -80,9 +80,13 @@ export function fromStorageException(e: unknown): PersistError {
  * - "queued": kept durably on this device and waiting to be sent to the account; never shown as synced;
  * - ok: false: not stored anywhere; the caller keeps the user's input for a retry or export.
  */
-export type WriteResult = { ok: true; status: "saved" | "queued" } | { ok: false; error: PersistError };
+export type WriteResult =
+  | { ok: true; status: "saved" | "queued"; validation?: import("@/domain/types").ResultValidation }
+  | { ok: false; error: PersistError };
 
 /** What a repository write may report back. Plain adapters return nothing (= saved). */
 export interface WriteReceipt {
   queued: boolean;
+  /** For exercise results confirmed by the server: its scoring check. */
+  validation?: import("@/domain/types").ResultValidation;
 }

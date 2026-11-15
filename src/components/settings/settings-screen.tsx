@@ -10,6 +10,7 @@ import { PageHeader, Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { activeFocusStore } from "@/data/active-focus";
+import { api } from "@/data/api";
 import { inAccount } from "@/data/auth";
 import { useActions, useAppState, useAuth, useMessages } from "@/data/hooks";
 import { FOCUS_PRESETS, GOAL_IDS } from "@/domain/catalog";
@@ -57,7 +58,17 @@ export function SettingsScreen() {
   const p = data.preferences;
   const name = nameDraft ?? data.profile.name;
 
-  const exportData = () => {
+  const exportData = async () => {
+    // Signed in: the complete account copy from the server, trials included (the app itself keeps them light).
+    if (auth.status === "signed-in") {
+      try {
+        const { data: full } = await api.request("GET", "me/export/");
+        downloadText(`neurofocus-nalog-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(full, null, 2), "application/json");
+        return;
+      } catch {
+        // fall back to what this device has
+      }
+    }
     const payload = {
       app: "NeuroFocus",
       exportedAt: new Date().toISOString(),
@@ -225,7 +236,7 @@ export function SettingsScreen() {
             {m.settings.counts(data.sessions.length, data.distractions.length, data.exerciseResults.length)}
           </p>
           <div className="flex flex-col gap-2">
-            <Button variant="secondary" className="w-fit" onClick={exportData}>
+            <Button variant="secondary" className="w-fit" onClick={() => void exportData()}>
               <Download aria-hidden />
               {m.settings.export}
             </Button>

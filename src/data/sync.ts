@@ -242,7 +242,9 @@ export function createSyncRepository(deps: SyncDeps): NeuroFocusRepository & { s
   async function touchSnapshot(kind: OpKind, payload: unknown) {
     try {
       const snap = await outbox.getSnapshot(owner);
-      if (snap) await outbox.putSnapshot({ ...snap, data: applyOp(snap.data, kind, payload), savedAt: new Date(now()).toISOString() });
+      // The cached copy stays light like me/state/: no trial-level data.
+      const light = kind === "result" ? { ...(payload as ExerciseResult), trials: [], trialCount: (payload as ExerciseResult).trials.length } : payload;
+      if (snap) await outbox.putSnapshot({ ...snap, data: applyOp(snap.data, kind, light), savedAt: new Date(now()).toISOString() });
     } catch {
       // only affects what an offline reload can show
     }
@@ -266,9 +268,9 @@ export function createSyncRepository(deps: SyncDeps): NeuroFocusRepository & { s
     const waiting = ops.some((o) => o.state !== "failed");
     if (online && !waiting) {
       try {
-        await send({ kind, payload });
+        const sent = (await send({ kind, payload })) as Partial<WriteReceipt> | undefined;
         void touchSnapshot(kind, payload);
-        return { queued: false };
+        return { queued: false, ...(sent?.validation ? { validation: sent.validation } : {}) };
       } catch (e) {
         if (!isTransient(e)) throw e;
         connectionLost(e as PersistError);
@@ -446,7 +448,8 @@ export function createSyncRepository(deps: SyncDeps): NeuroFocusRepository & { s
     async load() {
       await ensureLoaded();
       try {
-        const { data: body } = await client.request<{ data: AppData; account?: { email?: string } }>("GET", "me/export/");
+        // The light working copy: results without trials (trialCount only). me/export/ is only for downloads.
+        const { data: body } = await client.request<{ data: AppData; account?: { email?: string } }>("GET", "me/state/");
         const data = fromExport(body as never);
         void outbox.putSnapshot({ owner, savedAt: new Date(now()).toISOString(), email: body.account?.email ?? null, data } satisfies AccountSnapshot).catch(() => undefined);
         return withPending(data);

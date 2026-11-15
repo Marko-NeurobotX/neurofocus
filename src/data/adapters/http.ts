@@ -7,7 +7,7 @@ import type { NeuroFocusRepository } from "../repository";
 /**
  * Repository backed by the Django API, used while the user is signed in.
  *
- *   load                → GET    me/export/
+ *   load                → GET    me/state/   (results without trials; me/export/ is the full download)
  *   saveProfile         → PATCH  me/profile/
  *   updatePreferences   → PATCH  me/preferences/
  *   addSession          → POST   focus-sessions/   {session, interruptions} (one transaction)
@@ -36,7 +36,8 @@ export function fromExport(body: ExportBody): AppData {
     preferences: { ...base.preferences, ...d.preferences },
     sessions: [...d.sessions].sort(newestFirst((s) => s.startedAt)),
     distractions: [...d.distractions].sort(newestFirst((e) => e.at)),
-    exerciseResults: [...d.exerciseResults].sort(newestFirst((r) => r.completedAt)),
+    // me/state/ sends results without trials (only trialCount); the app never needs them after the result screen.
+    exerciseResults: [...d.exerciseResults].map((r) => ({ ...r, trials: r.trials ?? [] })).sort(newestFirst((r) => r.completedAt)),
     programRuns: [...d.programRuns].sort(newestFirst((r) => r.startedAt)),
   };
 }
@@ -44,7 +45,7 @@ export function fromExport(body: ExportBody): AppData {
 export function createHttpRepository(client: ApiClient = defaultApi): NeuroFocusRepository {
   return {
     async load() {
-      const { data } = await client.request<ExportBody>("GET", "me/export/");
+      const { data } = await client.request<ExportBody>("GET", "me/state/");
       return fromExport(data);
     },
     async saveProfile(profile: Profile) {
@@ -69,7 +70,8 @@ export function createHttpRepository(client: ApiClient = defaultApi): NeuroFocus
       }
     },
     async addExerciseResult(result: ExerciseResult) {
-      await client.request("POST", "exercise-results/", result);
+      const { data } = await client.request<{ validation?: ExerciseResult["validation"] }>("POST", "exercise-results/", result);
+      return { queued: false, validation: data?.validation };
     },
     async saveProgramRun(run: ProgramRun) {
       const { id, ...body } = run;
