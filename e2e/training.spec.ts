@@ -198,3 +198,26 @@ test("@mobile layouts have no horizontal overflow", async ({ page }) => {
   await page.getByRole("button", { name: /Isto/ }).tap();
   await expect(page.locator("text=/\\d+ s/").first()).toBeVisible();
 });
+
+test("@mobile every exercise page and the largest running screens fit the phone", async ({ page }) => {
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const ids = ["stroop", "visual-search", "sustained-attention", "memory-grid", "n-back", "sequence-recall", "go-no-go", "task-switching", "flanker", "symbol-matching", "rule-shift", "pattern-recognition"];
+  for (const path of [...ids.map((id) => `/training/${id}`), "/account/reset", "/account"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    expect(await overflow(), path).toBeLessThanOrEqual(0);
+  }
+  // 5 × 5 grid at the advanced level, while it is shown and answered.
+  await page.goto("/training/memory-grid");
+  await start(page, /Napredni/);
+  await page.locator("[role=group] button").first().waitFor();
+  expect(await overflow(), "memory grid 5 × 5").toBeLessThanOrEqual(0);
+  const cell = await page.locator("[role=group] button").first().boundingBox();
+  expect(cell!.width, "grid cell is a usable touch target").toBeGreaterThanOrEqual(44);
+  // The 3 × 3 matrix with six answer options.
+  await page.goto("/training/pattern-recognition");
+  await start(page, /Napredni/);
+  await waitLive(page, 10_000);
+  expect(await overflow(), "pattern matrix").toBeLessThanOrEqual(0);
+  await expect(page.getByRole("button", { name: /6/ }).first()).toBeInViewport();
+});

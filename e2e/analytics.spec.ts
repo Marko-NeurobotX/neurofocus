@@ -53,6 +53,13 @@ async function submit(page: Page, results: Json[]) {
 
 const section = (page: Page) => page.getByTestId("account-analytics");
 
+/** A task version that exists only during this file, for the "unverified" label. */
+const SPARE_VERSION = 99;
+function django(code: string) {
+  const r = spawnSync(`${BACKEND}/.venv/bin/python`, ["manage.py", "shell", "-c", code], { cwd: BACKEND });
+  expect(r.status, r.stderr.toString()).toBe(0);
+}
+
 test("empty account: clear empty states, nothing invented", async ({ page }) => {
   await register(page);
   await page.goto("/insights");
@@ -119,9 +126,10 @@ test("history: paginated, filtered by exercise, level and configuration; trends 
 test("dashboard totals, verification labels and demo separation", async ({ page }) => {
   await register(page);
   await submit(page, golden("stroop").slice(0, 2));
-  // An exercise without a server scorer: stored, labelled "not independently verified".
+  // A task version without a server scorer (all v1 exercises have one): stored, labelled "not independently verified".
+  django(`from apps.exercises.models import ExerciseTaskVersion; ExerciseTaskVersion.objects.get_or_create(exercise_id="pattern-recognition", version=${SPARE_VERSION})`);
   const unverified = {
-    id: crypto.randomUUID(), schemaVersion: 3, taskVersion: 1, source: "user", exerciseId: "pattern-recognition", sessionId: crypto.randomUUID(),
+    id: crypto.randomUUID(), schemaVersion: 3, taskVersion: SPARE_VERSION, source: "user", exerciseId: "pattern-recognition", sessionId: crypto.randomUUID(),
     difficulty: { level: "beginner", params: {}, options: {} }, configKey: "pattern-recognition|default|beginner|-", seed: 1,
     startedAt: new Date(Date.now() - 60_000).toISOString(), completedAt: new Date().toISOString(), durationMs: 60_000, interruptions: 0,
     trials: [{ index: 0, block: 0, condition: "x", stimulus: "x", responseMode: "choice", scored: true, expected: "a", response: "a", correct: true, rtMs: 900, outcome: "correct" }],
@@ -236,4 +244,5 @@ test("one source of numbers: server view when online, labelled device view other
 
 test.afterAll(() => {
   spawnSync(`${BACKEND}/.venv/bin/python`, ["manage.py", "shell", "-c", `from apps.accounts.models import User; User.objects.filter(email__startswith="e2e-analytics-${stamp}").delete()`], { cwd: BACKEND });
+  spawnSync(`${BACKEND}/.venv/bin/python`, ["manage.py", "shell", "-c", `from apps.exercises.models import ExerciseResult, ExerciseTaskVersion; ExerciseResult.objects.filter(task_version=${SPARE_VERSION}).exists() or ExerciseTaskVersion.objects.filter(version=${SPARE_VERSION}).delete()`], { cwd: BACKEND });
 });
