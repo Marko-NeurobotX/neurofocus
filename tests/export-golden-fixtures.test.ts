@@ -7,6 +7,7 @@ import { mulberry32 } from "@/lib/exercises/rng";
 import type { DiscreteLogic } from "@/lib/exercises/engine";
 import { flanker } from "@/lib/exercises/flanker";
 import { goNoGo } from "@/lib/exercises/go-no-go";
+import { sustainedAttention } from "@/lib/exercises/sustained-attention";
 import { taskSwitching } from "@/lib/exercises/task-switching";
 import { STROOP_COLORS, stroop } from "@/lib/exercises/stroop";
 
@@ -32,7 +33,9 @@ function uuid(rand: () => number) {
 }
 
 interface Spec {
-  id: "stroop" | "flanker" | "go-no-go" | "task-switching";
+  id: "stroop" | "flanker" | "go-no-go" | "task-switching" | "sustained-attention";
+  /** Levels the exercise offers (default: all four). */
+  levels?: DifficultyLevel[];
   logic: DiscreteLogic<never, unknown>;
   /** Option sets to export for every level. */
   optionSets: Record<string, boolean>[];
@@ -44,6 +47,8 @@ interface Spec {
   deadline: (params: Record<string, unknown>) => number;
   /** Extra adaptive runs with these error profiles, so step changes in both directions are covered. */
   adaptiveProfiles?: Profile[];
+  /** Extra runs at fixed levels, for metrics that only appear with many errors. */
+  extraRuns?: { level: DifficultyLevel; profile: Profile }[];
 }
 
 /** Error rate as a function of trial index. "typical" (~84 % correct) is the default for every run. */
@@ -90,6 +95,16 @@ const SPECS: Spec[] = [
     deadline: () => 3000,
     adaptiveProfiles: ["skilled", "fading", "late-fading"],
   },
+  {
+    id: "sustained-attention",
+    logic: sustainedAttention as never,
+    levels: ["beginner", "intermediate", "advanced"],
+    optionSets: [{}],
+    wrong: (t) => (t.expected === null ? ["go"] : []),
+    deadline: (p) => (p.digitMs as number) + (p.maskMs as number),
+    // Enough commission errors for the conditional preErrorRt / preCorrectRt metrics.
+    extraRuns: [{ level: "intermediate", profile: "fading" }, { level: "advanced", profile: "fading" }],
+  },
 ];
 
 /** Simulated participant: errors pick another real response, plus anticipations and deadline misses. */
@@ -135,7 +150,7 @@ function run(
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0));
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),
@@ -164,14 +179,17 @@ describe.skipIf(!OUT)("export golden fixtures for the backend", () => {
   for (const spec of SPECS) {
     it(`writes ${spec.id} results`, () => {
       const variants = spec.variants ?? [undefined];
+      const levels = spec.levels ?? LEVELS;
+      const extra = spec.extraRuns ?? [];
       const results = [
         ...variants.flatMap((variant) =>
-          LEVELS.flatMap((level) => spec.optionSets.flatMap((options) => SEEDS.map((seed) => run(spec, level, options, seed, "typical", variant)))),
+          levels.flatMap((level) => spec.optionSets.flatMap((options) => SEEDS.map((seed) => run(spec, level, options, seed, "typical", variant)))),
         ),
         ...(spec.adaptiveProfiles ?? []).flatMap((profile) => SEEDS.map((seed) => run(spec, "adaptive", {}, seed, profile, variants[0]))),
+        ...extra.flatMap(({ level, profile }) => SEEDS.map((seed) => run(spec, level, {}, seed, profile, variants[0]))),
       ];
       expect(results.length).toBe(
-        variants.length * LEVELS.length * spec.optionSets.length * SEEDS.length + (spec.adaptiveProfiles?.length ?? 0) * SEEDS.length,
+        variants.length * levels.length * spec.optionSets.length * SEEDS.length + ((spec.adaptiveProfiles?.length ?? 0) + extra.length) * SEEDS.length,
       );
       writeFileSync(
         `${OUT}/${spec.id}_golden.json`,
