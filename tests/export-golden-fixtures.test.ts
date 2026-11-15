@@ -6,6 +6,7 @@ import { type Trial, recordTrial, trialAccuracy } from "@/lib/exercises/engine";
 import { mulberry32 } from "@/lib/exercises/rng";
 import type { DiscreteLogic } from "@/lib/exercises/engine";
 import { flanker } from "@/lib/exercises/flanker";
+import { goNoGo } from "@/lib/exercises/go-no-go";
 import { STROOP_COLORS, stroop } from "@/lib/exercises/stroop";
 
 /**
@@ -30,11 +31,13 @@ function uuid(rand: () => number) {
 }
 
 interface Spec {
-  id: "stroop" | "flanker";
+  id: "stroop" | "flanker" | "go-no-go";
   logic: DiscreteLogic<never, unknown>;
   /** Option sets to export for every level. */
   optionSets: Record<string, boolean>[];
-  /** Plausible wrong answers for a trial (only real response keys). */
+  /** Variants to export (undefined = the exercise has none). */
+  variants?: string[];
+  /** Plausible wrong answers for a trial (only real response keys); empty = the wrong answer is no response. */
   wrong: (t: Trial) => string[];
   /** Response deadline in ms (0 = none). */
   deadline: (params: Record<string, unknown>) => number;
@@ -66,6 +69,16 @@ const SPECS: Spec[] = [
     deadline: () => 2000,
     adaptiveProfiles: ["skilled", "fading"],
   },
+  {
+    id: "go-no-go",
+    logic: goNoGo as never,
+    optionSets: [{}],
+    variants: ["shapes", "letters"],
+    // Detection: the only key is "go". A wrong answer is a press on no-go, or no press on go.
+    wrong: (t) => (t.expected === null ? ["go"] : []),
+    deadline: () => 800,
+    adaptiveProfiles: ["skilled", "fading"],
+  },
 ];
 
 /** Simulated participant: errors pick another real response, plus anticipations and deadline misses. */
@@ -80,6 +93,7 @@ function participant(spec: Spec, seed: number, deadlineMs: number, profile: Prof
     if (r < 0.08) return { response: null, rt: null }; // no response
     if (r < 0.16) {
       const options = spec.wrong(t);
+      if (!options.length) return { response: null, rt: null };
       return { response: options[Math.floor(rand() * options.length)], rt };
     }
     if (deadlineMs && rt > deadlineMs) return { response: null, rt: null };
@@ -87,10 +101,17 @@ function participant(spec: Spec, seed: number, deadlineMs: number, profile: Prof
   };
 }
 
-function run(spec: Spec, level: DifficultyLevel, options: Record<string, boolean>, seed: number, profile: Profile = "typical"): ExerciseResult {
+function run(
+  spec: Spec,
+  level: DifficultyLevel,
+  options: Record<string, boolean>,
+  seed: number,
+  profile: Profile = "typical",
+  variant?: string,
+): ExerciseResult {
   const timed = !!options.timed;
   const logic = spec.logic as unknown as DiscreteLogic<Record<string, never>, unknown>;
-  const params = logic.params(level, undefined, options);
+  const params = logic.params(level, variant, options);
   const session = logic.session(params, seed);
   const deadlineMs = spec.deadline(params);
   const answer = participant(spec, seed, deadlineMs, profile);
@@ -103,7 +124,7 @@ function run(spec: Spec, level: DifficultyLevel, options: Record<string, boolean
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : 60));
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : 60) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),
@@ -113,7 +134,8 @@ function run(spec: Spec, level: DifficultyLevel, options: Record<string, boolean
     exerciseId: spec.id,
     sessionId: uuid(rand),
     difficulty: { level, params, options: timed ? { timed: true } : {} },
-    configKey: configKey(spec.id, level, undefined, options),
+    ...(variant ? { variant } : {}),
+    configKey: configKey(spec.id, level, variant, options),
     seed,
     startedAt: new Date(start).toISOString(),
     completedAt: new Date(start + history.length * 1100).toISOString(),
@@ -130,11 +152,16 @@ function run(spec: Spec, level: DifficultyLevel, options: Record<string, boolean
 describe.skipIf(!OUT)("export golden fixtures for the backend", () => {
   for (const spec of SPECS) {
     it(`writes ${spec.id} results`, () => {
+      const variants = spec.variants ?? [undefined];
       const results = [
-        ...LEVELS.flatMap((level) => spec.optionSets.flatMap((options) => SEEDS.map((seed) => run(spec, level, options, seed)))),
-        ...(spec.adaptiveProfiles ?? []).flatMap((profile) => SEEDS.map((seed) => run(spec, "adaptive", {}, seed, profile))),
+        ...variants.flatMap((variant) =>
+          LEVELS.flatMap((level) => spec.optionSets.flatMap((options) => SEEDS.map((seed) => run(spec, level, options, seed, "typical", variant)))),
+        ),
+        ...(spec.adaptiveProfiles ?? []).flatMap((profile) => SEEDS.map((seed) => run(spec, "adaptive", {}, seed, profile, variants[0]))),
       ];
-      expect(results.length).toBe(LEVELS.length * spec.optionSets.length * SEEDS.length + (spec.adaptiveProfiles?.length ?? 0) * SEEDS.length);
+      expect(results.length).toBe(
+        variants.length * LEVELS.length * spec.optionSets.length * SEEDS.length + (spec.adaptiveProfiles?.length ?? 0) * SEEDS.length,
+      );
       writeFileSync(
         `${OUT}/${spec.id}_golden.json`,
         JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", exercise: spec.id, results }, null, 1) + "\n",
