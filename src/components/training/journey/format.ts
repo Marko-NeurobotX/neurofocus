@@ -18,3 +18,15 @@ export function compare(value: number, previous: number[], better?: "higher" | "
   if (better && Math.abs(diff) > tolerance) verdict = (diff > 0) === (better === "higher") ? "better" : "worse";
   return { median: med, diff, verdict };
 }
+
+/**
+ * Y-axis range that does not exaggerate change: always includes zero,
+ * percentages use the full 0–100 range, and signed metrics keep zero visible.
+ */
+export function honestDomain(values: number[], unit?: string): [number, number] {
+  if (unit === "pct") return [0, 100];
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
+  const span = max - min || 1;
+  return [min < 0 ? Math.floor(min - span * 0.1) : 0, Math.ceil(max + span * 0.1)];
+}

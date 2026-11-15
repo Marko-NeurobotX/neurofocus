@@ -1,12 +1,11 @@
 "use client";
 
-import { Trash } from "lucide-react";
+import { Clock, ShieldCheck, Target, Trash } from "lucide-react";
 import { useState } from "react";
 import { HourBlocks } from "@/components/charts/hour-blocks";
-import { DemoNotice } from "@/components/shared/demo-notice";
 import { Button, IconButton } from "@/components/ui/button";
-import { DemoTag, Metric, PageHeader, SectionTitle, Skeleton } from "@/components/ui/misc";
-import { useActions, useIntlLocale, useMessages, useRecords } from "@/data/hooks";
+import { DemoTag, PageHeader, SectionTitle, Skeleton } from "@/components/ui/misc";
+import { useActions, useAppState, useIntlLocale, useMessages } from "@/data/hooks";
 import { dayKey } from "@/lib/dates";
 import { inLastDays, peakWindow, resistedPercent, triggerCounts, urgesByBlock } from "@/lib/stats";
 import { UrgeForm } from "./urge-form";
@@ -16,11 +15,12 @@ const PAGE = 12;
 export function BalanceScreen() {
   const m = useMessages();
   const locale = useIntlLocale();
-  const records = useRecords();
+  // The journal and its insights describe the user's own behaviour only; no demo examples here.
+  const { ready, data } = useAppState();
   const actions = useActions();
   const [visible, setVisible] = useState(PAGE);
 
-  if (!records.ready) {
+  if (!ready) {
     return (
       <div className="flex flex-col gap-8" aria-busy>
         <Skeleton className="h-10 w-72" />
@@ -29,7 +29,7 @@ export function BalanceScreen() {
     );
   }
 
-  const urges = records.distractions.filter((d) => d.kind === "urge");
+  const urges = data.distractions.filter((d) => d.kind === "urge");
   const todayKey = dayKey(new Date());
   const todayUrges = urges.filter((u) => dayKey(u.at) === todayKey);
   const todayTop = triggerCounts(todayUrges)[0];
@@ -38,7 +38,7 @@ export function BalanceScreen() {
   const weekTop = triggerCounts(week)[0];
   const peak = peakWindow(week);
   const resisted = resistedPercent(week);
-  const journal = records.distractions;
+  const journal = data.distractions;
 
   return (
     <div className="flex flex-col gap-12">
@@ -53,13 +53,19 @@ export function BalanceScreen() {
         <div className="flex flex-col gap-10">
           <section aria-labelledby="today-b" className="flex flex-col gap-5">
             <SectionTitle id="today-b">{m.balance.todayTitle}</SectionTitle>
-            <dl className="grid grid-cols-3 gap-4">
-              <Metric value={todayUrges.length} label={m.balance.todayUrges} />
-              <Metric value={todayResisted} label={m.balance.todayResisted} />
-              <Metric
-                value={<span className="text-base font-semibold leading-tight">{todayTop ? m.triggers[todayTop.trigger] : m.balance.todayNone}</span>}
-                label={m.balance.todayTop}
-              />
+            <dl className="grid grid-cols-3 gap-3">
+              <div className="flex flex-col gap-1 rounded-[var(--radius-lg)] bg-cat-control-soft p-4">
+                <dd className="tnum font-display text-[1.9rem] font-bold leading-none">{todayUrges.length}</dd>
+                <dt className="text-sm text-ink-muted">{m.balance.todayUrges}</dt>
+              </div>
+              <div className="flex flex-col gap-1 rounded-[var(--radius-lg)] bg-cat-speed-soft p-4">
+                <dd className="tnum font-display text-[1.9rem] font-bold leading-none">{todayResisted}</dd>
+                <dt className="text-sm text-ink-muted">{m.balance.todayResisted}</dt>
+              </div>
+              <div className="flex flex-col gap-1 rounded-[var(--radius-lg)] bg-cat-attention-soft p-4">
+                <dd className="text-[0.9375rem] font-bold leading-tight">{todayTop ? m.triggers[todayTop.trigger] : m.balance.todayNone}</dd>
+                <dt className="text-sm text-ink-muted">{m.balance.todayTop}</dt>
+              </div>
             </dl>
           </section>
 
@@ -68,15 +74,23 @@ export function BalanceScreen() {
             {week.length < 3 ? (
               <p className="text-ink-muted">{m.balance.insightNone}</p>
             ) : (
-              <ul className="flex flex-col gap-3 leading-relaxed">
-                {weekTop ? <li>{m.balance.insightTop(m.triggers[weekTop.trigger], weekTop.total)}</li> : null}
-                {peak ? <li>{m.balance.insightTime(m.balance.timeWindows[peak])}</li> : null}
-                {resisted !== null ? <li>{m.balance.insightResisted(resisted)}</li> : null}
+              <ul className="flex flex-col gap-2.5 leading-relaxed">
+                {[
+                  weekTop ? { Icon: Target, text: m.balance.insightTop(m.triggers[weekTop.trigger], weekTop.total) } : null,
+                  peak ? { Icon: Clock, text: m.balance.insightTime(m.balance.timeWindows[peak]) } : null,
+                  resisted !== null ? { Icon: ShieldCheck, text: m.balance.insightResisted(resisted) } : null,
+                ]
+                  .filter((x): x is { Icon: typeof Target; text: string } => x !== null)
+                  .map(({ Icon, text }) => (
+                    <li key={text} className="flex gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-3.5">
+                      <Icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                      {text}
+                    </li>
+                  ))}
               </ul>
             )}
             <HourBlocks blocks={urgesByBlock(week)} label={m.balance.hourChartLabel} />
             <p className="text-sm text-ink-muted">{m.balance.hourChartLabel}</p>
-            {records.showDemo ? <DemoNotice /> : null}
           </section>
         </div>
       </div>

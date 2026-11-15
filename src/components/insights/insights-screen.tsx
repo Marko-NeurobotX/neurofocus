@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { AttentionLine } from "@/components/attention/attention-line";
 import { ExerciseTrend, FocusBars } from "@/components/charts/lazy";
-import { SourceLegend } from "@/components/charts/legend";
-import { DemoNotice } from "@/components/shared/demo-notice";
+import { honestDomain } from "@/components/training/journey/format";
 import { Button } from "@/components/ui/button";
 import { DemoTag, PageHeader, SectionTitle, Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
 import { useExerciseCopyLookup, useIntlLocale, useMessages, useRecords } from "@/data/hooks";
 import { EXERCISE_META } from "@/domain/exercises";
+import type { DataSource } from "@/domain/types";
 import { lastNDays } from "@/lib/dates";
 import { dominantConfig, focusMinutesByDay, inLastDays, originShare, totalFocusMinutes, triggerCounts } from "@/lib/stats";
 
@@ -23,6 +23,7 @@ export function InsightsScreen() {
   const [range, setRange] = useState<Range>("14");
   const [historyCount, setHistoryCount] = useState(8);
   const [showTable, setShowTable] = useState(false);
+  const [sourceChoice, setSourceChoice] = useState<DataSource | null>(null);
 
   if (!records.ready) {
     return (
@@ -34,16 +35,24 @@ export function InsightsScreen() {
     );
   }
 
+  // One source at a time: the user's records or the demo example, never summed together.
+  const demoAvailable = records.showDemo;
+  const source: DataSource = sourceChoice ?? (records.hasUserData || !demoAvailable ? "user" : "demo");
+  const view = {
+    sessions: records.sessions.filter((r) => r.source === source),
+    distractions: records.distractions.filter((r) => r.source === source),
+    exerciseResults: records.exerciseResults.filter((r) => r.source === source),
+  };
   const days = Number(range);
-  const sessions = inLastDays(records.sessions, (s) => s.startedAt, days);
-  const distractions = inLastDays(records.distractions, (d) => d.at, days);
+  const sessions = inLastDays(view.sessions, (s) => s.startedAt, days);
+  const distractions = inLastDays(view.distractions, (d) => d.at, days);
   const buckets = focusMinutesByDay(sessions, lastNDays(days));
   const triggers = triggerCounts(distractions);
   const maxTrigger = Math.max(1, ...triggers.map((t) => t.total));
   const share = originShare(distractions);
   const shortDate = (d: Date | string) => new Date(d).toLocaleDateString(locale, { day: "numeric", month: "numeric" });
   const offsetsBySession = new Map<string, number[]>();
-  for (const d of records.distractions) {
+  for (const d of view.distractions) {
     if (d.sessionId && d.offsetSeconds !== undefined) {
       offsetsBySession.set(d.sessionId, [...(offsetsBySession.get(d.sessionId) ?? []), d.offsetSeconds]);
     }
@@ -66,13 +75,28 @@ export function InsightsScreen() {
         }
       />
 
-      <DemoNotice />
+      <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-line bg-surface p-4 md:flex-row md:items-center md:justify-between">
+        {demoAvailable ? (
+          <Segmented<DataSource>
+            label={m.insights.sourceLabel}
+            size="sm"
+            value={source}
+            onChange={setSourceChoice}
+            options={[
+              { value: "user", label: m.insights.sourceUser },
+              { value: "demo", label: m.insights.sourceDemo },
+            ]}
+          />
+        ) : (
+          <span className="text-sm font-semibold">{m.insights.sourceUser}</span>
+        )}
+        <p className="max-w-[56ch] text-sm text-ink-muted">{source === "demo" ? m.insights.sourceDemoNote : m.insights.sourceUserNote}</p>
+      </div>
 
       <section aria-labelledby="focus-t" className="flex flex-col gap-5">
         <SectionTitle id="focus-t" aside={<span className="tnum text-sm text-ink-muted">{m.insights.focusTotal(totalFocusMinutes(sessions))}</span>}>
           {m.insights.focusTitle}
         </SectionTitle>
-        <SourceLegend showDemo={records.showDemo} />
         {sessions.length === 0 ? (
           <p className="text-ink-muted">{m.insights.focusEmpty}</p>
         ) : (
@@ -139,8 +163,8 @@ export function InsightsScreen() {
           <p className="text-sm text-ink-muted">{m.insights.exercisesLead}</p>
           {(() => {
             const shown = EXERCISE_META.map((ex) => {
-              const key = dominantConfig(records.exerciseResults, ex.id);
-              const series = key ? records.exerciseResults.filter((r) => r.configKey === key).toSorted((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-12) : [];
+              const key = dominantConfig(view.exerciseResults, ex.id);
+              const series = key ? view.exerciseResults.filter((r) => r.configKey === key).toSorted((a, b) => a.completedAt.localeCompare(b.completedAt)).slice(-12) : [];
               return { ex, series };
             }).filter((x) => x.series.length >= 2);
             if (shown.length === 0) return <p className="text-sm text-ink-muted">{m.insights.exercisesEmpty}</p>;
@@ -169,7 +193,8 @@ export function InsightsScreen() {
                     }))}
                     label={`${copy.title}: ${mc?.label}`}
                     unit={mc?.unit === "pct" ? "%" : mc?.unit === "ms" || mc?.unit === "msPerItem" ? "ms" : ""}
-                    height={130}
+                    height={140}
+                    domain={honestDomain(series.map((r) => (r.metrics[pm] ?? 0) * (mc?.unit === "pct" ? 100 : 1)), mc?.unit)}
                   />
                 </div>
               );
@@ -180,12 +205,12 @@ export function InsightsScreen() {
 
       <section aria-labelledby="hist-t" className="flex flex-col gap-4">
         <SectionTitle id="hist-t">{m.insights.historyTitle}</SectionTitle>
-        {records.sessions.length === 0 ? (
+        {view.sessions.length === 0 ? (
           <p className="text-ink-muted">{m.insights.historyEmpty}</p>
         ) : (
           <>
             <ul className="flex flex-col divide-y divide-line border-y border-line">
-              {records.sessions.slice(0, historyCount).map((s) => {
+              {view.sessions.slice(0, historyCount).map((s) => {
                 const offsets = offsetsBySession.get(s.id) ?? [];
                 const meta = m.insights.sessionMeta(Math.round(s.focusedSeconds / 60), s.plannedMinutes);
                 return (
@@ -211,7 +236,7 @@ export function InsightsScreen() {
                 );
               })}
             </ul>
-            {records.sessions.length > historyCount ? (
+            {view.sessions.length > historyCount ? (
               <Button variant="secondary" className="w-fit" onClick={() => setHistoryCount((c) => c + 10)}>
                 {m.insights.showMore}
               </Button>

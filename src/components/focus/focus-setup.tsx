@@ -39,8 +39,8 @@ export function FocusSetup() {
   return (
     <div className="flex flex-col gap-10">
       <PageHeader title={m.focus.title} lead={m.focus.lead} />
-      <div className="grid items-center gap-12 lg:grid-cols-[1fr_360px] lg:gap-16">
-        <form onSubmit={submit} className="flex max-w-xl flex-col gap-8" noValidate>
+      <div className="grid items-center gap-10 lg:grid-cols-[1fr_380px] lg:gap-14">
+        <form onSubmit={submit} className="flex flex-col gap-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5 shadow-lift md:p-8" noValidate>
           <Field id="focus-goal" label={m.focus.goalLabel} help={m.focus.goalHelp}>
             <Input
               id="focus-goal"
@@ -97,7 +97,7 @@ export function FocusSetup() {
           </Button>
         </form>
 
-        <div className="mx-auto hidden w-full max-w-[300px] md:block lg:max-w-none" aria-hidden>
+        <div className="mx-auto hidden w-full max-w-[300px] rounded-full bg-accent-soft/60 p-6 md:block lg:max-w-none" aria-hidden>
           <AttentionRing elapsed={0} label="">
             <span className="tnum text-[3.5rem] font-semibold leading-none tracking-[-0.03em]">
               {minutes ? `${minutes}:00` : "–"}

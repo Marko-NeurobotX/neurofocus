@@ -1,6 +1,6 @@
 "use client";
 
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useMessages } from "@/data/hooks";
 
 export interface TrendPoint {
@@ -16,11 +16,14 @@ export default function ExerciseTrend({
   label,
   unit,
   height = 160,
+  domain,
 }: {
   data: TrendPoint[];
   label: string;
   unit: string;
   height?: number;
+  /** Fixed y-range (see honestDomain); avoids auto-scaling that exaggerates small changes. */
+  domain?: [number, number];
 }) {
   const m = useMessages();
   return (
@@ -29,7 +32,8 @@ export default function ExerciseTrend({
         <LineChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis dataKey="tick" tickLine={false} axisLine={false} tick={{ fill: "var(--ink-muted)", fontSize: 12 }} minTickGap={16} />
-          <YAxis tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: "var(--ink-muted)", fontSize: 12 }} width={36} domain={["auto", "auto"]} />
+          <YAxis tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: "var(--ink-muted)", fontSize: 12 }} width={36} domain={domain ?? [0, "auto"]} />
+          {domain && domain[0] < 0 ? <ReferenceLine y={0} stroke="var(--line-strong)" /> : null}
           <Tooltip
             cursor={{ stroke: "var(--line-strong)" }}
             content={({ active, payload }) => {
