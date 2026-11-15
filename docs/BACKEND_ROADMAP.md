@@ -100,12 +100,12 @@ GET    /api/v1/me/export          (same JSON format as the client export)
 The backend is built in `../neurofocus-backend` (milestone 1: auth, all record types, Stroop server scoring, analytics, admin).
 
 Done:
+- Offline outbox, account offline/expired states and exactly-once sync (docs/SYNC.md).
 - `createHttpRepository` (`src/data/adapters/http.ts`), the API client with CSRF handling (`src/data/api.ts`), and repository switching by auth state (`src/data/auth.ts`, `store.useRepository`).
 - The account screen: login, registration, opt-in upload of local records, password change, sign-out, and account deletion.
 - The Next.js `/api` rewrite in `next.config.ts`.
 
 Still needed:
-- An offline outbox for failed writes. Today a failed write is reported and the caller keeps its input; nothing is retried automatically. While signed in, the app needs the server.
 - Paginate history: `load()` reads `GET /me/export/`, which includes every trial. Switch to the paginated lists once histories grow.
 - Use the server analytics endpoints (`/analytics/*`) on Insights instead of computing everything client-side.
 - Password reset by email.

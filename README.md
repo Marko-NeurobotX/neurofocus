@@ -24,7 +24,7 @@ UI language: Montenegrin (Latin script). The codebase is prepared for English.
 - **Account screen (`/account`).** Login, registration, upload, password change, sign-out (local data comes back), and account deletion (with password).
 - **Settings.** "Delete all data" clears the server records and keeps the account.
 - **Copy.** Text that says "stays on this device" switches to account wording while signed in.
-- **Errors.** API errors map onto the existing `PersistError` codes, plus a new `invalid` code for 400 responses. A rejected CSRF token is refreshed and the request retried once. A write rejected as `unauthorized` (expired session) triggers a re-check, which falls back to local data.
+- **Outages and expired sessions.** Records that cannot reach Django are queued in IndexedDB for the signed-in account and sent exactly once when the same account is confirmed again. A server outage or an expired session never silently turns the user into a guest. See [docs/SYNC.md](docs/SYNC.md) for write states, error categories, account states and the outbox.
 
 Running with the backend:
 
@@ -179,9 +179,9 @@ npm install
 npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
-npm test           # Vitest: 231 tests (engines, golden scoring snapshots, storage failures, contracts, migrations, API client, accounts, upload)
+npm test           # Vitest: 252 tests (engines, golden scoring snapshots, storage failures, contracts, migrations, API client, accounts, upload)
 npm run e2e        # Playwright: 25 browser tests incl. visual QA (needs `npx playwright install chromium` once);
-                   # e2e/account.spec.ts runs only with E2E_BACKEND=1 and the Django backend on :8000
+                   # e2e/account.spec.ts and e2e/sync.spec.ts run only with E2E_BACKEND=1 and the Django backend on :8000
                    # if a dev server is already running: E2E_PORT=3000 npm run e2e
 npm run build
 ```
@@ -214,7 +214,7 @@ onboarding, in Settings, or from any notice.
 ### Planned (not built in phase 1)
 - English translation. The dictionary structure and fallback exist; the
   selector shows English as "U pripremi" (in preparation).
-- Password reset by email, an offline outbox for writes made while the server is unreachable, and paginated history. See [docs/BACKEND_ROADMAP.md](docs/BACKEND_ROADMAP.md).
+- Password reset by email and paginated history. See [docs/BACKEND_ROADMAP.md](docs/BACKEND_ROADMAP.md).
 - Notifications or sounds when a session ends, a break timer, and longer exercise programmes.
 - English translation of exercise content, and per-exercise CVD alternatives
   for Stroop beyond the warning.
