@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { AttentionLine } from "@/components/attention/attention-line";
+import { AccountAnalytics } from "@/components/insights/account-analytics";
+import { inAccount } from "@/data/auth";
 import { ExerciseTrend, FocusBars } from "@/components/charts/lazy";
 import { honestDomain } from "@/components/training/journey/format";
 import { Button } from "@/components/ui/button";
 import { DemoTag, PageHeader, SectionTitle, Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
-import { useExerciseCopyLookup, useIntlLocale, useMessages, useRecords } from "@/data/hooks";
+import { useAuth, useExerciseCopyLookup, useIntlLocale, useMessages, useRecords } from "@/data/hooks";
 import { EXERCISE_META } from "@/domain/exercises";
 import type { DataSource } from "@/domain/types";
 import { lastNDays } from "@/lib/dates";
@@ -24,6 +26,7 @@ export function InsightsScreen() {
   const [historyCount, setHistoryCount] = useState(8);
   const [showTable, setShowTable] = useState(false);
   const [sourceChoice, setSourceChoice] = useState<DataSource | null>(null);
+  const signedIn = inAccount(useAuth().status);
 
   if (!records.ready) {
     return (
@@ -37,7 +40,8 @@ export function InsightsScreen() {
 
   // One source at a time: the user's records or the demo example, never summed together.
   const demoAvailable = records.showDemo;
-  const source: DataSource = sourceChoice ?? (records.hasUserData || !demoAvailable ? "user" : "demo");
+  // Signed-in users start on their own account view (with honest empty states); the example is one click away.
+  const source: DataSource = sourceChoice ?? (records.hasUserData || !demoAvailable || signedIn ? "user" : "demo");
   const view = {
     sessions: records.sessions.filter((r) => r.source === source),
     distractions: records.distractions.filter((r) => r.source === source),
@@ -92,6 +96,9 @@ export function InsightsScreen() {
         )}
         <p className="max-w-[56ch] text-sm text-ink-muted">{source === "demo" ? m.insights.sourceDemoNote : m.insights.sourceUserNote}</p>
       </div>
+
+      {/* Server-side analytics of the account; only the user's own records, never demo data. */}
+      {signedIn && source === "user" ? <AccountAnalytics /> : null}
 
       <section aria-labelledby="focus-t" className="flex flex-col gap-5">
         <SectionTitle id="focus-t" aside={<span className="tnum text-sm text-ink-muted">{m.insights.focusTotal(totalFocusMinutes(sessions))}</span>}>

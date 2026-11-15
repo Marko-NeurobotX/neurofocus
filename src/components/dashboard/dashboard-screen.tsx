@@ -12,7 +12,10 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
-import { useActiveFocus, useAppState, useExerciseCopyLookup, useIntlLocale, useMessages } from "@/data/hooks";
+import { useActiveFocus, useAppState, useAuth, useExerciseCopyLookup, useIntlLocale, useMessages } from "@/data/hooks";
+import { inAccount } from "@/data/auth";
+import { ResultVerification } from "@/components/training/verification-badge";
+import { AccountOverview } from "./account-overview";
 import { focusActions } from "@/data/focus-actions";
 import { activeProgramRun, completedToday, nextStepIndex } from "@/data/program-actions";
 import { FOCUS_PRESETS } from "@/domain/catalog";
@@ -226,6 +229,7 @@ export function DashboardScreen() {
           </div>
         ) : (
           <>
+            <AccountOverview />
             <div className="grid gap-6 rounded-[var(--radius-xl)] border border-line bg-surface p-6 md:grid-cols-[minmax(0,240px)_1fr] md:p-8">
               <div className="flex flex-col gap-5">
                 <h3 className="font-bold">{d.weekTitle}</h3>
@@ -321,6 +325,7 @@ export function DashboardScreen() {
 /** One result with its change against earlier results on the same configuration. */
 function RecentResult({ result: r, history }: { result: ExerciseResult; history: ExerciseResult[] }) {
   const m = useMessages();
+  const signedIn = inAccount(useAuth().status);
   const locale = useIntlLocale();
   const copy = useExerciseCopyLookup()(r.exerciseId);
   const meta = getExerciseMeta(r.exerciseId);
@@ -338,6 +343,7 @@ function RecentResult({ result: r, history }: { result: ExerciseResult; history:
           <span className="text-xs text-ink-muted">
             {m.training.levels[r.difficulty.level]}, {new Date(r.completedAt).toLocaleDateString(locale, { day: "numeric", month: "short" })}
           </span>
+          {signedIn ? <ResultVerification id={r.id} validation={r.validation} signedIn className="mt-1 w-fit" /> : null}
         </span>
         <span className="flex flex-col items-end">
           <span className="tnum font-semibold">{formatMetric(m, mc, r.metrics[r.primaryMetric])}</span>
