@@ -674,6 +674,7 @@ export const me = {
       toLogin: "Na prijavu",
       invalid: "Link je neispravan ili je istekao. Zatražite novi.",
       requestAgain: "Zatraži novi link",
+      throttled: "Previše zahtjeva za promjenu lozinke. Pokušajte ponovo kasnije, najkasnije za sat vremena.",
     },
     errors: {
       email: "Unesite ispravnu email adresu.",

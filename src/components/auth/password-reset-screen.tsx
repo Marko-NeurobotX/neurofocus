@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { useAuthActions, useMessages } from "@/data/hooks";
 import { AuthCard, PasswordInput } from "./auth-forms";
+import type { PersistError } from "@/data/errors";
+import type { Messages } from "@/i18n";
 import { authErrorText } from "./account-screen";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,6 +37,11 @@ export function PasswordResetScreen() {
   );
 }
 
+/** Reset requests are limited per hour, so the generic "wait a minute" text would be wrong. */
+function resetErrorText(m: Messages, e: PersistError) {
+  return e.status === 429 ? m.auth.reset.throttled : authErrorText(m, e);
+}
+
 function RequestLink() {
   const m = useMessages();
   const t = m.auth.reset;
@@ -50,7 +57,7 @@ function RequestLink() {
     if (!EMAIL.test(email.trim())) return;
     setState({ pending: true });
     const r = await auth.requestPasswordReset(email.trim());
-    setState(r.ok ? { sent: true } : { error: authErrorText(m, r.error) });
+    setState(r.ok ? { sent: true } : { error: resetErrorText(m, r.error) });
   };
 
   return (
@@ -97,7 +104,7 @@ function NewPassword({ uid, token }: { uid: string; token: string }) {
     const r = await auth.confirmPasswordReset(uid, token, pw);
     if (r.ok) return setState({ done: true });
     const linkProblem = !!r.error.fields && "token" in r.error.fields;
-    setState({ error: linkProblem ? t.invalid : authErrorText(m, r.error), invalidLink: linkProblem });
+    setState({ error: linkProblem ? t.invalid : resetErrorText(m, r.error), invalidLink: linkProblem });
   };
 
   if (state.done) {

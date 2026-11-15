@@ -36,12 +36,23 @@ function latestLinkFor(email: string, after: number) {
 test("forgot password: generic answer, emailed one-time link, new password works", async ({ page }) => {
   const email = `e2e-reset-${Date.now()}@neurofocus.test`;
   await page.goto("/");
-  await page.evaluate(async ([e, p]) => {
+  // Earlier e2e files register accounts too; wait out the 10/min auth throttle instead of
+  // silently continuing without an account (then no email would ever be sent).
+  const registered = await page.evaluate(async ([e, p]) => {
     await fetch("/api/v1/auth/csrf/");
     const tok = document.cookie.match(/csrftoken=([^;]+)/)![1];
-    await fetch("/api/v1/auth/register/", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": tok }, body: JSON.stringify({ email: e, password: p }) });
-    await fetch("/api/v1/auth/logout/", { method: "POST", headers: { "X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)![1] } });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await fetch("/api/v1/auth/register/", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": tok }, body: JSON.stringify({ email: e, password: p }) });
+      if (res.status === 429) {
+        await new Promise((r) => setTimeout(r, (Number(res.headers.get("Retry-After")) || 30) * 1000 + 500));
+        continue;
+      }
+      await fetch("/api/v1/auth/logout/", { method: "POST", headers: { "X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)![1] } });
+      return res.status;
+    }
+    return 429;
   }, [email, OLD] as const);
+  expect(registered).toBe(201);
 
   // An unknown address gets exactly the same answer.
   await page.goto("/account");
