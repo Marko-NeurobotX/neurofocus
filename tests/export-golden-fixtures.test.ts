@@ -393,13 +393,15 @@ describe.skipIf(!OUT)("export golden fixtures for the backend", () => {
  */
 const FROM_V2: ExerciseId[] = ["memory-grid", "sequence-recall", "symbol-matching", "rule-shift", "pattern-recognition"];
 
+/** Copy without the given keys (key order kept). */
+const drop = (o: object, keys: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
+
 function asMigratedFromV2(r: ExerciseResult): ExerciseResult {
-  const { taskVersion: _version, context: _context, ...rest } = r;
   const v2 = {
-    ...rest,
+    ...drop(r, ["taskVersion", "context"]),
     schemaVersion: 2 as const,
     difficulty: { level: r.difficulty.level, params: r.difficulty.params },
-    trials: r.trials.map(({ responseMode: _m, scored: _s, outcome: _o, stimulusData: _d, ...t }) => t),
+    trials: r.trials.map((t) => drop(t, ["responseMode", "scored", "outcome", "stimulusData"])),
   };
   return migrateResultV2toV3(v2 as never, (id) => id);
 }
