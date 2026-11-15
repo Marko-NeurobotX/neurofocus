@@ -65,13 +65,15 @@ interface Spec {
 const SALT: Partial<Record<ExerciseId, number>> = { "symbol-matching": 900, "rule-shift": 1000, "pattern-recognition": 1100 };
 
 /** Error rate as a function of trial index. "typical" (~84 % correct) is the default for every run. */
-type Profile = "typical" | "skilled" | "fading" | "late-fading";
+type Profile = "typical" | "skilled" | "fading" | "late-fading" | "poor";
 const ERROR_RATE: Record<Profile, (i: number) => number> = {
   typical: () => 0.16,
   skilled: () => 0.03,
   fading: (i) => (i < 30 ? 0.03 : 0.45),
   /** Near-perfect for two 16-trial blocks, then poor: the adaptive step goes up twice, then back down. */
   "late-fading": (i) => (i < 32 ? 0.01 : 0.5),
+  /** Mostly wrong from the start: no completed rule at all in Rule Shift. */
+  poor: () => 0.8,
 };
 
 const SPECS: Spec[] = [
@@ -156,7 +158,7 @@ const SPECS: Spec[] = [
     deadline: () => 0,
     untimed: true,
     // Many errors: few categories, more perseveration; near-perfect: every category.
-    extraRuns: [{ level: "intermediate", profile: "fading" }, { level: "advanced", profile: "skilled" }],
+    extraRuns: [{ level: "intermediate", profile: "fading" }, { level: "advanced", profile: "skilled" }, { level: "beginner", profile: "poor" }],
   },
   {
     id: "pattern-recognition",
@@ -213,7 +215,7 @@ function run(
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0) + (spec.id === "visual-search" ? 700 : 0) + (spec.id === "n-back" ? 800 : 0) + (variant === "symbol" ? 90 : 0) + (SALT[spec.id] ?? 0) + (options.shapeOnly ? 11 : 0) + (options.tones ? 13 : 0));
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : profile === "poor" ? 90 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0) + (spec.id === "visual-search" ? 700 : 0) + (spec.id === "n-back" ? 800 : 0) + (variant === "symbol" ? 90 : 0) + (SALT[spec.id] ?? 0) + (options.shapeOnly ? 11 : 0) + (options.tones ? 13 : 0));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),
