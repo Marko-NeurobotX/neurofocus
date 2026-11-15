@@ -7,6 +7,7 @@ import { mulberry32 } from "@/lib/exercises/rng";
 import type { DiscreteLogic } from "@/lib/exercises/engine";
 import { flanker } from "@/lib/exercises/flanker";
 import { goNoGo } from "@/lib/exercises/go-no-go";
+import { nBack } from "@/lib/exercises/n-back";
 import { sustainedAttention } from "@/lib/exercises/sustained-attention";
 import { taskSwitching } from "@/lib/exercises/task-switching";
 import { visualSearch } from "@/lib/exercises/visual-search";
@@ -34,7 +35,7 @@ function uuid(rand: () => number) {
 }
 
 interface Spec {
-  id: "stroop" | "flanker" | "go-no-go" | "task-switching" | "sustained-attention" | "visual-search";
+  id: "stroop" | "flanker" | "go-no-go" | "task-switching" | "sustained-attention" | "visual-search" | "n-back";
   /** Levels the exercise offers (default: all four). */
   levels?: DifficultyLevel[];
   logic: DiscreteLogic<never, unknown>;
@@ -114,6 +115,16 @@ const SPECS: Spec[] = [
     deadline: () => 6000,
     adaptiveProfiles: ["skilled", "fading", "late-fading"],
   },
+  {
+    id: "n-back",
+    logic: nBack as never,
+    optionSets: [{}],
+    variants: ["position", "symbol"],
+    // Detection: "match" is the only key. Wrong = a press on a non-target (or filler), or no press on a target.
+    wrong: (t) => (t.expected === null ? ["match"] : []),
+    deadline: (p) => p.soaMs as number,
+    adaptiveProfiles: ["skilled", "fading", "late-fading"],
+  },
 ];
 
 /** Simulated participant: errors pick another real response, plus anticipations and deadline misses. */
@@ -159,7 +170,7 @@ function run(
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0) + (spec.id === "visual-search" ? 700 : 0));
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0) + (spec.id === "visual-search" ? 700 : 0) + (spec.id === "n-back" ? 800 : 0) + (variant === "symbol" ? 90 : 0));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),

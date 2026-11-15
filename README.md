@@ -20,7 +20,7 @@ UI language: Montenegrin (Latin script). The codebase is prepared for English.
 
 - **Switching.** `src/data/auth.ts` checks the session once per page load (`GET /api/v1/me/`) and points the store at either the `LocalStorageRepository` or the HTTP repository (`src/data/adapters/http.ts`). `useRepository()` in `src/data/store.ts` waits for queued writes before switching.
 - **No flash of local data.** A hint key, `neurofocus:auth-hint`, holds only `"signed-in"`: no id, email or token. While it is set, the store waits for the session check instead of showing local data first.
-- **Upload is opt-in.** After sign-in, the account screen offers to upload records made in this browser. Demo records are never uploaded, and the local copy is never changed or deleted. Client UUIDs make the upload safe to repeat. The server re-scores Stroop, Flanker, Go/No-Go, Task Switching, Sustained Attention and Visual Search results and stores other exercises as "unverified".
+- **Upload is opt-in.** After sign-in, the account screen offers to upload records made in this browser. Demo records are never uploaded, and the local copy is never changed or deleted. Client UUIDs make the upload safe to repeat. The server re-scores Stroop, Flanker, Go/No-Go, Task Switching, Sustained Attention, Visual Search and N-back results and stores other exercises as "unverified".
 - **Account screen (`/account`).** Login, registration, upload, password change, sign-out (local data comes back), and account deletion (with password).
 - **Settings.** "Delete all data" clears the server records and keeps the account.
 - **Copy.** Text that says "stays on this device" switches to account wording while signed in.
