@@ -9,6 +9,7 @@ import { flanker } from "@/lib/exercises/flanker";
 import { goNoGo } from "@/lib/exercises/go-no-go";
 import { sustainedAttention } from "@/lib/exercises/sustained-attention";
 import { taskSwitching } from "@/lib/exercises/task-switching";
+import { visualSearch } from "@/lib/exercises/visual-search";
 import { STROOP_COLORS, stroop } from "@/lib/exercises/stroop";
 
 /**
@@ -33,7 +34,7 @@ function uuid(rand: () => number) {
 }
 
 interface Spec {
-  id: "stroop" | "flanker" | "go-no-go" | "task-switching" | "sustained-attention";
+  id: "stroop" | "flanker" | "go-no-go" | "task-switching" | "sustained-attention" | "visual-search";
   /** Levels the exercise offers (default: all four). */
   levels?: DifficultyLevel[];
   logic: DiscreteLogic<never, unknown>;
@@ -105,6 +106,14 @@ const SPECS: Spec[] = [
     // Enough commission errors for the conditional preErrorRt / preCorrectRt metrics.
     extraRuns: [{ level: "intermediate", profile: "fading" }, { level: "advanced", profile: "fading" }],
   },
+  {
+    id: "visual-search",
+    logic: visualSearch as never,
+    optionSets: [{}],
+    wrong: (t) => [t.expected === "present" ? "absent" : "present"],
+    deadline: () => 6000,
+    adaptiveProfiles: ["skilled", "fading", "late-fading"],
+  },
 ];
 
 /** Simulated participant: errors pick another real response, plus anticipations and deadline misses. */
@@ -150,7 +159,7 @@ function run(
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0));
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0) + (spec.id === "visual-search" ? 700 : 0));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),
