@@ -189,7 +189,7 @@ export interface ExerciseResult {
   trialCount?: number;
 }
 
-/** Technical scoring check by the server: "verified" = re-scored and equal; "unverified" = no server scorer for this exercise yet. */
+/** Technical scoring check by the server: "verified" = re-scored and equal; "unverified" = no server scorer for this exercise version (all 12 v1 exercises have one). */
 export interface ResultValidation {
   status: "verified" | "mismatch" | "unverified";
   notes?: string[];

@@ -839,7 +839,7 @@ export const me = {
       "Provjera je tehnička: server iz vaših pokušaja ponovo izračuna rezultat i uporedi ga sa onim što je izračunala aplikacija. Ne ocjenjuje vaš učinak i ne govori ništa o zdravlju.",
     explainStatus: {
       verified: "Server je izračunao isti rezultat.",
-      unverified: "Za ovu vježbu server još ne računa rezultat nezavisno. Rezultat je sačuvan i jednako važeći kao ostali.",
+      unverified: "Za ovu verziju vježbe server još ne računa rezultat nezavisno. Rezultat je sačuvan i jednako važeći kao ostali.",
       mismatch: "Server je dobio drugačiji broj od aplikacije. Sačuvane su obje vrijednosti, a razliku pregleda tim.",
       pending: "Rezultat je na ovom uređaju i biće poslat na vaš nalog.",
       syncing: "Rezultat se upravo šalje na vaš nalog.",
