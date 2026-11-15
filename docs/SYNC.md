@@ -51,6 +51,7 @@ checking ─GET /me/ 200─▶ signed-in ──network/5xx──▶ offline ─�
 
 Implemented in `src/data/outbox.ts` and `src/data/sync.ts`.
 
+- **Loading.** The account is loaded from `GET /me/state/`, which returns results without their trials. The cached snapshot stays light the same way. Trials of a queued result stay in the outbox until the server confirms them.
 - **Storage.** IndexedDB database `neurofocus-sync` with two stores:
   - `outbox`: one row per queued write, keyed by op id and indexed by owner
   - `snapshots`: the last server data for each account

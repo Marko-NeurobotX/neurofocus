@@ -24,6 +24,12 @@ UI language: Montenegrin (Latin script). The codebase is prepared for English.
 - **Account screen (`/account`).** Login, registration, upload, password change, sign-out (local data comes back), and account deletion (with password).
 - **Settings.** "Delete all data" clears the server records and keeps the account.
 - **Copy.** Text that says "stays on this device" switches to account wording while signed in.
+- **Account analytics.**
+  - **Insights** gets an "Analitika naloga" section computed by Django: activity per day or week; a paginated exercise history filtered by exercise, difficulty and configuration, with verification labels; a trend inside exactly one configuration and task version, which explains when fewer than 2 comparable results exist; and distraction timing.
+  - **The dashboard** shows account totals from `analytics/overview/`.
+  - **Verification labels:** Provjereno na serveru, Sačuvano bez nezavisne provjere, Neslaganje pri provjeri, Čeka slanje, Nije poslato. Each explains that verification is a technical scoring check, not a judgement.
+  - **Faster start:** the app loads `me/state/` (results without trials); "Izvezi" in Settings downloads the complete `me/export/`.
+  - **Research consent:** set on the account page.
 - **Outages and expired sessions.** Records that cannot reach Django are queued in IndexedDB for the signed-in account and sent exactly once when the same account is confirmed again. A server outage or an expired session never silently turns the user into a guest. See [docs/SYNC.md](docs/SYNC.md) for write states, error categories, account states and the outbox.
 
 Running with the backend:
@@ -179,9 +185,9 @@ npm install
 npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
-npm test           # Vitest: 252 tests (engines, golden scoring snapshots, storage failures, contracts, migrations, API client, accounts, upload)
+npm test           # Vitest: 267 tests (engines, golden scoring snapshots, storage failures, contracts, migrations, API client, accounts, upload)
 npm run e2e        # Playwright: 25 browser tests incl. visual QA (needs `npx playwright install chromium` once);
-                   # e2e/account.spec.ts and e2e/sync.spec.ts run only with E2E_BACKEND=1 and the Django backend on :8000
+                   # e2e/account.spec.ts, e2e/sync.spec.ts and e2e/analytics.spec.ts run only with E2E_BACKEND=1 and the Django backend on :8000
                    # if a dev server is already running: E2E_PORT=3000 npm run e2e
 npm run build
 ```
