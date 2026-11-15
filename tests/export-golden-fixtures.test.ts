@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { type ExerciseOptions, TASK_VERSIONS, configKey } from "@/domain/exercises";
+import { EXERCISE_META, type ExerciseOptions, TASK_VERSIONS, configKey } from "@/domain/exercises";
+import { LOGIC } from "@/lib/exercises/registry";
 import type { DifficultyLevel, ExerciseId, ExerciseResult, TrialRecord } from "@/domain/types";
 import { migrateResultV2toV3 } from "@/data/migrations";
 import { type Trial, recordTrial, trialAccuracy } from "@/lib/exercises/engine";
@@ -413,4 +414,38 @@ describe.skipIf(!OUT)("export results migrated from schema 2", () => {
       writeFileSync(`${OUT}/${id}_from_v2.json`, JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", exercise: id, results }, null, 1) + "\n");
     });
   }
+});
+
+/**
+ * Every configuration the training screen can submit: level × variant × each option value,
+ * plus tones = "pattern" for exercises that draw tones (the "uzorci umjesto boja" preference).
+ * Options are recorded as the screen records them: defaults included. The backend must accept all.
+ */
+describe.skipIf(!OUT)("export every submittable configuration", () => {
+  it("writes configurations.json", () => {
+    const rows = EXERCISE_META.flatMap((meta) => {
+      let optionSets: ExerciseOptions[] = [Object.fromEntries((meta.options ?? []).map((o) => [o.id, o.default]))];
+      for (const o of meta.options ?? []) {
+        const values = o.kind === "toggle" ? [false, true] : (o.choices ?? []);
+        optionSets = optionSets.flatMap((set) => values.map((v) => ({ ...set, [o.id]: v })));
+      }
+      if (meta.usesTones) optionSets = optionSets.flatMap((set) => [set, { ...set, tones: "pattern" as const }]);
+      const variants = meta.variants ?? [undefined];
+      return meta.levels.flatMap((level) =>
+        variants.flatMap((variant) =>
+          optionSets.map((options) => ({
+            exerciseId: meta.id,
+            taskVersion: TASK_VERSIONS[meta.id],
+            level,
+            ...(variant ? { variant } : {}),
+            params: LOGIC[meta.id].params(level, variant, options),
+            options,
+            configKey: configKey(meta.id, level, variant, options),
+          })),
+        ),
+      );
+    });
+    expect(new Set(rows.map((r) => r.exerciseId)).size).toBe(12);
+    writeFileSync(`${OUT}/configurations.json`, JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", configurations: rows }, null, 1) + "\n");
+  });
 });
