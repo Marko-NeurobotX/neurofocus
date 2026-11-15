@@ -4,14 +4,17 @@ import { TASK_VERSIONS, configKey } from "@/domain/exercises";
 import type { DifficultyLevel, ExerciseResult, TrialRecord } from "@/domain/types";
 import { type Trial, recordTrial, trialAccuracy } from "@/lib/exercises/engine";
 import { mulberry32 } from "@/lib/exercises/rng";
+import type { DiscreteLogic } from "@/lib/exercises/engine";
+import { flanker } from "@/lib/exercises/flanker";
 import { STROOP_COLORS, stroop } from "@/lib/exercises/stroop";
 
 /**
- * Exports complete Stroop results (trials + the frontend's own scoring) as golden
+ * Exports complete results (trials + the frontend's own scoring) as golden
  * fixtures for the Django backend, which re-scores them and must agree exactly.
+ * One file per exercise: <dir>/<exerciseId>_golden.json.
  *
- * Skipped unless EXPORT_GOLDEN is set to an output path:
- *   EXPORT_GOLDEN=../neurofocus-backend/tests/fixtures/stroop_golden.json npx vitest run tests/export-golden-fixtures.test.ts
+ * Skipped unless EXPORT_GOLDEN is set to the output directory:
+ *   EXPORT_GOLDEN=../neurofocus-backend/tests/fixtures npx vitest run tests/export-golden-fixtures.test.ts
  */
 
 const OUT = process.env.EXPORT_GOLDEN;
@@ -26,48 +29,91 @@ function uuid(rand: () => number) {
   return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
 }
 
-/** Simulated participant: errors pick another real colour, plus anticipations and (timed) deadline misses. */
-function participant(seed: number, deadlineMs: number) {
+interface Spec {
+  id: "stroop" | "flanker";
+  logic: DiscreteLogic<never, unknown>;
+  /** Option sets to export for every level. */
+  optionSets: Record<string, boolean>[];
+  /** Plausible wrong answers for a trial (only real response keys). */
+  wrong: (t: Trial) => string[];
+  /** Response deadline in ms (0 = none). */
+  deadline: (params: Record<string, unknown>) => number;
+  /** Extra adaptive runs with these error profiles, so step changes in both directions are covered. */
+  adaptiveProfiles?: Profile[];
+}
+
+/** Error rate as a function of trial index. "typical" (~84 % correct) is the default for every run. */
+type Profile = "typical" | "skilled" | "fading";
+const ERROR_RATE: Record<Profile, (i: number) => number> = {
+  typical: () => 0.16,
+  skilled: () => 0.03,
+  fading: (i) => (i < 30 ? 0.03 : 0.45),
+};
+
+const SPECS: Spec[] = [
+  {
+    id: "stroop",
+    logic: stroop as never,
+    optionSets: [{}, { timed: true }],
+    wrong: (t) => STROOP_COLORS.slice(0, (t.data.colors as number) ?? 4).filter((c) => c !== t.expected),
+    deadline: (p) => p.deadlineMs as number,
+  },
+  {
+    id: "flanker",
+    logic: flanker as never,
+    optionSets: [{}],
+    wrong: (t) => [t.expected === "left" ? "right" : "left"],
+    deadline: () => 2000,
+    adaptiveProfiles: ["skilled", "fading"],
+  },
+];
+
+/** Simulated participant: errors pick another real response, plus anticipations and deadline misses. */
+function participant(spec: Spec, seed: number, deadlineMs: number, profile: Profile = "typical") {
   const rand = mulberry32(seed * 13 + 5);
+  let i = 0;
   return (t: Trial): { response: string | null; rt: number | null } => {
-    const r = rand();
+    const scale = ERROR_RATE[profile](i++) / 0.16;
+    const r = rand() / scale;
     const rt = 380 + Math.round(rand() * 420) + (t.condition === "incongruent" ? 110 : t.condition === "congruent" ? -30 : 0);
     if (r < 0.03) return { response: t.expected, rt: 60 + Math.round(rand() * 80) }; // anticipation
     if (r < 0.08) return { response: null, rt: null }; // no response
     if (r < 0.16) {
-      const palette = STROOP_COLORS.slice(0, (t.data.colors as number) ?? 4).filter((c) => c !== t.expected);
-      return { response: palette[Math.floor(rand() * palette.length)], rt };
+      const options = spec.wrong(t);
+      return { response: options[Math.floor(rand() * options.length)], rt };
     }
     if (deadlineMs && rt > deadlineMs) return { response: null, rt: null };
     return { response: t.expected, rt: rand() < 0.1 && deadlineMs ? deadlineMs + 100 : rt };
   };
 }
 
-function run(level: DifficultyLevel, timed: boolean, seed: number): ExerciseResult {
-  const options = timed ? { timed: true } : {};
-  const params = stroop.params(level, undefined, options);
-  const session = stroop.session(params, seed);
-  const answer = participant(seed, params.deadlineMs);
+function run(spec: Spec, level: DifficultyLevel, options: Record<string, boolean>, seed: number, profile: Profile = "typical"): ExerciseResult {
+  const timed = !!options.timed;
+  const logic = spec.logic as unknown as DiscreteLogic<Record<string, never>, unknown>;
+  const params = logic.params(level, undefined, options);
+  const session = logic.session(params, seed);
+  const deadlineMs = spec.deadline(params);
+  const answer = participant(spec, seed, deadlineMs, profile);
   const history: TrialRecord[] = [];
   for (let i = 0; i < 500; i++) {
     const t = session.next({ history, elapsedMs: i * 1100 });
     if (!t) break;
     let { response, rt } = answer(t);
-    if (params.deadlineMs && rt !== null && rt > params.deadlineMs) [response, rt] = [null, null];
+    if (deadlineMs && rt !== null && rt > deadlineMs) [response, rt] = [null, null];
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
-  const scored = stroop.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0));
+  const scored = logic.score(history, params);
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : 60));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),
     schemaVersion: 3,
-    taskVersion: TASK_VERSIONS.stroop,
+    taskVersion: TASK_VERSIONS[spec.id],
     source: "user",
-    exerciseId: "stroop",
+    exerciseId: spec.id,
     sessionId: uuid(rand),
     difficulty: { level, params, options: timed ? { timed: true } : {} },
-    configKey: configKey("stroop", level, undefined, options),
+    configKey: configKey(spec.id, level, undefined, options),
     seed,
     startedAt: new Date(start).toISOString(),
     completedAt: new Date(start + history.length * 1100).toISOString(),
@@ -82,9 +128,17 @@ function run(level: DifficultyLevel, timed: boolean, seed: number): ExerciseResu
 }
 
 describe.skipIf(!OUT)("export golden fixtures for the backend", () => {
-  it("writes Stroop results", () => {
-    const results = LEVELS.flatMap((level) => [false, true].flatMap((timed) => SEEDS.map((seed) => run(level, timed, seed))));
-    expect(results.length).toBe(LEVELS.length * 2 * SEEDS.length);
-    writeFileSync(OUT!, JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", exercise: "stroop", results }, null, 1) + "\n");
-  });
+  for (const spec of SPECS) {
+    it(`writes ${spec.id} results`, () => {
+      const results = [
+        ...LEVELS.flatMap((level) => spec.optionSets.flatMap((options) => SEEDS.map((seed) => run(spec, level, options, seed)))),
+        ...(spec.adaptiveProfiles ?? []).flatMap((profile) => SEEDS.map((seed) => run(spec, "adaptive", {}, seed, profile))),
+      ];
+      expect(results.length).toBe(LEVELS.length * spec.optionSets.length * SEEDS.length + (spec.adaptiveProfiles?.length ?? 0) * SEEDS.length);
+      writeFileSync(
+        `${OUT}/${spec.id}_golden.json`,
+        JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", exercise: spec.id, results }, null, 1) + "\n",
+      );
+    });
+  }
 });
