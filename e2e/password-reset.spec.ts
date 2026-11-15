@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -12,6 +13,7 @@ test.skip(!process.env.E2E_BACKEND, "needs the Django backend: E2E_BACKEND=1");
 const BACKEND = process.env.NEUROFOCUS_BACKEND_DIR ?? resolve(__dirname, "../../neurofocus-backend");
 const OUTBOX = `${BACKEND}/var/emails`;
 const OLD = "stara-lozinka-2026x";
+const STAMP = Date.now();
 const NEW = "nova-lozinka-2026y";
 
 function latestLinkFor(email: string, after: number) {
@@ -34,7 +36,7 @@ function latestLinkFor(email: string, after: number) {
 }
 
 test("forgot password: generic answer, emailed one-time link, new password works", async ({ page }) => {
-  const email = `e2e-reset-${Date.now()}@neurofocus.test`;
+  const email = `e2e-reset-${STAMP}@neurofocus.test`;
   await page.goto("/");
   // Earlier e2e files register accounts too; wait out the 10/min auth throttle instead of
   // silently continuing without an account (then no email would ever be sent).
@@ -100,4 +102,9 @@ test("forgot password: generic answer, emailed one-time link, new password works
     const tok = document.cookie.match(/csrftoken=([^;]+)/)![1];
     await fetch("/api/v1/me/", { method: "DELETE", headers: { "Content-Type": "application/json", "X-CSRFToken": tok }, body: JSON.stringify({ password: "nova-lozinka-2026y" }) });
   });
+});
+
+// The test deletes its account itself; this also removes it when the test failed half-way.
+test.afterAll(() => {
+  spawnSync(`${BACKEND}/.venv/bin/python`, ["manage.py", "shell", "-c", `from apps.accounts.models import User; User.objects.filter(email="e2e-reset-${STAMP}@neurofocus.test").delete()`], { cwd: BACKEND });
 });
