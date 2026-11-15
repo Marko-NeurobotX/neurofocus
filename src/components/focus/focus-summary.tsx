@@ -5,7 +5,7 @@ import { AttentionLine } from "@/components/attention/attention-line";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Metric } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
-import { useMessages } from "@/data/hooks";
+import { useMessages, usePendingState } from "@/data/hooks";
 import { focusActions } from "@/data/focus-actions";
 import type { FocusRating, FocusSession, TriggerId } from "@/domain/types";
 import { elapsedMs, endTime, longestStretchSeconds, plannedMs, type ActiveFocus } from "@/lib/focus/timer";
@@ -26,7 +26,7 @@ export function FocusSummary({
 }: {
   active: ActiveFocus;
   now: number;
-  onSaved: (s: FocusSession) => void;
+  onSaved: (s: FocusSession, status: "saved" | "queued") => void;
 }) {
   const m = useMessages();
   const [rating, setRating] = useState<FocusRating | "">("");
@@ -104,7 +104,7 @@ export function FocusSummary({
             setFailed(false);
             const r = await focusActions.save(rating || undefined);
             setSaving(false);
-            if (r.ok) onSaved(r.session);
+            if (r.ok) onSaved(r.session, r.status);
             else setFailed(true);
           }}
         >
@@ -120,9 +120,15 @@ export function FocusSummary({
 
 export function SavedSummary({ session, onAgain }: { session: FocusSession; onAgain: () => void }) {
   const m = useMessages();
+  const pending = usePendingState(session.id);
   return (
     <div className="flex max-w-2xl flex-col gap-6 animate-in" role="status">
       <h1 className="text-[1.75rem] font-semibold md:text-[2.25rem]">{m.focus.summary.saved}</h1>
+      {pending ? (
+        <p data-sync-state={pending} className="rounded-[var(--radius-lg)] border border-line-strong bg-surface p-4 text-sm font-medium">
+          {pending === "failed" ? m.sync.failedBody : pending === "syncing" ? m.sync.syncing(1) : m.persistence.sessionQueued}
+        </p>
+      ) : null}
       <p className="text-lg text-ink-muted">
         {session.goal || m.focus.noGoal}: {m.common.minutesLong(Math.round(session.focusedSeconds / 60))}.
       </p>

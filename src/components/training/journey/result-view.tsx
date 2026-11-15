@@ -9,7 +9,7 @@ import {
   CategoryEmblem,
 } from "@/components/training/category";
 import { Metric } from "@/components/ui/misc";
-import { useExerciseCopy, useIntlLocale, useMessages } from "@/data/hooks";
+import { useExerciseCopy, useIntlLocale, useMessages, usePendingState } from "@/data/hooks";
 import { nextStepIndex } from "@/data/program-actions";
 import { exerciseHref, getExerciseMeta } from "@/domain/exercises";
 import type { ExerciseId, ExerciseResult, ProgramRun } from "@/domain/types";
@@ -61,7 +61,7 @@ export function ResultView({
   onAgain: () => void;
   onSettings: () => void;
   programRun: ProgramRun | null;
-  saveState?: "saving" | "saved" | "failed";
+  saveState?: "saving" | "saved" | "queued" | "failed";
   onRetrySave?: () => void;
 }) {
   const m = useMessages();
@@ -99,6 +99,10 @@ export function ResultView({
   const outcomeCounts = OUTCOME_ORDER.map(
     (o) => [o, scoredTrials.filter((t) => t.outcome === o).length] as const,
   ).filter(([, n]) => n > 0);
+  // A queued result shows "waiting" for exactly as long as it is in the outbox (also after a reload);
+  // the label disappears when the server confirmed it.
+  const pending = usePendingState(result.id);
+  const queuedState = saveState === "failed" ? null : pending;
   const nextStep = programRun ? nextStepIndex(programRun) : -1;
   const next = programRun && nextStep > -1 ? programRun.steps[nextStep] : null;
 
@@ -138,11 +142,20 @@ export function ResultView({
             </Button>
           </div>
         </div>
+      ) : queuedState ? (
+        <p
+          role="status"
+          data-sync-state={queuedState}
+          className={cn(
+            "rounded-[var(--radius-lg)] border p-4 text-sm font-medium",
+            queuedState === "failed" ? "border-danger/40 bg-danger-soft/50" : "border-line-strong bg-surface",
+          )}
+        >
+          {queuedState === "failed" ? m.sync.failedBody : queuedState === "syncing" ? m.sync.syncing(1) : m.persistence.resultQueued}
+        </p>
       ) : (
         <p className="sr-only" role="status">
-          {saveState === "saving"
-            ? m.persistence.saving
-            : m.persistence.resultSaved}
+          {saveState === "saving" ? m.persistence.saving : m.persistence.resultSaved}
         </p>
       )}
       <header

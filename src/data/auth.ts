@@ -1,15 +1,22 @@
 import type { Preferences, Profile } from "@/domain/types";
 import { type ApiClient, api as defaultApi } from "./api";
-import { createHttpRepository } from "./adapters/http";
-import { writeAuthHint } from "./auth-hint";
-import { PersistError, isPersistError } from "./errors";
+import { readAuthHint, writeAuthHint } from "./auth-hint";
+import { PersistError, isPersistError, isTransient } from "./errors";
+import { type OutboxStore, createIdbOutbox } from "./outbox";
 import type { NeuroFocusRepository } from "./repository";
 import { type AppStore, appStore, localRepository } from "./store";
+import { createSyncRepository } from "./sync";
 
 /**
- * Account state. Signing in points the app store at the Django API; signing out
- * points it back at this browser's localStorage. Local data is never deleted or
- * uploaded automatically (see ./import.ts for the user-chosen upload).
+ * Account state and the switch between guest and account storage.
+ *
+ * Signed in, the app store reads and writes through a per-account sync
+ * repository (./sync.ts). That account context is kept when the server cannot
+ * be reached ("offline") or the session ran out ("expired"): the app shows the
+ * account's last known data and queues new records for that account, instead of
+ * silently becoming a guest. Queued records are sent only after `GET /me/`
+ * confirms the same user id, so they can never reach another account.
+ * A network error is never treated as "not signed in"; only the server can say that.
  */
 
 export interface Me {
@@ -24,16 +31,28 @@ export interface Me {
 
 export type AuthStatus =
   | "checking" // first session check not finished
-  | "anonymous" // server reachable, not signed in
-  | "signed-in"
-  | "unavailable"; // no API reachable (offline, or deployed without the backend)
+  | "anonymous" // server reachable, not signed in: guest mode
+  | "signed-in" // identity confirmed by the server
+  | "offline" // signed-in account, but the server cannot be reached right now
+  | "expired" // signed-in account, but the server says the session is no longer valid
+  | "unavailable"; // no server and no remembered account: guest mode
 
 export interface AuthState {
   status: AuthStatus;
+  /** Server-confirmed user (signed-in), or null. */
   user: Me | null;
+  /** User id of the account context (signed-in, offline, expired). */
+  owner: string | null;
+  /** Email of the account context, from the server or the cached snapshot. */
+  email: string | null;
+  /** Records on this device that belong to a different account, still waiting to be sent. */
+  otherAccountsPending: number;
 }
 
-const SERVER_SNAPSHOT: AuthState = { status: "checking", user: null };
+/** True when the app is working for an account (possibly without a connection). */
+export const inAccount = (s: AuthStatus) => s === "signed-in" || s === "offline" || s === "expired";
+
+const SERVER_SNAPSHOT: AuthState = { status: "checking", user: null, owner: null, email: null, otherAccountsPending: 0 };
 
 export type AuthResult = { ok: true } | { ok: false; error: PersistError };
 
@@ -42,41 +61,174 @@ const fail = (e: unknown): AuthResult => ({
   error: isPersistError(e) ? e : new PersistError("unknown", String((e as Error)?.message ?? e), { cause: e }),
 });
 
-export function createAuth(deps: { client: ApiClient; store: Pick<AppStore, "useRepository" | "getSnapshot" | "subscribe">; local: NeuroFocusRepository }) {
-  const { client, store, local } = deps;
-  const remote = createHttpRepository(client);
-  let state: AuthState = { status: "checking", user: null };
+type AccountRepository = ReturnType<typeof createSyncRepository>;
+
+export interface AuthDeps {
+  client: ApiClient;
+  store: Pick<AppStore, "useRepository" | "getSnapshot" | "subscribe" | "repository" | "actions">;
+  local: NeuroFocusRepository;
+  outbox: OutboxStore;
+  /** Probe delays while offline (ms); injectable for tests. */
+  probeDelays?: number[];
+  setTimer?: (fn: () => void, ms: number) => () => void;
+}
+
+const PROBE_DELAYS = [3_000, 6_000, 12_000, 24_000, 48_000, 60_000];
+
+export function createAuth(deps: AuthDeps) {
+  const { client, store, local, outbox } = deps;
+  const probeDelays = deps.probeDelays ?? PROBE_DELAYS;
+  const setTimer =
+    deps.setTimer ??
+    ((fn, ms) => {
+      const t = setTimeout(fn, ms);
+      return () => clearTimeout(t);
+    });
+  let state: AuthState = { ...SERVER_SNAPSHOT };
   let booted = false;
+  let checking: Promise<void> | null = null;
+  let probes = 0;
+  let cancelProbe: (() => void) | null = null;
+  const repos = new Map<string, AccountRepository>();
   const listeners = new Set<() => void>();
 
-  const set = (next: AuthState) => {
-    state = next;
+  const set = (next: Partial<AuthState>) => {
+    state = { ...state, ...next };
     listeners.forEach((l) => l());
   };
 
-  async function signedIn(user: Me) {
-    writeAuthHint("signed-in");
-    set({ status: "signed-in", user });
-    await store.useRepository(remote);
+  function repoFor(owner: string): AccountRepository {
+    let repo = repos.get(owner);
+    if (!repo) {
+      repo = createSyncRepository({
+        owner,
+        client,
+        outbox,
+        // Only the account currently in use reacts; a background repo stays paused.
+        onUnreachable: () => {
+          if (state.owner === owner && state.status === "signed-in") void goOffline(owner);
+        },
+        onAuthExpired: () => {
+          if (state.owner === owner && state.status !== "expired") void goExpired(owner);
+        },
+      });
+      repos.set(owner, repo);
+    }
+    return repo;
   }
 
+  function pauseOthers(owner: string | null) {
+    for (const [id, repo] of repos) if (id !== owner) repo.sync.pause();
+  }
+
+  async function refreshOtherPending(owner: string | null) {
+    try {
+      const ops = await outbox.list();
+      set({ otherAccountsPending: ops.filter((o) => o.owner !== owner).length });
+    } catch {
+      set({ otherAccountsPending: 0 });
+    }
+  }
+
+  async function cachedEmail(owner: string) {
+    try {
+      return (await outbox.getSnapshot(owner))?.email ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function activateAccount(owner: string) {
+    const repo = repoFor(owner);
+    pauseOthers(owner);
+    if (store.repository() === repo) await store.actions.reload();
+    else await store.useRepository(repo);
+    return repo;
+  }
+
+  function stopProbe() {
+    cancelProbe?.();
+    cancelProbe = null;
+    probes = 0;
+  }
+
+  /** While offline, re-checks the session with growing delays (bounded). */
+  function scheduleProbe() {
+    cancelProbe?.();
+    const delay = probeDelays[Math.min(probes, probeDelays.length - 1)];
+    probes += 1;
+    cancelProbe = setTimer(() => void check(), delay);
+  }
+
+  /** Identity confirmed by the server: use (or switch to) this account and send its queue. */
+  async function signedIn(me: Me) {
+    stopProbe();
+    writeAuthHint(me.id);
+    set({ status: "signed-in", user: me, owner: me.id, email: me.email });
+    const repo = await activateAccount(me.id);
+    repo.sync.resume();
+    void refreshOtherPending(me.id);
+  }
+
+  async function goOffline(owner: string) {
+    const repo = repoFor(owner);
+    repo.sync.pause("server-unavailable");
+    set({ status: "offline", owner, user: state.owner === owner ? state.user : null, email: state.owner === owner && state.email ? state.email : await cachedEmail(owner) });
+    if (store.repository() !== repo) await activateAccount(owner);
+    void refreshOtherPending(owner);
+    scheduleProbe();
+  }
+
+  async function goExpired(owner: string) {
+    stopProbe();
+    const repo = repoFor(owner);
+    repo.sync.pause("auth-expired");
+    set({ status: "expired", owner, user: null, email: state.owner === owner && state.email ? state.email : await cachedEmail(owner) });
+    if (store.repository() !== repo) await activateAccount(owner);
+    void refreshOtherPending(owner);
+  }
+
+  /** Guest mode. Queued records of any account stay on this device untouched. */
   async function signedOut(status: "anonymous" | "unavailable") {
+    stopProbe();
+    pauseOthers(null);
     writeAuthHint(null);
-    set({ status, user: null });
+    set({ status, user: null, owner: null, email: null });
     await store.useRepository(local);
+    void refreshOtherPending(null);
   }
 
-  async function check() {
+  async function runCheck() {
+    const hint = readAuthHint();
     try {
       const { data } = await client.request<Me>("GET", "me/");
       await signedIn(data);
     } catch (e) {
-      const code = isPersistError(e) ? e.code : "unknown";
-      await signedOut(code === "unauthorized" ? "anonymous" : "unavailable");
+      const err = isPersistError(e) ? e : new PersistError("unknown", String(e));
+      if (err.code === "auth-expired") {
+        // The server answered: no valid session. Keep the account context only if we had one.
+        if (hint?.userId) await goExpired(hint.userId);
+        else await signedOut("anonymous");
+      } else if (isTransient(err)) {
+        // No answer from the server: this says nothing about the session.
+        if (hint?.userId) await goOffline(hint.userId);
+        else await signedOut("unavailable");
+      } else {
+        await signedOut(hint?.userId ? "unavailable" : "anonymous");
+      }
     }
   }
 
-  let lastErrorCount = 0;
+  function check(): Promise<void> {
+    checking ??= runCheck().finally(() => {
+      checking = null;
+    });
+    return checking;
+  }
+
+  function onReconnectHint() {
+    if (state.status === "offline" || state.status === "expired") void check();
+  }
 
   return {
     subscribe(l: () => void) {
@@ -88,21 +240,22 @@ export function createAuth(deps: { client: ApiClient; store: Pick<AppStore, "use
     getSnapshot: () => state,
     getServerSnapshot: () => SERVER_SNAPSHOT,
 
-    /** Runs the first session check once per page load. */
+    /** Runs the first session check once per page load and watches for reconnection. */
     boot() {
       if (booted) return;
       booted = true;
       void check();
-      // A write rejected as unauthorized means the session expired: re-check, which falls back to local data.
-      store.subscribe(() => {
-        const s = store.getSnapshot();
-        if (s.writeErrorCount !== lastErrorCount) {
-          lastErrorCount = s.writeErrorCount;
-          if (s.lastWriteError?.code === "unauthorized" && state.status === "signed-in") void check();
-        }
-      });
+      if (typeof window !== "undefined") {
+        window.addEventListener("online", onReconnectHint);
+        // A login in another tab, or a server that came back while this tab was hidden.
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") onReconnectHint();
+        });
+      }
     },
     recheck: check,
+    /** The sync repository of the current account (for status and actions in the UI). */
+    currentSync: () => (state.owner ? repoFor(state.owner).sync : null),
 
     async login(email: string, password: string): Promise<AuthResult> {
       try {
@@ -135,6 +288,7 @@ export function createAuth(deps: { client: ApiClient; store: Pick<AppStore, "use
       }
     },
 
+    /** Signs out. This account's queued records stay on this device and are sent when it signs in again. */
     async logout(): Promise<AuthResult> {
       try {
         await client.request("POST", "auth/logout/");
@@ -156,12 +310,18 @@ export function createAuth(deps: { client: ApiClient; store: Pick<AppStore, "use
       }
     },
 
-    /** Permanently deletes the account and every server record. Local browser data is untouched. */
+    /** Permanently deletes the account and every server record, and this account's queued records here. Guest data is untouched. */
     async deleteAccount(password: string): Promise<AuthResult> {
+      const owner = state.owner;
       try {
         await client.request("DELETE", "me/", { password });
       } catch (e) {
         return fail(e);
+      }
+      if (owner) {
+        repos.get(owner)?.sync.pause();
+        await outbox.removeOwner(owner).catch(() => undefined);
+        repos.delete(owner);
       }
       await signedOut("anonymous");
       return { ok: true };
@@ -169,5 +329,5 @@ export function createAuth(deps: { client: ApiClient; store: Pick<AppStore, "use
   };
 }
 
-export const auth = createAuth({ client: defaultApi, store: appStore, local: localRepository });
+export const auth = createAuth({ client: defaultApi, store: appStore, local: localRepository, outbox: createIdbOutbox() });
 export type Auth = ReturnType<typeof createAuth>;

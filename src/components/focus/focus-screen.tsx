@@ -32,7 +32,7 @@ export function FocusScreen() {
   }
   if (saved && !active) return <SavedSummary session={saved} onAgain={() => setSaved(null)} />;
   if (!active) return <FocusSetup />;
-  if (isOver(active, now)) return <FocusSummary active={active} now={now} onSaved={setSaved} />;
+  if (isOver(active, now)) return <FocusSummary active={active} now={now} onSaved={(s) => setSaved(s)} />;
   return <FocusRunning active={active} now={now} />;
 }
 

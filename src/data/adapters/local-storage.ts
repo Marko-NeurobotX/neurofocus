@@ -73,7 +73,7 @@ export class LocalStorageRepository implements NeuroFocusRepository {
 
   private store(): StorageLike {
     const s = this.env.storage();
-    if (!s) throw new PersistError("unavailable", "localStorage is not available");
+    if (!s) throw new PersistError("storage-unavailable", "localStorage is not available");
     return s;
   }
 

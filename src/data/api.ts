@@ -20,18 +20,24 @@ function readCookie(doc: Pick<Document, "cookie"> | undefined, name: string) {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-/** Maps an HTTP status (and Django error code) onto the shared PersistError vocabulary. */
+/**
+ * Maps an HTTP status (and Django's error code) onto the shared PersistError vocabulary.
+ * `body` is null when the response was not JSON: for a 5xx that means the Django
+ * process never answered (the Next.js proxy or a load balancer produced the page).
+ */
 export function errorFromResponse(status: number, body: ApiErrorBody | null): PersistError {
   const e = body?.error;
   const message = e?.message ?? `HTTP ${status}`;
   const opts = { status, fields: e?.fields };
-  if (status === 401 || status === 403) return new PersistError("unauthorized", message, opts);
+  if (status === 401) return new PersistError("auth-expired", message, opts);
+  if (status === 403) return new PersistError(e?.code === "unauthorized" ? "auth-expired" : "forbidden", message, opts);
   if (status === 409) return new PersistError("conflict", message, opts);
   if (status === 413) return new PersistError("quota", message, opts);
   if (status === 400) return new PersistError("invalid", message, opts);
   if (status === 404) return new PersistError("unknown", message, opts);
-  if (status === 429 || status >= 500) return new PersistError("unavailable", message, opts);
-  return new PersistError("unknown", message, opts);
+  if (status === 429 || status === 502 || status === 503 || status === 504) return new PersistError("server-unavailable", message, opts);
+  if (status >= 500) return new PersistError(body ? "server-error" : "server-unavailable", message, opts);
+  return new PersistError("server-error", message, opts);
 }
 
 export interface ApiClient {
@@ -70,7 +76,7 @@ export function createApiClient(opts: { base?: string; fetch?: FetchLike; docume
         data = JSON.parse(text);
       } catch {
         // A proxy error page (e.g. backend down behind the Next.js rewrite).
-        if (res.ok) throw new PersistError("unknown", "Response was not JSON", { status: res.status });
+        if (res.ok) throw new PersistError("server-error", "Response was not JSON", { status: res.status });
       }
     }
     return { res, data };

@@ -1,3 +1,4 @@
+import type { WriteReceipt } from "./errors";
 import type {
   AppData,
   DistractionEvent,
@@ -14,6 +15,9 @@ import type {
  * Contract for every adapter (localStorage today, HTTP/Django next):
  * - Every method is async and either resolves after the change is durable, or
  *   rejects with a `PersistError` (see ./errors.ts). Never resolve on failure.
+ * - A write may resolve with `{ queued: true }`: the change is durable on this
+ *   device but not yet confirmed by the server (see ./sync.ts). Callers must
+ *   present that as "waiting for synchronisation", never as synced.
  * - `load()` rejects with code "corrupt" when stored data cannot be read. It
  *   must never replace unreadable data with an empty state.
  * - Writes are record-level (add / patch / delete), not whole-document
@@ -21,16 +25,16 @@ import type {
  */
 export interface NeuroFocusRepository {
   load(): Promise<AppData>;
-  saveProfile(profile: Profile): Promise<void>;
+  saveProfile(profile: Profile): Promise<void | WriteReceipt>;
   /** Applies a partial update and returns the stored preferences. */
-  updatePreferences(patch: Partial<Preferences>): Promise<Preferences>;
+  updatePreferences(patch: Partial<Preferences>): Promise<Preferences | WriteReceipt>;
   /** Stores a focus session together with its interruptions, atomically. */
-  addSession(session: FocusSession, interruptions: DistractionEvent[]): Promise<void>;
-  addDistractions(events: DistractionEvent[]): Promise<void>;
-  deleteDistraction(id: string): Promise<void>;
-  addExerciseResult(result: ExerciseResult): Promise<void>;
+  addSession(session: FocusSession, interruptions: DistractionEvent[]): Promise<void | WriteReceipt>;
+  addDistractions(events: DistractionEvent[]): Promise<void | WriteReceipt>;
+  deleteDistraction(id: string): Promise<void | WriteReceipt>;
+  addExerciseResult(result: ExerciseResult): Promise<void | WriteReceipt>;
   /** Insert or replace a training-programme run. */
-  saveProgramRun(run: ProgramRun): Promise<void>;
+  saveProgramRun(run: ProgramRun): Promise<void | WriteReceipt>;
   /** Removes every user record, profile and preference held by this adapter. */
   clearAll(): Promise<void>;
 

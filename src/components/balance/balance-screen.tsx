@@ -5,8 +5,9 @@ import { useState } from "react";
 import { HourBlocks } from "@/components/charts/hour-blocks";
 import { Button, IconButton } from "@/components/ui/button";
 import { DemoTag, PageHeader, SectionTitle, Skeleton } from "@/components/ui/misc";
-import { useActions, useAppState, useIntlLocale, useMessages } from "@/data/hooks";
+import { useActions, useAppState, useIntlLocale, useMessages, useSyncState } from "@/data/hooks";
 import { dayKey } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { inLastDays, peakWindow, resistedPercent, triggerCounts, urgesByBlock } from "@/lib/stats";
 import { UrgeForm } from "./urge-form";
 
@@ -18,6 +19,7 @@ export function BalanceScreen() {
   // The journal and its insights describe the user's own behaviour only; no demo examples here.
   const { ready, data } = useAppState();
   const actions = useActions();
+  const sync = useSyncState();
   const [visible, setVisible] = useState(PAGE);
 
   if (!ready) {
@@ -119,6 +121,17 @@ export function BalanceScreen() {
                       ) : null}
                       {d.intensity ? <span className="text-sm text-ink-muted">{m.balance.intensityValue(d.intensity)}</span> : null}
                       {d.source === "demo" ? <DemoTag label={m.common.demo} /> : null}
+                      {sync?.records[d.id] ? (
+                        <span
+                          data-sync-state={sync.records[d.id].state}
+                          className={cn(
+                            "rounded-full border px-2 py-0.5 text-xs font-medium",
+                            sync.records[d.id].state === "failed" ? "border-danger/50 text-danger" : "border-line-strong text-ink-muted",
+                          )}
+                        >
+                          {sync.records[d.id].state === "failed" ? m.sync.tagFailed : sync.records[d.id].state === "syncing" ? m.sync.tagSyncing : m.sync.tagPending}
+                        </span>
+                      ) : null}
                     </div>
                     {d.note ? <p className="text-sm text-ink-muted">{d.note}</p> : null}
                     <span className="tnum text-xs text-ink-muted">

@@ -117,3 +117,14 @@ export function useAuth() {
 export function useAuthActions() {
   return auth;
 }
+
+/** Outbox status of the signed-in account (null for guests). */
+export function useSyncState() {
+  return useAppState().sync;
+}
+
+/** "pending" | "syncing" | "failed" while a record waits in the outbox; null once the server confirmed it. */
+export function usePendingState(recordId: string | undefined) {
+  const sync = useSyncState();
+  return recordId ? (sync?.records[recordId]?.state ?? null) : null;
+}

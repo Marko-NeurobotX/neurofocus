@@ -44,7 +44,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const [round, setRound] = useState(0);
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [practiceScore, setPracticeScore] = useState<[number, number]>([0, 0]);
-  const [saveState, setSaveState] = useState<"saving" | "saved" | "failed">("saving");
+  const [saveState, setSaveState] = useState<"saving" | "saved" | "queued" | "failed">("saving");
   const [tab, setTab] = useState<"howto" | "history" | "science">("howto");
 
   // Next.js keeps visited pages alive in the background; never resume a half-played round.
@@ -125,7 +125,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
       return;
     }
     if (run && programStep > -1) await programActions.completeStep(run, programStep, r.id);
-    setSaveState("saved");
+    setSaveState(saved.status === "queued" ? "queued" : "saved");
   };
 
   const quit = useCallback(() => setStage("overview"), []);

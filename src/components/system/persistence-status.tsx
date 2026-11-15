@@ -54,7 +54,7 @@ export function PersistenceStatus() {
     );
   }
 
-  const error = state.lastWriteError ?? (state.loadError?.code === "unavailable" ? state.loadError : null);
+  const error = state.lastWriteError ?? (state.loadError?.code === "storage-unavailable" ? state.loadError : null);
   if (!error && !focusError) return null;
   const shown = error ?? focusError!;
   return (
@@ -64,6 +64,7 @@ export function PersistenceStatus() {
         <div className="flex flex-1 flex-col gap-2">
           <p className="text-sm font-medium">{error ? p.errors[shown.code] : p.focusTimerNotSaved}</p>
           {shown.code === "quota" ? <p className="text-sm text-ink-muted">{p.quotaHelp}</p> : null}
+          {error?.notQueued ? <p className="text-sm text-ink-muted">{p.notQueuedHelp}</p> : null}
           <div className="flex flex-wrap gap-2">
             {shown.code === "quota" ? (
               <Link href="/settings" className="text-sm font-medium text-ink underline underline-offset-4">

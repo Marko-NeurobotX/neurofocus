@@ -8,6 +8,7 @@ import { Logo } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { inAccount } from "@/data/auth";
 import { useActions, useAppState, useAuth, useMessages } from "@/data/hooks";
 import { GOAL_IDS } from "@/domain/catalog";
 import { CATEGORIES } from "@/domain/exercises";
@@ -32,7 +33,7 @@ export function OnboardingFlow() {
   const router = useRouter();
   const actions = useActions();
   const { ready, data } = useAppState();
-  const signedIn = useAuth().status === "signed-in";
+  const signedIn = inAccount(useAuth().status);
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [goals, setGoals] = useState<GoalId[]>([]);

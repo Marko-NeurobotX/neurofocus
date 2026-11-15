@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Textarea } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
+import { inAccount } from "@/data/auth";
 import { useActions, useAuth, useMessages } from "@/data/hooks";
 import { TRIGGERS } from "@/domain/catalog";
 import type { DistractionEvent, TriggerId } from "@/domain/types";
@@ -14,14 +15,14 @@ type Outcome = NonNullable<DistractionEvent["outcome"]>;
 
 export function UrgeForm() {
   const m = useMessages();
-  const signedIn = useAuth().status === "signed-in";
+  const signedIn = inAccount(useAuth().status);
   const actions = useActions();
   const [trigger, setTrigger] = useState<TriggerId | null>(null);
   const [intensity, setIntensity] = useState<Intensity>(3);
   const [outcome, setOutcome] = useState<Outcome | "">("");
   const [note, setNote] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<false | "saved" | "queued">(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -52,7 +53,7 @@ export function UrgeForm() {
     setNote("");
     setIntensity(3);
     setSubmitted(false);
-    setSaved(true);
+    setSaved(result.status);
     window.setTimeout(() => setSaved(false), 3500);
   };
 
@@ -136,7 +137,7 @@ export function UrgeForm() {
           {saving ? m.persistence.saving : m.balance.submit}
         </Button>
         <p role="status" className="text-sm text-accent">
-          {saved ? m.balance.saved : failed ? <span className="text-danger">{m.persistence.notSaved}</span> : ""}
+          {saved === "queued" ? m.persistence.urgeQueued : saved ? m.balance.saved : failed ? <span className="text-danger">{m.persistence.notSaved}</span> : ""}
         </p>
       </div>
     </form>

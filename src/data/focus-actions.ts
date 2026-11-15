@@ -14,7 +14,7 @@ import { activeProgramRun, nextStepIndex, programActions } from "./program-actio
 import { PersistError, type WriteResult } from "./errors";
 import { appStore } from "./store";
 
-export type SaveResult = (WriteResult & { ok: false }) | { ok: true; session: FocusSession };
+export type SaveResult = (WriteResult & { ok: false }) | { ok: true; session: FocusSession; status: "saved" | "queued" };
 
 /** Imperative focus-session commands shared by the dashboard and the focus screen. */
 const update = (fn: (f: NonNullable<ReturnType<typeof activeFocusStore.getSnapshot>>) => typeof f) => {
@@ -57,6 +57,6 @@ export const focusActions = {
     const run = activeProgramRun(appStore.getSnapshot().data.programRuns);
     const idx = run ? nextStepIndex(run) : -1;
     if (run && idx > -1 && run.steps[idx].kind === "focus") await programActions.completeStep(run, idx, session.id);
-    return { ok: true, session };
+    return { ok: true, session, status: result.status };
   },
 };

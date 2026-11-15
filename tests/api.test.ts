@@ -38,14 +38,26 @@ describe("api client", () => {
 
   it.each([
     [400, "invalid"],
-    [401, "unauthorized"],
-    [403, "unauthorized"],
+    [401, "auth-expired"],
+    [403, "forbidden"],
     [409, "conflict"],
     [413, "quota"],
-    [429, "unavailable"],
-    [503, "unavailable"],
+    [429, "server-unavailable"],
+    [502, "server-unavailable"],
+    [503, "server-unavailable"],
+    [504, "server-unavailable"],
   ] as const)("maps HTTP %i to %s", (status, code) => {
     expect(errorFromResponse(status, null).code).toBe(code);
+  });
+
+  it("403 'unauthorized' from Django means the session expired; any other 403 is a permission problem", () => {
+    expect(errorFromResponse(403, { error: { code: "unauthorized", message: "x" } }).code).toBe("auth-expired");
+    expect(errorFromResponse(403, { error: { code: "forbidden", message: "x" } }).code).toBe("forbidden");
+  });
+
+  it("a JSON 500 is a server error; a non-JSON 500 means the server did not answer", () => {
+    expect(errorFromResponse(500, { error: { code: "server_error", message: "x" } }).code).toBe("server-error");
+    expect(errorFromResponse(500, null).code).toBe("server-unavailable");
   });
 
   it("keeps the server's message and field errors", async () => {
@@ -58,7 +70,7 @@ describe("api client", () => {
     const down = createApiClient({ fetch: (() => Promise.reject(new TypeError("fetch failed"))) as typeof fetch, document: { cookie: "" } });
     expect((await down.request("GET", "me/").catch((e) => e)).code).toBe("network");
     const api = fakeApi({ "GET me/": () => ({ status: 500, raw: "<html>Internal Server Error</html>" }) });
-    expect((await client(api).request("GET", "me/").catch((e) => e)).code).toBe("unavailable");
+    expect((await client(api).request("GET", "me/").catch((e) => e)).code).toBe("server-unavailable");
   });
 });
 

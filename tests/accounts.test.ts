@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyData } from "@/data/adapters/local-storage";
 import { createApiClient } from "@/data/api";
 import { createAuth } from "@/data/auth";
+import { createMemoryOutbox } from "@/data/outbox";
 import { importLocalData, importable, signature } from "@/data/import";
 import type { NeuroFocusRepository } from "@/data/repository";
 import { createStore } from "@/data/store";
@@ -75,7 +76,13 @@ function setup(routes: Parameters<typeof fakeApi>[0]) {
   const local = named("local");
   const store = createStore(local, { held: true });
   store.subscribe(() => {});
-  const auth = createAuth({ client: createApiClient({ fetch: api.fetch, document: api.doc }), store, local });
+  const auth = createAuth({
+    client: createApiClient({ fetch: api.fetch, document: api.doc }),
+    store,
+    local,
+    outbox: createMemoryOutbox(),
+    setTimer: () => () => undefined,
+  });
   return { api, store, auth };
 }
 
@@ -177,7 +184,7 @@ describe("local data import", () => {
   it("does not touch an onboarded server profile and stops on network loss", async () => {
     const api = fakeApi({ "POST focus-sessions/": () => ({ status: 502, raw: "down" }) });
     const err = await importLocalData(importable(local), createApiClient({ fetch: api.fetch, document: api.doc }), { serverOnboarded: true }).catch((e) => e);
-    expect(err.code).toBe("unavailable");
+    expect(err.code).toBe("server-unavailable");
     expect(api.calls.some((c) => c.path === "me/profile/")).toBe(false);
     expect(api.calls.some((c) => c.path === "exercise-results/")).toBe(false);
   });

@@ -86,12 +86,12 @@ describe("storage failures", () => {
     expect(store.getSnapshot().lastWriteError).toBeNull();
   });
 
-  it("reports blocked storage as unavailable", async () => {
+  it("reports blocked storage as storage-unavailable", async () => {
     const storage = new MemoryStorage();
     storage.blocked = true;
     const store = await loaded(repoOn(storage));
-    expect(store.getSnapshot().loadError?.code).toBe("unavailable");
-    expect(await store.actions.updatePreferences({ theme: "dark" })).toMatchObject({ ok: false, error: { code: "unavailable" } });
+    expect(store.getSnapshot().loadError?.code).toBe("storage-unavailable");
+    expect(await store.actions.updatePreferences({ theme: "dark" })).toMatchObject({ ok: false, error: { code: "storage-unavailable" } });
   });
 
   it("keeps saving when only the theme mirror cannot be written", async () => {

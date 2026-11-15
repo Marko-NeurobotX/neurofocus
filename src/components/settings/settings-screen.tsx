@@ -10,6 +10,7 @@ import { PageHeader, Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { activeFocusStore } from "@/data/active-focus";
+import { inAccount } from "@/data/auth";
 import { useActions, useAppState, useAuth, useMessages } from "@/data/hooks";
 import { FOCUS_PRESETS, GOAL_IDS } from "@/domain/catalog";
 import type { Locale, MotionPreference, TextSize, ThemePreference } from "@/domain/types";
@@ -213,7 +214,7 @@ export function SettingsScreen() {
           />
         </Section>
 
-        <Section id="data" title={m.settings.data} lead={auth.status === "signed-in" ? m.settings.dataLeadSynced : m.settings.dataLead}>
+        <Section id="data" title={m.settings.data} lead={inAccount(auth.status) ? m.settings.dataLeadSynced : m.settings.dataLead}>
           <Switch
             label={m.settings.showDemo}
             description={m.settings.showDemoHelp}
@@ -235,7 +236,7 @@ export function SettingsScreen() {
               <Trash aria-hidden />
               {m.settings.deleteAll}
             </Button>
-            <p className="text-sm text-ink-muted">{auth.status === "signed-in" ? m.settings.account.deleteSignedIn : m.settings.deleteHelp}</p>
+            <p className="text-sm text-ink-muted">{inAccount(auth.status) ? m.settings.account.deleteSignedIn : m.settings.deleteHelp}</p>
           </div>
         </Section>
 
@@ -243,17 +244,17 @@ export function SettingsScreen() {
           id="account"
           title={m.settings.account.title}
           lead={
-            auth.status === "signed-in" && auth.user
-              ? m.settings.account.signedIn(auth.user.email)
+            inAccount(auth.status) && auth.email
+              ? m.settings.account.signedIn(auth.email)
               : auth.status === "unavailable"
                 ? m.settings.account.leadUnavailable
                 : m.settings.account.leadLocal
           }
         >
-          {auth.status === "anonymous" || auth.status === "signed-in" ? (
+          {auth.status === "anonymous" || inAccount(auth.status) ? (
             <ButtonLink href="/account" variant="secondary" className="w-fit">
               <UserRound aria-hidden />
-              {auth.status === "signed-in" ? m.settings.account.manage : m.settings.account.open}
+              {inAccount(auth.status) ? m.settings.account.manage : m.settings.account.open}
             </ButtonLink>
           ) : null}
         </Section>

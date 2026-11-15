@@ -3,14 +3,29 @@
  * map status codes onto the same codes, so the UI handles one vocabulary.
  */
 export type PersistErrorCode =
-  | "quota" // storage full (localStorage) / 413
-  | "unavailable" // storage disabled or blocked (private mode, policy) / 503
+  // Browser storage
+  | "quota" // storage full (localStorage / IndexedDB) or 413
+  | "storage-unavailable" // browser storage disabled or blocked (private mode, policy)
   | "corrupt" // stored data cannot be read; nothing was overwritten
-  | "conflict" // record changed elsewhere / 409
-  | "network" // request failed before a response
-  | "unauthorized" // 401 / 403
-  | "invalid" // the server refused the data (400)
+  // Server and connection
+  | "network" // the request never got a response (offline, DNS, connection refused)
+  | "server-unavailable" // the server or its proxy is down or overloaded: 502/503/504/429, non-JSON 5xx
+  | "server-error" // the server answered with an unexpected error (JSON 5xx, unknown status)
+  | "auth-expired" // the login session is no longer valid (401, or 403 "unauthorized")
+  | "forbidden" // signed in, but not allowed (403)
+  | "invalid" // the server refused the data as invalid (400); retrying cannot help
+  | "conflict" // a record with this id exists with different content (409); retrying cannot help
   | "unknown";
+
+/** Worth retrying later: the record itself is fine, the connection or session is not. */
+export function isTransient(e: unknown): boolean {
+  return isPersistError(e) && ["network", "server-unavailable", "server-error", "auth-expired"].includes(e.code);
+}
+
+/** The server looked at the record and refused it; retrying the same record cannot succeed. */
+export function isPermanent(e: unknown): boolean {
+  return isPersistError(e) && ["invalid", "conflict", "forbidden", "quota"].includes(e.code);
+}
 
 export class PersistError extends Error {
   readonly code: PersistErrorCode;
@@ -22,7 +37,14 @@ export class PersistError extends Error {
   /** Per-field messages from a 400 response. */
   readonly fields?: Record<string, unknown>;
 
-  constructor(code: PersistErrorCode, message: string, opts: { key?: string; cause?: unknown; status?: number; fields?: Record<string, unknown> } = {}) {
+  /** True when a write failed and could not be kept on this device either: nothing was stored anywhere. */
+  readonly notQueued?: boolean;
+
+  constructor(
+    code: PersistErrorCode,
+    message: string,
+    opts: { key?: string; cause?: unknown; status?: number; fields?: Record<string, unknown>; notQueued?: boolean } = {},
+  ) {
     super(message);
     this.name = "PersistError";
     this.code = code;
@@ -30,6 +52,7 @@ export class PersistError extends Error {
     this.cause = opts.cause;
     this.status = opts.status;
     this.fields = opts.fields;
+    this.notQueued = opts.notQueued;
   }
 }
 
@@ -46,9 +69,20 @@ export function fromStorageException(e: unknown): PersistError {
     return new PersistError("quota", "Storage quota exceeded", { cause: e });
   }
   if (name === "SecurityError" || name === "InvalidStateError") {
-    return new PersistError("unavailable", "Storage is not available", { cause: e });
+    return new PersistError("storage-unavailable", "Storage is not available", { cause: e });
   }
   return new PersistError("unknown", (e as Error)?.message ?? "Unknown storage error", { cause: e });
 }
 
-export type WriteResult = { ok: true } | { ok: false; error: PersistError };
+/**
+ * Outcome of one write, as the UI must present it:
+ * - "saved": stored where it belongs (this browser for guests, the server when signed in) and confirmed;
+ * - "queued": kept durably on this device and waiting to be sent to the account; never shown as synced;
+ * - ok: false: not stored anywhere; the caller keeps the user's input for a retry or export.
+ */
+export type WriteResult = { ok: true; status: "saved" | "queued" } | { ok: false; error: PersistError };
+
+/** What a repository write may report back. Plain adapters return nothing (= saved). */
+export interface WriteReceipt {
+  queued: boolean;
+}
