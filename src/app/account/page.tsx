@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AccountPreview } from "@/components/auth/account-preview";
+import { AccountScreen } from "@/components/auth/account-screen";
 
-export const metadata: Metadata = { title: "Nalog (nacrt)", robots: { index: false } };
+export const metadata: Metadata = { title: "Nalog", robots: { index: false } };
 
 export default function AccountPage() {
-  return <AccountPreview />;
+  return <AccountScreen />;
 }

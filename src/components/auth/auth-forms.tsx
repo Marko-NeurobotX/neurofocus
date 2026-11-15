@@ -8,9 +8,8 @@ import { useMessages } from "@/data/hooks";
 import { cn } from "@/lib/utils";
 
 /**
- * Presentational auth forms for the future Django session login.
- * They validate input and call `onSubmit`; they never authenticate by themselves.
- * Pass `disabled` until a real auth context exists.
+ * Presentational auth forms. They validate input and call `onSubmit`;
+ * authentication happens in the caller (see components/auth/account-screen.tsx).
  */
 export interface AuthFormProps {
   onSubmit?: (values: { email: string; password: string; name?: string }) => void;
@@ -34,7 +33,7 @@ export function AuthCard({ title, lead, children, className }: { title: string; 
   );
 }
 
-function PasswordInput({ id, value, onChange, invalid, autoComplete }: { id: string; value: string; onChange: (v: string) => void; invalid: boolean; autoComplete: string }) {
+export function PasswordInput({ id, value, onChange, invalid, autoComplete }: { id: string; value: string; onChange: (v: string) => void; invalid: boolean; autoComplete: string }) {
   const m = useMessages();
   const [shown, setShown] = useState(false);
   return (
@@ -122,7 +121,7 @@ export function LoginForm(props: AuthFormProps) {
         <Button type="submit" size="lg" disabled={props.pending}>
           {m.auth.submitLogin}
         </Button>
-        <span className="w-fit text-sm font-semibold text-ink-muted">{m.auth.forgot}</span>
+        <p className="text-sm text-ink-muted">{m.auth.forgotNote}</p>
       </fieldset>
     </form>
   );

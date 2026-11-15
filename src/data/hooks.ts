@@ -6,6 +6,7 @@ import type { ExerciseId } from "@/domain/types";
 import { getExerciseCopy, getMessages, getIntlLocale } from "@/i18n";
 import { activeFocusStore } from "./active-focus";
 import { getDemoData } from "./fixtures/demo";
+import { auth } from "./auth";
 import { appStore } from "./store";
 
 export function useAppState() {
@@ -107,4 +108,12 @@ export function useNow(intervalMs: number, enabled = true) {
     };
   }, [intervalMs, enabled]);
   return now;
+}
+
+export function useAuth() {
+  return useSyncExternalStore(auth.subscribe, auth.getSnapshot, auth.getServerSnapshot);
+}
+
+export function useAuthActions() {
+  return auth;
 }

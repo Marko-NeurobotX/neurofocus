@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Onest } from "next/font/google";
 import { PersistenceStatus } from "@/components/system/persistence-status";
+import { AuthBoot } from "@/components/system/auth-boot";
 import { PreferencesSync } from "@/components/system/preferences-sync";
 import { THEME_SCRIPT } from "@/components/system/theme-script";
 import { getHtmlLang, getMessages } from "@/i18n";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {m.common.skipToContent}
         </a>
         {children}
+        <AuthBoot />
         <PreferencesSync />
         <PersistenceStatus />
       </body>

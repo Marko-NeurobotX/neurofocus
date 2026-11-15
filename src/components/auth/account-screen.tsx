@@ -1,0 +1,343 @@
+"use client";
+
+import { ChevronLeft, CloudOff, LogOut, Upload } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { Logo } from "@/components/shell/logo";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/misc";
+import { Tabs } from "@/components/ui/tabs";
+import { api } from "@/data/api";
+import type { Me } from "@/data/auth";
+import type { PersistError } from "@/data/errors";
+import { useActions, useAuth, useAuthActions, useMessages } from "@/data/hooks";
+import { type ImportReport, countImportable, importDone, importLocalData, importable, markImportDone, signature } from "@/data/import";
+import { localRepository } from "@/data/store";
+import type { Messages } from "@/i18n";
+import { AuthCard, LoginForm, PasswordInput, RegisterForm } from "./auth-forms";
+
+/** Turns an API error into one sentence: the server's own (Montenegrin) message where it has one. */
+export function authErrorText(m: Messages, e: PersistError): string {
+  if (e.code === "network" || (e.code === "unavailable" && e.status !== 429)) return m.auth.errors.network;
+  if (e.status === 429) return m.auth.errors.throttled;
+  if (e.fields) {
+    const msgs = Object.values(e.fields).flatMap((v) => (Array.isArray(v) ? v : [v])).filter((v): v is string => typeof v === "string");
+    if (msgs.length) return msgs.join(" ");
+  }
+  return e.code === "invalid" && e.message ? e.message : m.auth.errors.generic;
+}
+
+/** True when this browser has records the signed-in user has not uploaded or dismissed yet. */
+async function hasPendingImport(userId: string | undefined) {
+  if (!userId) return false;
+  try {
+    const records = importable(await localRepository.load());
+    return countImportable(records).total > 0 && !importDone(userId, signature(records));
+  } catch {
+    return false;
+  }
+}
+
+function SignedOut() {
+  const m = useMessages();
+  const auth = useAuthActions();
+  const router = useRouter();
+  const [tab, setTab] = useState<"login" | "register">("login");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const run = async (op: () => ReturnType<typeof auth.login>) => {
+    setPending(true);
+    setError(undefined);
+    const res = await op();
+    setPending(false);
+    if (!res.ok) return setError(authErrorText(m, res.error));
+    // With records still to upload, stay here so the offer is the next thing the user sees.
+    if (!(await hasPendingImport(auth.getSnapshot().user?.id))) router.push("/dashboard");
+  };
+
+  return (
+    <Tabs
+      label={m.auth.title}
+      value={tab}
+      onChange={(t) => {
+        setTab(t);
+        setError(undefined);
+      }}
+      tabs={[
+        { value: "login", label: m.auth.login },
+        { value: "register", label: m.auth.register },
+      ]}
+    >
+      {tab === "login" ? (
+        <AuthCard title={m.auth.loginTitle} lead={m.auth.loginLead}>
+          <LoginForm pending={pending} error={error} onSubmit={(v) => run(() => auth.login(v.email, v.password))} />
+        </AuthCard>
+      ) : (
+        <AuthCard title={m.auth.registerTitle} lead={m.auth.registerLead}>
+          <RegisterForm pending={pending} error={error} onSubmit={(v) => run(() => auth.register(v.email, v.password, v.name))} />
+        </AuthCard>
+      )}
+    </Tabs>
+  );
+}
+
+function ImportCard({ user }: { user: Me }) {
+  const m = useMessages();
+  const t = m.auth.import;
+  const actions = useActions();
+  const [records, setRecords] = useState<ReturnType<typeof importable> | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const [progress, setProgress] = useState<[number, number] | null>(null);
+  const [report, setReport] = useState<ImportReport | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    localRepository
+      .load()
+      .then((d) => live && setRecords(importable(d)))
+      .catch(() => live && setRecords(null));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!records || hidden) return null;
+  const counts = countImportable(records);
+  const sig = signature(records);
+  if (!report && (counts.total === 0 || importDone(user.id, sig))) return null;
+
+  const start = async () => {
+    setFailed(false);
+    setProgress([0, counts.total]);
+    try {
+      const r = await importLocalData(records, api, {
+        serverOnboarded: !!user.profile.onboardedAt,
+        onProgress: (done, total) => setProgress([done, total]),
+      });
+      setReport(r);
+      markImportDone(user.id, sig);
+      await actions.reload();
+    } catch {
+      setFailed(true);
+      await actions.reload();
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  return (
+    <section aria-labelledby="import-t" className="flex flex-col gap-4 rounded-[var(--radius-xl)] border border-accent/40 bg-accent-soft/40 p-5 md:p-6">
+      <div className="flex flex-col gap-1.5">
+        <h2 id="import-t" className="flex items-center gap-2 text-lg font-bold">
+          <Upload className="size-5 text-accent" aria-hidden />
+          {t.title}
+        </h2>
+        <p className="text-sm text-ink-muted">{t.lead}</p>
+      </div>
+      <p className="tnum text-sm font-semibold">{t.counts(counts.results, counts.sessions, counts.distractions, counts.programs)}</p>
+      <p className="text-xs text-ink-muted">{t.demoNote}</p>
+      <div aria-live="polite" className="flex flex-col gap-1 text-sm">
+        {progress ? <p>{t.running(progress[0], progress[1])}</p> : null}
+        {report ? <p className="font-semibold text-success">{t.done(report.sent, report.existing)}</p> : null}
+        {report && report.rejected.length ? <p className="text-danger">{t.rejected(report.rejected.length)}</p> : null}
+        {failed ? <p role="alert" className="text-danger">{t.failed}</p> : null}
+      </div>
+      {!report ? (
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={start} disabled={!!progress}>
+            {t.start}
+          </Button>
+          <Button
+            variant="quiet"
+            disabled={!!progress}
+            onClick={() => {
+              markImportDone(user.id, sig);
+              setHidden(true);
+            }}
+          >
+            {t.hide}
+          </Button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function PasswordChange() {
+  const m = useMessages();
+  const t = m.auth.passwordChange;
+  const auth = useAuthActions();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [state, setState] = useState<{ pending?: boolean; error?: string; done?: boolean }>({});
+  const tooShort = next.length > 0 && next.length < 10;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!current || next.length < 10) return;
+    setState({ pending: true });
+    const res = await auth.changePassword(current, next);
+    if (res.ok) {
+      setCurrent("");
+      setNext("");
+      setState({ done: true });
+    } else setState({ error: authErrorText(m, res.error) });
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <h2 className="text-lg font-bold">{t.title}</h2>
+      <Field id="pw-current" label={t.current}>
+        <PasswordInput id="pw-current" value={current} onChange={setCurrent} invalid={false} autoComplete="current-password" />
+      </Field>
+      <Field id="pw-next" label={t.next} help={m.auth.passwordHelp} error={tooShort ? m.auth.errors.password : undefined}>
+        <PasswordInput id="pw-next" value={next} onChange={setNext} invalid={tooShort} autoComplete="new-password" />
+      </Field>
+      <div aria-live="polite" className="text-sm">
+        {state.error ? <p role="alert" className="text-danger">{state.error}</p> : null}
+        {state.done ? <p className="text-success">{t.done}</p> : null}
+      </div>
+      <Button type="submit" variant="secondary" className="w-fit" disabled={state.pending || !current || next.length < 10}>
+        {t.submit}
+      </Button>
+    </form>
+  );
+}
+
+function DeleteAccount() {
+  const m = useMessages();
+  const t = m.auth.deleteAccount;
+  const auth = useAuthActions();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [state, setState] = useState<{ pending?: boolean; error?: string }>({});
+
+  const confirm = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!password) return;
+    setState({ pending: true });
+    const res = await auth.deleteAccount(password);
+    if (!res.ok) return setState({ error: authErrorText(m, res.error) });
+    setOpen(false);
+    router.push("/");
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-lg font-bold">{t.title}</h2>
+      <p className="text-sm text-ink-muted">{t.lead}</p>
+      <Button variant="secondary" className="w-fit border-danger text-danger hover:border-danger" onClick={() => setOpen(true)}>
+        {t.button}
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={t.dialogTitle} description={t.dialogBody} closeLabel={m.common.close}>
+        <form onSubmit={confirm} noValidate className="flex flex-col gap-4">
+          <Field id="delete-pw" label={m.auth.password}>
+            <PasswordInput id="delete-pw" value={password} onChange={setPassword} invalid={!!state.error} autoComplete="current-password" />
+          </Field>
+          {state.error ? (
+            <p id="delete-pw-error" role="alert" className="text-sm text-danger">
+              {state.error}
+            </p>
+          ) : null}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              {m.common.cancel}
+            </Button>
+            <Button type="submit" variant="danger" disabled={state.pending || !password}>
+              {t.confirm}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </div>
+  );
+}
+
+function SignedIn({ user }: { user: Me }) {
+  const m = useMessages();
+  const auth = useAuthActions();
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+        <div className="flex flex-col gap-1.5">
+          <h2 className="text-lg font-bold">{m.auth.signedInAs(user.email)}</h2>
+          <p className="text-sm text-ink-muted">{m.auth.syncLead}</p>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Button
+            variant="secondary"
+            className="w-fit"
+            disabled={pending}
+            onClick={async () => {
+              setPending(true);
+              await auth.logout();
+              setPending(false);
+              router.push("/dashboard");
+            }}
+          >
+            <LogOut aria-hidden />
+            {m.auth.logout}
+          </Button>
+          <p className="text-xs text-ink-muted">{m.auth.logoutHint}</p>
+        </div>
+      </section>
+      <ImportCard user={user} />
+      <section className="flex flex-col gap-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+        <PasswordChange />
+        <div className="border-t border-line pt-6">
+          <DeleteAccount />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function AccountScreen() {
+  const m = useMessages();
+  const { status, user } = useAuth();
+  const auth = useAuthActions();
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-6 px-4 py-8">
+      <header className="flex items-center justify-between">
+        <Logo />
+        <Link href="/settings#account" className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-muted hover:text-ink">
+          <ChevronLeft className="size-4" aria-hidden />
+          {m.auth.back}
+        </Link>
+      </header>
+      <main id="main" className="flex flex-col gap-6">
+        <h1 className="text-[1.75rem] font-extrabold">{m.auth.title}</h1>
+        {status === "checking" ? (
+          <div aria-busy className="flex flex-col gap-3">
+            <span className="sr-only">{m.auth.checking}</span>
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-72 w-full" />
+          </div>
+        ) : null}
+        {status === "unavailable" ? (
+          <section role="status" className="flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <CloudOff className="size-5 text-ink-muted" aria-hidden />
+              {m.auth.unavailableTitle}
+            </h2>
+            <p className="text-sm text-ink-muted">{m.auth.unavailableBody}</p>
+            <Button variant="secondary" className="w-fit" onClick={() => void auth.recheck()}>
+              {m.auth.retry}
+            </Button>
+          </section>
+        ) : null}
+        {status === "anonymous" ? <SignedOut /> : null}
+        {status === "signed-in" && user ? <SignedIn user={user} /> : null}
+        <p className="text-sm text-ink-muted">{m.common.notMedical}</p>
+      </main>
+    </div>
+  );
+}

@@ -1,15 +1,42 @@
 # NeuroFocus
 
 A calm, private web app for structured focus sessions, short attention
-exercises and healthier digital habits. Phase 1 is a complete, navigable
-frontend. It has no backend, accounts or AI, and all data stays in the browser.
+exercises and healthier digital habits. It works fully in the browser without
+an account. An optional account (Django backend in
+[`../neurofocus-backend`](../neurofocus-backend)) stores the same records on a
+server so they follow the user across devices. There is no AI.
 
 > NeuroFocus is not a medical tool. It does not diagnose or treat attention
 > disorders, and exercise scores describe performance on that exercise only.
 
 UI language: Montenegrin (Latin script). The codebase is prepared for English.
 
-## Visual redesign "Laboratorija" (current)
+## Accounts and sync with the Django backend (current)
+
+| Signed out (default) | Signed in |
+| --- | --- |
+| Records live in `localStorage`, exactly as before. | The app store reads and writes through the Django API instead. |
+| Works with no server at all. If `/api` is unreachable, the account screen says so and everything else carries on locally. | Authentication is Django's HttpOnly session cookie plus CSRF. No token is ever stored in `localStorage`. |
+
+- **Switching.** `src/data/auth.ts` checks the session once per page load (`GET /api/v1/me/`) and points the store at either the `LocalStorageRepository` or the HTTP repository (`src/data/adapters/http.ts`). `useRepository()` in `src/data/store.ts` waits for queued writes before switching.
+- **No flash of local data.** A hint key, `neurofocus:auth-hint`, holds only `"signed-in"`: no id, email or token. While it is set, the store waits for the session check instead of showing local data first.
+- **Upload is opt-in.** After sign-in, the account screen offers to upload records made in this browser. Demo records are never uploaded, and the local copy is never changed or deleted. Client UUIDs make the upload safe to repeat. The server re-scores Stroop results and stores other exercises as "unverified".
+- **Account screen (`/account`).** Login, registration, upload, password change, sign-out (local data comes back), and account deletion (with password).
+- **Settings.** "Delete all data" clears the server records and keeps the account.
+- **Copy.** Text that says "stays on this device" switches to account wording while signed in.
+- **Errors.** API errors map onto the existing `PersistError` codes, plus a new `invalid` code for 400 responses. A rejected CSRF token is refreshed and the request retried once. A write rejected as `unauthorized` (expired session) triggers a re-check, which falls back to local data.
+
+Running with the backend:
+
+```bash
+# in ../neurofocus-backend (see its README): migrate, then
+.venv/bin/python manage.py runserver 8000
+# here: next.config.ts rewrites /api/* to http://127.0.0.1:8000 (override with NEUROFOCUS_API_ORIGIN)
+npm run dev
+E2E_BACKEND=1 E2E_PORT=3000 npx playwright test e2e/account.spec.ts   # full account flow, creates and deletes a test account
+```
+
+## Visual redesign "Laboratorija"
 
 Brighter identity on white surfaces:
 - one interactive blue, and four category colours (attention yellow, memory
@@ -152,8 +179,9 @@ npm install
 npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
-npm test           # Vitest: 204 tests (engines, golden scoring snapshots, storage failures, contracts, migrations)
-npm run e2e        # Playwright: 25 browser tests incl. visual QA (needs `npx playwright install chromium` once)
+npm test           # Vitest: 231 tests (engines, golden scoring snapshots, storage failures, contracts, migrations, API client, accounts, upload)
+npm run e2e        # Playwright: 25 browser tests incl. visual QA (needs `npx playwright install chromium` once);
+                   # e2e/account.spec.ts runs only with E2E_BACKEND=1 and the Django backend on :8000
                    # if a dev server is already running: E2E_PORT=3000 npm run e2e
 npm run build
 ```
@@ -186,7 +214,7 @@ onboarding, in Settings, or from any notice.
 ### Planned (not built in phase 1)
 - English translation. The dictionary structure and fallback exist; the
   selector shows English as "U pripremi" (in preparation).
-- Backend, accounts and sync. See [docs/BACKEND_ROADMAP.md](docs/BACKEND_ROADMAP.md).
+- Password reset by email, an offline outbox for writes made while the server is unreachable, and paginated history. See [docs/BACKEND_ROADMAP.md](docs/BACKEND_ROADMAP.md).
 - Notifications or sounds when a session ends, a break timer, and longer exercise programmes.
 - English translation of exercise content, and per-exercise CVD alternatives
   for Stroop beyond the warning.

@@ -9,6 +9,7 @@ export type PersistErrorCode =
   | "conflict" // record changed elsewhere / 409
   | "network" // request failed before a response
   | "unauthorized" // 401 / 403
+  | "invalid" // the server refused the data (400)
   | "unknown";
 
 export class PersistError extends Error {
@@ -16,13 +17,19 @@ export class PersistError extends Error {
   /** Storage key involved, for corrupt data. */
   readonly key?: string;
   readonly cause?: unknown;
+  /** HTTP status, when the error came from the API. */
+  readonly status?: number;
+  /** Per-field messages from a 400 response. */
+  readonly fields?: Record<string, unknown>;
 
-  constructor(code: PersistErrorCode, message: string, opts: { key?: string; cause?: unknown } = {}) {
+  constructor(code: PersistErrorCode, message: string, opts: { key?: string; cause?: unknown; status?: number; fields?: Record<string, unknown> } = {}) {
     super(message);
     this.name = "PersistError";
     this.code = code;
     this.key = opts.key;
     this.cause = opts.cause;
+    this.status = opts.status;
+    this.fields = opts.fields;
   }
 }
 

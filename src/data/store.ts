@@ -8,6 +8,7 @@ import type {
   ProgramRun,
 } from "@/domain/types";
 import { LocalStorageRepository, emptyData } from "./adapters/local-storage";
+import { readAuthHint } from "./auth-hint";
 import { PersistError, type WriteResult, isPersistError } from "./errors";
 import type { NeuroFocusRepository } from "./repository";
 
@@ -49,9 +50,14 @@ const toError = (e: unknown) => (isPersistError(e) ? e : new PersistError("unkno
  * data that is not actually stored, and the caller keeps its input for a retry.
  * Writes run one at a time, in order, which an HTTP adapter will rely on.
  */
-export function createStore(repository: NeuroFocusRepository) {
+export function createStore(initialRepository: NeuroFocusRepository, opts: { held?: boolean } = {}) {
+  let repository = initialRepository;
   let state = initialState;
   let loadStarted = false;
+  /** While held, nothing loads (e.g. until we know whether the user is signed in). */
+  let held = opts.held ?? false;
+  /** Bumped on every repository switch so a slow load from the old one cannot land. */
+  let generation = 0;
   let queue: Promise<unknown> = Promise.resolve();
   let resyncAfterQueue = false;
   let unsubscribeExternal: (() => void) | null = null;
@@ -64,10 +70,13 @@ export function createStore(repository: NeuroFocusRepository) {
   };
 
   async function load() {
+    const gen = generation;
     try {
       const data = await repository.load();
+      if (gen !== generation) return;
       patch({ status: "ready", ready: true, data, loadError: null });
     } catch (e) {
+      if (gen !== generation) return;
       const error = toError(e);
       if (error.code === "corrupt") {
         // Keep memory empty and refuse writes: the stored text must not be overwritten.
@@ -80,7 +89,7 @@ export function createStore(repository: NeuroFocusRepository) {
   }
 
   function ensureLoaded() {
-    if (loadStarted) return;
+    if (loadStarted || held || listeners.size === 0) return;
     loadStarted = true;
     void load();
     unsubscribeExternal =
@@ -130,6 +139,33 @@ export function createStore(repository: NeuroFocusRepository) {
       };
     },
     getSnapshot: () => state,
+    /**
+     * Points the store at another repository (signing in or out). Waits for queued
+     * writes against the old one, then shows a loading state and reads the new one.
+     * Nothing is copied between repositories.
+     */
+    async useRepository(next: NeuroFocusRepository) {
+      held = false;
+      if (next === repository) {
+        ensureLoaded();
+        return;
+      }
+      await queue.catch(() => undefined);
+      generation += 1;
+      unsubscribeExternal?.();
+      unsubscribeExternal = null;
+      repository = next;
+      loadStarted = false;
+      state = { ...initialState };
+      emit();
+      ensureLoaded();
+    },
+    /** Lets a held store load with its current repository. */
+    release() {
+      held = false;
+      ensureLoaded();
+    },
+    repository: () => repository,
     getServerSnapshot: () => initialState,
     /** Resolves when all queued writes have settled (tests, navigation guards). */
     settled: () => queue.then(() => undefined),
@@ -202,6 +238,7 @@ export function createStore(repository: NeuroFocusRepository) {
   };
 }
 
-export const appStore = createStore(new LocalStorageRepository());
+export const localRepository = new LocalStorageRepository();
+export const appStore = createStore(localRepository, { held: readAuthHint() === "signed-in" });
 export type AppStore = ReturnType<typeof createStore>;
 export type AppActions = AppStore["actions"];

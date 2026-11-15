@@ -1,17 +1,16 @@
 "use client";
 
-import { Check, Download, Trash } from "lucide-react";
-import Link from "next/link";
+import { Check, Download, Trash, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
 import { PageHeader, Skeleton } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { activeFocusStore } from "@/data/active-focus";
-import { useActions, useAppState, useMessages } from "@/data/hooks";
+import { useActions, useAppState, useAuth, useMessages } from "@/data/hooks";
 import { FOCUS_PRESETS, GOAL_IDS } from "@/domain/catalog";
 import type { Locale, MotionPreference, TextSize, ThemePreference } from "@/domain/types";
 import { AVAILABLE_LOCALES } from "@/i18n";
@@ -40,6 +39,7 @@ export function SettingsScreen() {
   const router = useRouter();
   const actions = useActions();
   const { ready, data } = useAppState();
+  const auth = useAuth();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [nameSaved, setNameSaved] = useState(false);
@@ -213,7 +213,7 @@ export function SettingsScreen() {
           />
         </Section>
 
-        <Section id="data" title={m.settings.data} lead={m.settings.dataLead}>
+        <Section id="data" title={m.settings.data} lead={auth.status === "signed-in" ? m.settings.dataLeadSynced : m.settings.dataLead}>
           <Switch
             label={m.settings.showDemo}
             description={m.settings.showDemoHelp}
@@ -235,22 +235,27 @@ export function SettingsScreen() {
               <Trash aria-hidden />
               {m.settings.deleteAll}
             </Button>
-            <p className="text-sm text-ink-muted">{m.settings.deleteHelp}</p>
+            <p className="text-sm text-ink-muted">{auth.status === "signed-in" ? m.settings.account.deleteSignedIn : m.settings.deleteHelp}</p>
           </div>
         </Section>
 
-        <Section id="account" title={m.settings.account.title} lead={m.settings.account.lead} badge={m.settings.planned}>
-          <ul className="flex flex-col gap-2 text-sm text-ink-muted">
-            {m.settings.account.items.map((it) => (
-              <li key={it} className="flex gap-2.5">
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-line-strong" />
-                {it}
-              </li>
-            ))}
-          </ul>
-          <Link href="/account" className="w-fit text-sm font-semibold text-accent-hover underline-offset-4 hover:underline dark:text-accent">
-            {m.settings.account.preview}
-          </Link>
+        <Section
+          id="account"
+          title={m.settings.account.title}
+          lead={
+            auth.status === "signed-in" && auth.user
+              ? m.settings.account.signedIn(auth.user.email)
+              : auth.status === "unavailable"
+                ? m.settings.account.leadUnavailable
+                : m.settings.account.leadLocal
+          }
+        >
+          {auth.status === "anonymous" || auth.status === "signed-in" ? (
+            <ButtonLink href="/account" variant="secondary" className="w-fit">
+              <UserRound aria-hidden />
+              {auth.status === "signed-in" ? m.settings.account.manage : m.settings.account.open}
+            </ButtonLink>
+          ) : null}
         </Section>
 
         <Section id="about" title={m.settings.about}>

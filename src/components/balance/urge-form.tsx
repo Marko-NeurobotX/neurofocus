@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Textarea } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
-import { useActions, useMessages } from "@/data/hooks";
+import { useActions, useAuth, useMessages } from "@/data/hooks";
 import { TRIGGERS } from "@/domain/catalog";
 import type { DistractionEvent, TriggerId } from "@/domain/types";
 import { cn, newId } from "@/lib/utils";
@@ -14,6 +14,7 @@ type Outcome = NonNullable<DistractionEvent["outcome"]>;
 
 export function UrgeForm() {
   const m = useMessages();
+  const signedIn = useAuth().status === "signed-in";
   const actions = useActions();
   const [trigger, setTrigger] = useState<TriggerId | null>(null);
   const [intensity, setIntensity] = useState<Intensity>(3);
@@ -118,7 +119,7 @@ export function UrgeForm() {
         ) : null}
       </div>
 
-      <Field id="urge-note" label={m.balance.noteLabel} help={m.balance.noteHelp}>
+      <Field id="urge-note" label={m.balance.noteLabel} help={signedIn ? m.balance.noteHelpSynced : m.balance.noteHelp}>
         <Textarea
           id="urge-note"
           rows={2}

@@ -8,7 +8,7 @@ import { Logo } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
-import { useActions, useAppState, useMessages } from "@/data/hooks";
+import { useActions, useAppState, useAuth, useMessages } from "@/data/hooks";
 import { GOAL_IDS } from "@/domain/catalog";
 import { CATEGORIES } from "@/domain/exercises";
 import type { GoalId } from "@/domain/types";
@@ -32,6 +32,7 @@ export function OnboardingFlow() {
   const router = useRouter();
   const actions = useActions();
   const { ready, data } = useAppState();
+  const signedIn = useAuth().status === "signed-in";
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [goals, setGoals] = useState<GoalId[]>([]);
@@ -196,10 +197,10 @@ export function OnboardingFlow() {
           {step === 2 ? (
             <>
               <h1 ref={headingRef} tabIndex={-1} className={heading}>
-                {o.privacy.title}
+                {signedIn ? o.privacy.titleSynced : o.privacy.title}
               </h1>
               <ul className="grid gap-3 md:grid-cols-3">
-                {o.privacy.points.map((p, i) => {
+                {(signedIn ? o.privacy.pointsSynced : o.privacy.points).map((p, i) => {
                   const Icon = PRIVACY_ICONS[i];
                   return (
                     <li key={p.title} className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-surface p-5">
