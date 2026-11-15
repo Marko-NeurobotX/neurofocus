@@ -330,6 +330,28 @@ export function createAuth(deps: AuthDeps) {
       }
     },
 
+    /** Asks for a reset link. The server answers the same way whether or not the address has an account. */
+    async requestPasswordReset(email: string): Promise<AuthResult> {
+      try {
+        await client.primeCsrf();
+        await client.request("POST", "auth/password-reset/", { email });
+        return { ok: true };
+      } catch (e) {
+        return fail(e);
+      }
+    },
+
+    /** Sets a new password from an emailed link (uid + token). Does not sign in. */
+    async confirmPasswordReset(uid: string, token: string, newPassword: string): Promise<AuthResult> {
+      try {
+        await client.primeCsrf();
+        await client.request("POST", "auth/password-reset/confirm/", { uid, token, newPassword });
+        return { ok: true };
+      } catch (e) {
+        return fail(e);
+      }
+    },
+
     async changePassword(currentPassword: string, newPassword: string): Promise<AuthResult> {
       try {
         await client.request("POST", "auth/password/", { currentPassword, newPassword });

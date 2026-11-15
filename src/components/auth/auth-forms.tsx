@@ -2,6 +2,7 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { useMessages } from "@/data/hooks";
@@ -121,7 +122,9 @@ export function LoginForm(props: AuthFormProps) {
         <Button type="submit" size="lg" disabled={props.pending}>
           {m.auth.submitLogin}
         </Button>
-        <p className="text-sm text-ink-muted">{m.auth.forgotNote}</p>
+        <Link href="/account/reset" className="w-fit text-sm font-semibold text-accent-hover underline-offset-4 hover:underline dark:text-accent">
+          {m.auth.forgotLink}
+        </Link>
       </fieldset>
     </form>
   );
