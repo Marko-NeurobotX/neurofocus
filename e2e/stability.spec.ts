@@ -60,7 +60,7 @@ test("a change in one tab appears in the other without reload", async ({ context
   const b = await context.newPage();
   await a.goto("/balance");
   await b.goto("/balance");
-  await expect(b.getByText("Dnevnik je prazan.").or(b.getByRole("heading", { name: "Dnevnik" }))).toBeVisible();
+  await expect(b.getByRole("heading", { name: "Dnevnik" })).toBeVisible();
   await a.locator("label").filter({ hasText: /^Stres$/ }).click();
   await a.getByRole("radio", { name: "Popušteno" }).click();
   await a.getByRole("textbox", { name: /Bilješka/ }).fill("iz kartice A");

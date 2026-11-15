@@ -9,7 +9,36 @@ frontend. It has no backend, accounts or AI, and all data stays in the browser.
 
 UI language: Montenegrin (Latin script). The codebase is prepared for English.
 
-## Stabilisation (current): reliable data before Django
+## Visual redesign "Laboratorija" (current)
+
+Brighter identity on white surfaces:
+- one interactive blue, and four category colours (attention yellow, memory
+  violet, control coral, speed mint), each with an emblem
+- Bricolage Grotesque titles over Onest body text
+- light theme by default
+
+Design tokens, component rules, the page-by-page plan and the stimulus-colour
+review are in [docs/DESIGN.md §9](docs/DESIGN.md). Before/after screenshots
+are in [docs/redesign](docs/redesign/README.md).
+
+Main UX changes:
+- **Dashboard order:** exercise → programme → focus → progress.
+- **User-only statistics** on the dashboard and in Balance. Insights has an
+  exclusive switch between "Moji podaci" (my data) and "Primjer" (demo).
+- **Library:** category filter, the four core exercises featured, and tiles
+  that separate category from difficulty.
+- **Exercise screens:** Start reachable at once on phones; instructions,
+  history and science in tabs.
+- **Results:** outcome breakdowns and zero-based charts.
+- **Focus:** a distraction-free shell while a session runs.
+- **Settings:** section cards and an "U pripremi" (in preparation) account
+  area, plus reusable auth components previewed at `/account`. They are
+  disabled and not in the navigation.
+
+Contracts, scoring, timing, stimuli (frozen `--stim-*` tokens), persistence
+and migrations are unchanged.
+
+## Stabilisation: reliable data before Django
 
 **Data protection** (`src/data/adapters/local-storage.ts`, `src/data/store.ts`):
 - Unreadable or malformed stored data is never overwritten.
@@ -124,7 +153,7 @@ npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
 npm test           # Vitest: 204 tests (engines, golden scoring snapshots, storage failures, contracts, migrations)
-npm run e2e        # Playwright: 20 browser tests (needs `npx playwright install chromium` once)
+npm run e2e        # Playwright: 25 browser tests incl. visual QA (needs `npx playwright install chromium` once)
                    # if a dev server is already running: E2E_PORT=3000 npm run e2e
 npm run build
 ```

@@ -29,6 +29,7 @@ export function Switch({
           </p>
         ) : null}
       </div>
+      {/* 44 px hit area around a 28 px track. */}
       <button
         id={id}
         type="button"
@@ -36,18 +37,22 @@ export function Switch({
         aria-checked={checked}
         aria-describedby={description ? `${id}-d` : undefined}
         onClick={() => onChange(!checked)}
-        className={cn(
-          "relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-[var(--dur)]",
-          checked ? "border-accent bg-accent" : "border-line-strong bg-surface-2",
-        )}
+        className="-my-2 -mr-1 inline-flex h-11 w-14 shrink-0 items-center justify-center rounded-full"
       >
         <span
           aria-hidden
           className={cn(
-            "inline-block size-5 rounded-full bg-surface shadow-sm transition-transform duration-[var(--dur)] ease-[var(--ease-out)]",
-            checked ? "translate-x-[22px]" : "translate-x-[3px]",
+            "relative inline-flex h-7 w-12 items-center rounded-full border transition-colors duration-[var(--dur)]",
+            checked ? "border-accent bg-accent" : "border-line-strong bg-surface-2",
           )}
-        />
+        >
+          <span
+            className={cn(
+              "inline-block size-5 rounded-full bg-surface shadow-sm transition-transform duration-[var(--dur)] ease-[var(--ease-out)]",
+              checked ? "translate-x-[22px]" : "translate-x-[3px]",
+            )}
+          />
+        </span>
       </button>
     </div>
   );

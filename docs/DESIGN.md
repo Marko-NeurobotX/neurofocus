@@ -176,3 +176,95 @@ The app shell stays calm: lake green and reed only. Richer colour appears only
   of a generic icon.
 - Feedback always pairs an icon and a word ("Tačno" with a check, "Netačno"
   with an X) with colour.
+
+## 9. Phase 3 redesign: "Laboratorija" (supersedes §3–5 for colour and type)
+
+The muted "Jezero" palette is replaced by a brighter, more distinctive
+identity. It is still restrained: colour carries meaning, layout carries
+calm. The phase-1 sections above remain as history.
+
+### Page-by-page plan (as implemented)
+
+| Page | Before | After |
+| --- | --- | --- |
+| Welcome | Text-heavy hero, one ring illustration | Hero plus a "lab bench" of real stimuli from the four categories, three product areas, science strip |
+| Onboarding | 4 text steps | 3 visual steps: categories + is/isn't, goal tiles, privacy + where to start |
+| Dashboard | Focus form first; weekly totals mixed demo and user data | Exercise → programme → focus → progress; user data only; explicit empty state |
+| Library | 12 near-identical rows | Filter chips, 4 core exercises, programmes, colour-coded category sections, tiles that separate category from difficulty |
+| Exercise | Start buried below long text on mobile | Category header, settings and Start first, sticky start bar, tabs for instructions / history / science |
+| Results | One big number | Hero with comparison, accuracy / RT / trials, outcome breakdown, honest charts, limitations |
+| Insights | Demo stacked on user bars | Exclusive source switch; zero-based trend axes |
+| Focus / Balance | Plain | Calm card and distraction-free running shell / user-only stats as tinted tiles |
+| Settings | One long column | Section cards with sticky nav; account area labelled "U pripremi"; auth components |
+
+### Tokens (`src/app/globals.css`)
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--bg` | `#F6F7FB` | `#0D1120` | Page |
+| `--surface` | `#FFFFFF` | `#151A2C` | Cards, inputs |
+| `--surface-2` | `#EEF1F7` | `#1D2337` | Tracks, segmented controls |
+| `--ink` / `--ink-muted` | `#151A2D` / `#525B73` (6.8:1) | `#ECEFF8` / `#A3ABC2` | Text |
+| `--line` / `--line-strong` | `#E2E6EF` / `#8A93A8` (3.1:1) | `#272E45` / `#6A7593` | Hairlines / control borders (WCAG 1.4.11) |
+| `--accent` | `#2F5BEA` (white text 5.5:1) | `#7C9BFF` | The one interactive colour |
+| `--cat-attention` | `#F6B826`, ink `#8A5F00` | `#FFCF5C` | Attention and concentration |
+| `--cat-memory` | `#7B4FE0`, ink `#6339C6` | `#B39BFF` | Memory and working memory |
+| `--cat-control` | `#E8503F`, ink `#C23A2B` | `#FF8A7A` | Cognitive control |
+| `--cat-speed` | `#14A37F`, ink `#0B7A5E` | `#4FD6AE` | Processing speed and flexibility |
+| `--reed` | `#C23A2B` | `#FF8A7A` | Distractions and urges |
+
+Each category has `-ink` (text, ≥ 4.5:1), `-soft` (tint; in dark mode a 15 %
+oklab mix into the surface), and a geometric emblem
+(`src/components/training/category.tsx`).
+
+- **Type:** Bricolage Grotesque (titles, display numbers) with Onest (body,
+  UI; Latin Extended and Cyrillic).
+- **Radii:** 8 / 12 / 20 / 28 px.
+- **Shadow:** one tinted `.shadow-lift`.
+- **Texture:** `.lab-grid` graph paper, static and decorative, only on
+  category-tinted surfaces.
+- **Theme:** light is the default regardless of OS; "Kao sistem" follows the
+  OS; dark is optional.
+
+### Component rules
+
+1. **One elevated element per view.** The primary action area gets
+   `.shadow-lift`; everything else is a bordered surface or plain layout.
+2. **Category colour only where a category is meant:** library, exercise
+   header, result hero, emblems. Never on generic chrome.
+3. **Colour never carries meaning alone.** Pair it with an emblem or glyph,
+   a label, a pattern (demo hatch), or an icon (✓ / ✕ feedback, arrows for
+   better / worse).
+4. **Controls are at least 40 px tall.** The switch has a 44 px hit area. This
+   is checked by `e2e/visual-qa.spec.ts`.
+5. **Charts never exaggerate change.** `honestDomain()` always includes zero,
+   uses 0–100 for percentages, and keeps a zero line for signed metrics.
+6. **Demo data and user data never share a chart or a total.** Dashboard and
+   Balance are user-only; Insights has an exclusive source switch.
+7. **Motion:** 150–220 ms transitions on user actions only, and a subtle
+   hover lift on core tiles. All motion is removed under reduced motion.
+
+### Stimulus colour review (experimental consistency)
+
+Several stimuli used to borrow category tokens:
+- task-switching cue frames
+- the Go/No-Go "go" circle and "no-go" square
+- the SART mask
+- lit Memory Grid and N-back cells
+
+Recolouring the categories would have silently changed those stimuli. They now
+use frozen `--stim-cue-a`, `--stim-cue-b`, `--stim-lit` and `--stim-neutral`
+tokens with their exact phase-2 values.
+
+The Stroop inks (`--stroop-*`) and the Okabe–Ito tones (`--tone-*`) are
+unchanged. Task conditions, timings and scoring are unchanged; the golden
+scoring snapshots still pass.
+
+Two neutral values did change slightly:
+- The page background behind stimuli moved from `#F2F4F2` to `#F6F7FB`.
+- Ink moved from `#17201D` to `#151A2D`.
+
+Both are luminance differences under 2 %, which we judge to have no
+experimental consequence for these within-person, within-device measures.
+Results recorded after the change keep the same `taskVersion`. If a future
+change alters a stimulus or its surround meaningfully, bump `TASK_VERSIONS`.
