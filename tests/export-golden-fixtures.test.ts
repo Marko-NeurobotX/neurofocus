@@ -1,13 +1,17 @@
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TASK_VERSIONS, configKey } from "@/domain/exercises";
-import type { DifficultyLevel, ExerciseResult, TrialRecord } from "@/domain/types";
+import { type ExerciseOptions, TASK_VERSIONS, configKey } from "@/domain/exercises";
+import type { DifficultyLevel, ExerciseId, ExerciseResult, TrialRecord } from "@/domain/types";
 import { type Trial, recordTrial, trialAccuracy } from "@/lib/exercises/engine";
 import { mulberry32 } from "@/lib/exercises/rng";
 import type { DiscreteLogic } from "@/lib/exercises/engine";
 import { flanker } from "@/lib/exercises/flanker";
 import { goNoGo } from "@/lib/exercises/go-no-go";
 import { nBack } from "@/lib/exercises/n-back";
+import { patternRecognition } from "@/lib/exercises/pattern-recognition";
+import { type RecallLogic, expectedResponse, memoryGrid, recallRecord, sequenceRecall } from "@/lib/exercises/recall";
+import { ruleShift } from "@/lib/exercises/rule-shift";
+import { symbolMatching } from "@/lib/exercises/symbol-matching";
 import { sustainedAttention } from "@/lib/exercises/sustained-attention";
 import { taskSwitching } from "@/lib/exercises/task-switching";
 import { visualSearch } from "@/lib/exercises/visual-search";
@@ -35,12 +39,12 @@ function uuid(rand: () => number) {
 }
 
 interface Spec {
-  id: "stroop" | "flanker" | "go-no-go" | "task-switching" | "sustained-attention" | "visual-search" | "n-back";
+  id: ExerciseId;
   /** Levels the exercise offers (default: all four). */
   levels?: DifficultyLevel[];
   logic: DiscreteLogic<never, unknown>;
-  /** Option sets to export for every level. */
-  optionSets: Record<string, boolean>[];
+  /** Option sets to export for every level (recorded as difficulty.options, as the app does). */
+  optionSets: ExerciseOptions[];
   /** Variants to export (undefined = the exercise has none). */
   variants?: string[];
   /** Plausible wrong answers for a trial (only real response keys); empty = the wrong answer is no response. */
@@ -51,7 +55,14 @@ interface Spec {
   adaptiveProfiles?: Profile[];
   /** Extra runs at fixed levels, for metrics that only appear with many errors. */
   extraRuns?: { level: DifficultyLevel; profile: Profile }[];
+  /** No response window: the app always records a response, so a simulated omission becomes an error. */
+  untimed?: boolean;
+  /** Active session time before trial i (only fixed-duration sessions read it). Default i × 1100 ms. */
+  clock?: (history: TrialRecord[]) => number;
 }
+
+/** Extra id salt for exercises added after the first seven, so their fixture ids stay unique. */
+const SALT: Partial<Record<ExerciseId, number>> = { "symbol-matching": 900, "rule-shift": 1000, "pattern-recognition": 1100 };
 
 /** Error rate as a function of trial index. "typical" (~84 % correct) is the default for every run. */
 type Profile = "typical" | "skilled" | "fading" | "late-fading";
@@ -125,6 +136,36 @@ const SPECS: Spec[] = [
     deadline: (p) => p.soaMs as number,
     adaptiveProfiles: ["skilled", "fading", "late-fading"],
   },
+  {
+    id: "symbol-matching",
+    logic: symbolMatching as never,
+    optionSets: [{ shapeOnly: false }, { shapeOnly: true }, { shapeOnly: false, tones: "pattern" }],
+    wrong: (t) => [t.expected === "same" ? "different" : "same"],
+    deadline: () => 0,
+    untimed: true,
+    // 900 ms "ready", then each trial's response time plus the 150 ms interval.
+    clock: (h) => 900 + h.reduce((a, r) => a + (r.rtMs ?? 0) + 150, 0),
+    adaptiveProfiles: ["skilled", "fading", "late-fading"],
+  },
+  {
+    id: "rule-shift",
+    logic: ruleShift as never,
+    levels: ["beginner", "intermediate", "advanced"],
+    optionSets: [{}, { tones: "pattern" }],
+    wrong: (t) => ["0", "1", "2", "3"].filter((k) => k !== t.expected),
+    deadline: () => 0,
+    untimed: true,
+    // Many errors: few categories, more perseveration; near-perfect: every category.
+    extraRuns: [{ level: "intermediate", profile: "fading" }, { level: "advanced", profile: "skilled" }],
+  },
+  {
+    id: "pattern-recognition",
+    logic: patternRecognition as never,
+    optionSets: [{}, { tones: "pattern" }],
+    wrong: (t) => Array.from({ length: t.data.options as number }, (_, k) => String(k)).filter((k) => k !== t.expected),
+    deadline: () => 60_000,
+    adaptiveProfiles: ["skilled", "fading", "late-fading"],
+  },
 ];
 
 /** Simulated participant: errors pick another real response, plus anticipations and deadline misses. */
@@ -136,7 +177,7 @@ function participant(spec: Spec, seed: number, deadlineMs: number, profile: Prof
     const r = rand() / scale;
     const rt = 380 + Math.round(rand() * 420) + (t.condition === "incongruent" ? 110 : t.condition === "congruent" ? -30 : 0);
     if (r < 0.03) return { response: t.expected, rt: 60 + Math.round(rand() * 80) }; // anticipation
-    if (r < 0.08) return { response: null, rt: null }; // no response
+    if (r < 0.08 && !spec.untimed) return { response: null, rt: null }; // no response
     if (r < 0.16) {
       const options = spec.wrong(t);
       if (!options.length) return { response: null, rt: null };
@@ -150,7 +191,7 @@ function participant(spec: Spec, seed: number, deadlineMs: number, profile: Prof
 function run(
   spec: Spec,
   level: DifficultyLevel,
-  options: Record<string, boolean>,
+  options: ExerciseOptions,
   seed: number,
   profile: Profile = "typical",
   variant?: string,
@@ -163,14 +204,14 @@ function run(
   const answer = participant(spec, seed, deadlineMs, profile);
   const history: TrialRecord[] = [];
   for (let i = 0; i < 500; i++) {
-    const t = session.next({ history, elapsedMs: i * 1100 });
+    const t = session.next({ history, elapsedMs: spec.clock ? spec.clock(history) : i * 1100 });
     if (!t) break;
     let { response, rt } = answer(t);
     if (deadlineMs && rt !== null && rt > deadlineMs) [response, rt] = [null, null];
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0) + (spec.id === "visual-search" ? 700 : 0) + (spec.id === "n-back" ? 800 : 0) + (variant === "symbol" ? 90 : 0));
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0) + (spec.id === "sustained-attention" ? 600 : 0) + (spec.id === "visual-search" ? 700 : 0) + (spec.id === "n-back" ? 800 : 0) + (variant === "symbol" ? 90 : 0) + (SALT[spec.id] ?? 0) + (options.shapeOnly ? 11 : 0) + (options.tones ? 13 : 0));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),
@@ -179,7 +220,7 @@ function run(
     source: "user",
     exerciseId: spec.id,
     sessionId: uuid(rand),
-    difficulty: { level, params, options: timed ? { timed: true } : {} },
+    difficulty: { level, params, options: { ...options } },
     ...(variant ? { variant } : {}),
     configKey: configKey(spec.id, level, variant, options),
     seed,
@@ -194,6 +235,126 @@ function run(
     medianRtMs: scored.medianRtMs,
   };
 }
+
+function fnv1a(text: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+
+/** Span tasks: P(error) grows with length above the start; "fading" fails from trial 7 on, "poor" almost always. */
+type RecallProfile = "typical" | "skilled" | "fading" | "poor";
+const RECALL_ERROR: Record<RecallProfile, (length: number, start: number, i: number) => number> = {
+  typical: (len, start) => 0.08 + 0.17 * (len - start),
+  skilled: (len, start) => 0.02 + 0.08 * (len - start),
+  fading: (_len, _start, i) => (i < 7 ? 0.02 : 0.7),
+  poor: () => 0.9,
+};
+
+interface RecallSpec {
+  id: "memory-grid" | "sequence-recall";
+  logic: RecallLogic;
+  variants?: string[];
+  optionSets: ExerciseOptions[];
+  /** Extra runs (first variant, first option set). */
+  extraRuns: { level: DifficultyLevel; profile: RecallProfile }[];
+}
+
+const RECALL_SPECS: RecallSpec[] = [
+  {
+    id: "memory-grid",
+    logic: memoryGrid,
+    variants: ["forward", "reverse", "pattern"],
+    optionSets: [{ speed: "standard" }, { speed: "slow" }, { speed: "fast" }],
+    extraRuns: [
+      { level: "adaptive", profile: "skilled" },
+      { level: "adaptive", profile: "fading" },
+      { level: "beginner", profile: "poor" },
+    ],
+  },
+  {
+    id: "sequence-recall",
+    logic: sequenceRecall,
+    optionSets: [{}, { tones: "pattern" }],
+    extraRuns: [
+      { level: "adaptive", profile: "skilled" },
+      { level: "adaptive", profile: "fading" },
+      { level: "beginner", profile: "poor" },
+    ],
+  },
+];
+
+function runRecall(spec: RecallSpec, level: DifficultyLevel, options: ExerciseOptions, seed: number, profile: RecallProfile, variant?: string): ExerciseResult {
+  const p = spec.logic.params(level, variant, options);
+  const rand = mulberry32(seed * 17 + 3 + (profile === "typical" ? 0 : profile.length * 31));
+  const history: TrialRecord[] = [];
+  let durationMs = 0;
+  for (let i = 0; i < 60; i++) {
+    const t = spec.logic.next(history, p, seed);
+    if (!t) break;
+    const expected = expectedResponse(t);
+    let response = [...expected];
+    if (rand() < Math.min(0.95, Math.max(0, RECALL_ERROR[profile](t.length, p.startLength, i)))) {
+      const k = Math.floor(rand() * response.length);
+      if (t.order !== "any" && response.length > 1 && rand() < 0.5) {
+        // Order error: two neighbours swapped (the same items, wrong positions).
+        const j = k === response.length - 1 ? k - 1 : k + 1;
+        [response[k], response[j]] = [response[j], response[k]];
+      } else {
+        // Item error: one item that was not presented at that position (never a repeat in the pattern variant).
+        const others = Array.from({ length: p.pool }, (_, x) => x).filter((x) => x !== response[k] && (t.order !== "any" || !response.includes(x)));
+        response[k] = others[Math.floor(rand() * others.length)];
+      }
+    }
+    if (t.order === "any") response = response.toSorted(() => rand() - 0.5);
+    const rt = 650 * t.length + Math.round(rand() * 900);
+    durationMs += rt + t.length * (t.itemMs + t.gapMs) + 1200;
+    history.push(recallRecord(t, response, rt + rand(), rand() < 0.5 ? "mouse" : "touch"));
+  }
+  const scored = spec.logic.score(history, p);
+  const ids = mulberry32(fnv1a(`${spec.id}|${variant}|${level}|${JSON.stringify(options)}|${profile}|${seed}`));
+  const start = Date.UTC(2026, 10, 2, 9, 0, 0) + seed * 60_000;
+  return {
+    id: uuid(ids),
+    schemaVersion: 3,
+    taskVersion: TASK_VERSIONS[spec.id],
+    source: "user",
+    exerciseId: spec.id,
+    sessionId: uuid(ids),
+    difficulty: { level, params: p, options: { ...options } },
+    ...(variant ? { variant } : {}),
+    configKey: configKey(spec.id, level, variant, options),
+    seed,
+    startedAt: new Date(start).toISOString(),
+    completedAt: new Date(start + durationMs).toISOString(),
+    durationMs,
+    interruptions: 0,
+    trials: history,
+    metrics: scored.metrics,
+    primaryMetric: scored.primaryMetric,
+    accuracy: trialAccuracy(history),
+    ...(scored.medianRtMs !== undefined ? { medianRtMs: scored.medianRtMs } : {}),
+  };
+}
+
+describe.skipIf(!OUT)("export golden fixtures for the span tasks", () => {
+  for (const spec of RECALL_SPECS) {
+    it(`writes ${spec.id} results`, () => {
+      const variants = spec.variants ?? [undefined];
+      const results = [
+        ...variants.flatMap((variant) => LEVELS.flatMap((level) => SEEDS.map((seed) => runRecall(spec, level, spec.optionSets[0], seed, "typical", variant)))),
+        // Other option sets: at every level for the first variant.
+        ...spec.optionSets.slice(1).flatMap((options) => LEVELS.flatMap((level) => SEEDS.map((seed) => runRecall(spec, level, options, seed, "typical", variants[0])))),
+        ...spec.extraRuns.flatMap(({ level, profile }) => SEEDS.map((seed) => runRecall(spec, level, spec.optionSets[0], seed, profile, variants[0]))),
+      ];
+      expect(new Set(results.map((r) => r.id)).size).toBe(results.length);
+      writeFileSync(
+        `${OUT}/${spec.id}_golden.json`,
+        JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", exercise: spec.id, results }, null, 1) + "\n",
+      );
+    });
+  }
+});
 
 describe.skipIf(!OUT)("export golden fixtures for the backend", () => {
   for (const spec of SPECS) {
