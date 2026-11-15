@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Download, Trash } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,17 +18,22 @@ import { AVAILABLE_LOCALES } from "@/i18n";
 import { downloadText } from "@/lib/download";
 import { cn } from "@/lib/utils";
 
-function Section({ title, children, lead }: { title: string; lead?: string; children: ReactNode }) {
+function Section({ id, title, children, lead, badge }: { id: string; title: string; lead?: string; badge?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-6 border-t border-line py-10 md:grid-cols-[220px_1fr] md:gap-12">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {lead ? <p className="text-sm text-ink-muted">{lead}</p> : null}
+    <section id={id} aria-labelledby={`${id}-t`} className="flex scroll-mt-24 flex-col gap-6 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-7">
+      <div className="flex flex-col gap-1.5">
+        <h2 id={`${id}-t`} className="flex items-center gap-2.5 text-xl font-bold">
+          {title}
+          {badge ? <span className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 font-sans text-xs font-semibold text-ink-muted">{badge}</span> : null}
+        </h2>
+        {lead ? <p className="max-w-[60ch] text-sm text-ink-muted">{lead}</p> : null}
       </div>
-      <div className="flex max-w-xl flex-col gap-8">{children}</div>
+      <div className="flex max-w-xl flex-col gap-7">{children}</div>
     </section>
   );
 }
+
+const SECTIONS = ["profile", "appearance", "accessibility", "focus", "language", "data", "account", "about"] as const;
 
 export function SettingsScreen() {
   const m = useMessages();
@@ -77,71 +83,20 @@ export function SettingsScreen() {
     <div className="flex flex-col gap-8">
       <PageHeader title={m.settings.title} />
 
-      <div>
-        <Section title={m.settings.appearance}>
-          <Segmented<ThemePreference>
-            label={m.settings.theme}
-            value={p.theme}
-            onChange={(theme) => actions.updatePreferences({ theme })}
-            options={(["system", "light", "dark"] as const).map((v) => ({ value: v, label: m.settings.themes[v] }))}
-          />
-        </Section>
-
-        <Section title={m.settings.accessibility}>
-          <div className="flex flex-col gap-2">
-            <Segmented<MotionPreference>
-              label={m.settings.motion}
-              value={p.motion}
-              onChange={(motion) => actions.updatePreferences({ motion })}
-              options={(["system", "reduce", "full"] as const).map((v) => ({ value: v, label: m.settings.motions[v] }))}
-            />
-            <p className="text-sm text-ink-muted">{m.settings.motionHelp}</p>
-          </div>
-          <Segmented<TextSize>
-            label={m.settings.textSize}
-            value={p.textSize}
-            onChange={(textSize) => actions.updatePreferences({ textSize })}
-            options={(["default", "large"] as const).map((v) => ({ value: v, label: m.settings.textSizes[v] }))}
-          />
-          <Switch
-            label={m.settings.highContrast}
-            description={m.settings.highContrastHelp}
-            checked={p.highContrast}
-            onChange={(highContrast) => actions.updatePreferences({ highContrast })}
-          />
-          <Switch
-            label={m.settings.stimulusPatterns}
-            description={m.settings.stimulusPatternsHelp}
-            checked={p.stimulusPatterns}
-            onChange={(stimulusPatterns) => actions.updatePreferences({ stimulusPatterns })}
-          />
-        </Section>
-
-        <Section title={m.settings.language} lead={m.settings.languageHelp}>
-          <Segmented<Locale>
-            label={m.settings.language}
-            hideLabel
-            value={p.locale}
-            onChange={(locale) => actions.updatePreferences({ locale })}
-            options={(["me", "en"] as const).map((v) => ({
-              value: v,
-              label: m.settings.languages[v],
-              disabled: !AVAILABLE_LOCALES.includes(v),
-              hint: AVAILABLE_LOCALES.includes(v) ? undefined : m.settings.planned,
-            }))}
-          />
-        </Section>
-
-        <Section title={m.settings.focus}>
-          <Segmented
-            label={m.settings.defaultDuration}
-            value={String(p.defaultFocusMinutes)}
-            onChange={(v) => actions.updatePreferences({ defaultFocusMinutes: Number(v) })}
-            options={FOCUS_PRESETS.map((n) => ({ value: String(n), label: m.common.minutes(n) }))}
-          />
-        </Section>
-
-        <Section title={m.settings.profile}>
+      <div className="grid gap-8 lg:grid-cols-[190px_1fr] lg:gap-10">
+        <nav aria-label={m.settings.title} className="hidden lg:block">
+          <ul className="sticky top-8 flex flex-col gap-0.5">
+            {SECTIONS.map((id) => (
+              <li key={id}>
+                <a href={`#${id}`} className="flex h-10 items-center rounded-[var(--radius-md)] px-3 text-sm font-medium text-ink-muted hover:bg-surface-2 hover:text-ink">
+                  {m.settings.sections[id]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex min-w-0 flex-col gap-4">
+        <Section id="profile" title={m.settings.profile}>
           <form
             className="flex items-end gap-3"
             onSubmit={async (e) => {
@@ -195,7 +150,70 @@ export function SettingsScreen() {
           </fieldset>
         </Section>
 
-        <Section title={m.settings.data} lead={m.settings.dataLead}>
+        <Section id="appearance" title={m.settings.appearance}>
+          <Segmented<ThemePreference>
+            label={m.settings.theme}
+            value={p.theme}
+            onChange={(theme) => actions.updatePreferences({ theme })}
+            options={(["light", "dark", "system"] as const).map((v) => ({ value: v, label: m.settings.themes[v] }))}
+          />
+        </Section>
+
+        <Section id="accessibility" title={m.settings.accessibility}>
+          <div className="flex flex-col gap-2">
+            <Segmented<MotionPreference>
+              label={m.settings.motion}
+              value={p.motion}
+              onChange={(motion) => actions.updatePreferences({ motion })}
+              options={(["system", "reduce", "full"] as const).map((v) => ({ value: v, label: m.settings.motions[v] }))}
+            />
+            <p className="text-sm text-ink-muted">{m.settings.motionHelp}</p>
+          </div>
+          <Segmented<TextSize>
+            label={m.settings.textSize}
+            value={p.textSize}
+            onChange={(textSize) => actions.updatePreferences({ textSize })}
+            options={(["default", "large"] as const).map((v) => ({ value: v, label: m.settings.textSizes[v] }))}
+          />
+          <Switch
+            label={m.settings.highContrast}
+            description={m.settings.highContrastHelp}
+            checked={p.highContrast}
+            onChange={(highContrast) => actions.updatePreferences({ highContrast })}
+          />
+          <Switch
+            label={m.settings.stimulusPatterns}
+            description={m.settings.stimulusPatternsHelp}
+            checked={p.stimulusPatterns}
+            onChange={(stimulusPatterns) => actions.updatePreferences({ stimulusPatterns })}
+          />
+        </Section>
+
+        <Section id="language" title={m.settings.language} lead={m.settings.languageHelp}>
+          <Segmented<Locale>
+            label={m.settings.language}
+            hideLabel
+            value={p.locale}
+            onChange={(locale) => actions.updatePreferences({ locale })}
+            options={(["me", "en"] as const).map((v) => ({
+              value: v,
+              label: m.settings.languages[v],
+              disabled: !AVAILABLE_LOCALES.includes(v),
+              hint: AVAILABLE_LOCALES.includes(v) ? undefined : m.settings.planned,
+            }))}
+          />
+        </Section>
+
+        <Section id="focus" title={m.settings.focus}>
+          <Segmented
+            label={m.settings.defaultDuration}
+            value={String(p.defaultFocusMinutes)}
+            onChange={(v) => actions.updatePreferences({ defaultFocusMinutes: Number(v) })}
+            options={FOCUS_PRESETS.map((n) => ({ value: String(n), label: m.common.minutes(n) }))}
+          />
+        </Section>
+
+        <Section id="data" title={m.settings.data} lead={m.settings.dataLead}>
           <Switch
             label={m.settings.showDemo}
             description={m.settings.showDemoHelp}
@@ -221,11 +239,26 @@ export function SettingsScreen() {
           </div>
         </Section>
 
-        <Section title={m.settings.about}>
+        <Section id="account" title={m.settings.account.title} lead={m.settings.account.lead} badge={m.settings.planned}>
+          <ul className="flex flex-col gap-2 text-sm text-ink-muted">
+            {m.settings.account.items.map((it) => (
+              <li key={it} className="flex gap-2.5">
+                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-line-strong" />
+                {it}
+              </li>
+            ))}
+          </ul>
+          <Link href="/account" className="w-fit text-sm font-semibold text-accent-hover underline-offset-4 hover:underline dark:text-accent">
+            {m.settings.account.preview}
+          </Link>
+        </Section>
+
+        <Section id="about" title={m.settings.about}>
           <p className="leading-relaxed text-ink-muted">{m.settings.aboutBody}</p>
           <p className="text-sm text-ink-muted">{m.common.notMedical}</p>
           <p className="tnum text-sm text-ink-muted">{m.settings.version}</p>
         </Section>
+        </div>
       </div>
 
       <Dialog
