@@ -7,6 +7,7 @@ import { mulberry32 } from "@/lib/exercises/rng";
 import type { DiscreteLogic } from "@/lib/exercises/engine";
 import { flanker } from "@/lib/exercises/flanker";
 import { goNoGo } from "@/lib/exercises/go-no-go";
+import { taskSwitching } from "@/lib/exercises/task-switching";
 import { STROOP_COLORS, stroop } from "@/lib/exercises/stroop";
 
 /**
@@ -31,7 +32,7 @@ function uuid(rand: () => number) {
 }
 
 interface Spec {
-  id: "stroop" | "flanker" | "go-no-go";
+  id: "stroop" | "flanker" | "go-no-go" | "task-switching";
   logic: DiscreteLogic<never, unknown>;
   /** Option sets to export for every level. */
   optionSets: Record<string, boolean>[];
@@ -46,11 +47,13 @@ interface Spec {
 }
 
 /** Error rate as a function of trial index. "typical" (~84 % correct) is the default for every run. */
-type Profile = "typical" | "skilled" | "fading";
+type Profile = "typical" | "skilled" | "fading" | "late-fading";
 const ERROR_RATE: Record<Profile, (i: number) => number> = {
   typical: () => 0.16,
   skilled: () => 0.03,
   fading: (i) => (i < 30 ? 0.03 : 0.45),
+  /** Near-perfect for two 16-trial blocks, then poor: the adaptive step goes up twice, then back down. */
+  "late-fading": (i) => (i < 32 ? 0.01 : 0.5),
 };
 
 const SPECS: Spec[] = [
@@ -78,6 +81,14 @@ const SPECS: Spec[] = [
     wrong: (t) => (t.expected === null ? ["go"] : []),
     deadline: () => 800,
     adaptiveProfiles: ["skilled", "fading"],
+  },
+  {
+    id: "task-switching",
+    logic: taskSwitching as never,
+    optionSets: [{}],
+    wrong: (t) => [t.expected === "left" ? "right" : "left"],
+    deadline: () => 3000,
+    adaptiveProfiles: ["skilled", "fading", "late-fading"],
   },
 ];
 
@@ -124,7 +135,7 @@ function run(
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
-  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : 60) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0));
+  const rand = mulberry32(seed + level.length * 1000 + (timed ? 7 : 0) + (spec.id === "stroop" ? 0 : 500) + (profile === "typical" ? 0 : profile === "skilled" ? 50 : profile === "fading" ? 60 : 80) + (variant === "letters" ? 70 : 0) + (spec.id === "go-no-go" ? 300 : 0) + (spec.id === "task-switching" ? 400 : 0));
   const start = Date.UTC(2026, 10, 1, 9, 0, 0) + seed * 60_000;
   return {
     id: uuid(rand),
