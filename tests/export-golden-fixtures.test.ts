@@ -1,7 +1,8 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type ExerciseOptions, TASK_VERSIONS, configKey } from "@/domain/exercises";
 import type { DifficultyLevel, ExerciseId, ExerciseResult, TrialRecord } from "@/domain/types";
+import { migrateResultV2toV3 } from "@/data/migrations";
 import { type Trial, recordTrial, trialAccuracy } from "@/lib/exercises/engine";
 import { mulberry32 } from "@/lib/exercises/rng";
 import type { DiscreteLogic } from "@/lib/exercises/engine";
@@ -380,6 +381,36 @@ describe.skipIf(!OUT)("export golden fixtures for the backend", () => {
         `${OUT}/${spec.id}_golden.json`,
         JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", exercise: spec.id, results }, null, 1) + "\n",
       );
+    });
+  }
+});
+
+/**
+ * Results recorded before schema 3 (phase 2) and migrated on this device, as "Prenesi na nalog" uploads them:
+ * one golden result per configuration, stripped to the v2 shape, then migrated by the app's own code.
+ * Written to <dir>/<exerciseId>_from_v2.json; the backend must verify them like new results.
+ */
+const FROM_V2: ExerciseId[] = ["memory-grid", "sequence-recall", "symbol-matching", "rule-shift", "pattern-recognition"];
+
+function asMigratedFromV2(r: ExerciseResult): ExerciseResult {
+  const { taskVersion: _version, context: _context, ...rest } = r;
+  const v2 = {
+    ...rest,
+    schemaVersion: 2 as const,
+    difficulty: { level: r.difficulty.level, params: r.difficulty.params },
+    trials: r.trials.map(({ responseMode: _m, scored: _s, outcome: _o, stimulusData: _d, ...t }) => t),
+  };
+  return migrateResultV2toV3(v2 as never, (id) => id);
+}
+
+describe.skipIf(!OUT)("export results migrated from schema 2", () => {
+  for (const id of FROM_V2) {
+    it(`writes ${id} results as migrated from v2`, () => {
+      const golden = JSON.parse(readFileSync(`${OUT}/${id}_golden.json`, "utf8")).results as ExerciseResult[];
+      const one = [...new Map(golden.map((r) => [r.configKey, r])).values()];
+      const results = one.map(asMigratedFromV2);
+      expect(results.every((r) => r.schemaVersion === 3 && r.taskVersion === 1)).toBe(true);
+      writeFileSync(`${OUT}/${id}_from_v2.json`, JSON.stringify({ generatedBy: "tests/export-golden-fixtures.test.ts", exercise: id, results }, null, 1) + "\n");
     });
   }
 });
