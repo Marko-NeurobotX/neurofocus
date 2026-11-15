@@ -20,7 +20,7 @@ UI language: Montenegrin (Latin script). The codebase is prepared for English.
 
 - **Switching.** `src/data/auth.ts` checks the session once per page load (`GET /api/v1/me/`) and points the store at either the `LocalStorageRepository` or the HTTP repository (`src/data/adapters/http.ts`). `useRepository()` in `src/data/store.ts` waits for queued writes before switching.
 - **No flash of local data.** A hint key, `neurofocus:auth-hint`, holds only `"signed-in"`: no id, email or token. While it is set, the store waits for the session check instead of showing local data first.
-- **Upload is opt-in.** After sign-in, the account screen offers to upload records made in this browser. Demo records are never uploaded, and the local copy is never changed or deleted. Client UUIDs make the upload safe to repeat. The server re-scores Stroop, Flanker, Go/No-Go, Task Switching, Sustained Attention, Visual Search and N-back results and stores other exercises as "unverified".
+- **Upload is opt-in.** After sign-in, the account screen offers to upload records made in this browser. Demo records are never uploaded, and the local copy is never changed or deleted. Client UUIDs make the upload safe to repeat. The server re-scores results of all 12 exercises (task version 1), including results migrated from schema v2.
 - **Account screen (`/account`).** Login, registration, upload, password change, sign-out (local data comes back), and account deletion (with password).
 - **Forgotten password (`/account/reset`).** "Zaboravljena lozinka?" under the login form asks for an email and always shows the same answer, whether or not the account exists. The emailed link opens the same page with `uid` and `token`; it works once and for a limited time. In development, Django writes the email to `../neurofocus-backend/var/emails/`.
 - **Settings.** "Delete all data" clears the server records and keeps the account.
@@ -41,6 +41,7 @@ Running with the backend:
 # here: next.config.ts rewrites /api/* to http://127.0.0.1:8000 (override with NEUROFOCUS_API_ORIGIN)
 npm run dev
 E2E_BACKEND=1 E2E_PORT=3000 npx playwright test e2e/account.spec.ts   # full account flow, creates and deletes a test account
+E2E_BACKEND=1 E2E_PORT=3000 npx playwright test e2e/exercises-backend.spec.ts   # all 12 exercises in the browser → Django → admin (about 10 min)
 ```
 
 ## Visual redesign "Laboratorija"
@@ -187,8 +188,8 @@ npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
 npm test           # Vitest: 267 tests (engines, golden scoring snapshots, storage failures, contracts, migrations, API client, accounts, upload)
-npm run e2e        # Playwright: 41 test runs (desktop and mobile projects) incl. visual QA (needs `npx playwright install chromium` once);
-                   # e2e/account.spec.ts, sync.spec.ts, analytics.spec.ts and password-reset.spec.ts run only with E2E_BACKEND=1 and the Django backend on :8000
+npm run e2e        # Playwright: 56 test runs (desktop and mobile projects) incl. visual QA (needs `npx playwright install chromium` once);
+                   # e2e/account.spec.ts, sync.spec.ts, analytics.spec.ts, password-reset.spec.ts and exercises-backend.spec.ts run only with E2E_BACKEND=1 and the Django backend on :8000
                    # if a dev server is already running: E2E_PORT=3000 npm run e2e
 npm run build
 ```
