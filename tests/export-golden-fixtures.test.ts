@@ -208,6 +208,8 @@ function run(
     if (!t) break;
     let { response, rt } = answer(t);
     if (deadlineMs && rt !== null && rt > deadlineMs) [response, rt] = [null, null];
+    // Fixed-duration sessions: a response that would come after the time limit is never recorded.
+    if (spec.clock && session.timeLimitMs && spec.clock(history) + (rt ?? 0) > session.timeLimitMs) break;
     history.push(recordTrial(t, history.length, response, rt, "keyboard"));
   }
   const scored = logic.score(history, params);
