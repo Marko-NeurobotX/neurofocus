@@ -9,12 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/misc";
-import { Switch } from "@/components/ui/switch";
 import { Tabs } from "@/components/ui/tabs";
 import { api } from "@/data/api";
-import type { Me } from "@/data/auth";
+import type { ConsentState, Me } from "@/data/auth";
 import type { PersistError } from "@/data/errors";
-import { useActions, useAuth, useAuthActions, useMessages, useSyncState } from "@/data/hooks";
+import { useActions, useAuth, useAuthActions, useIntlLocale, useMessages, useSyncState } from "@/data/hooks";
 import { type ImportReport, countImportable, importDone, importLocalData, importable, markImportDone, signature } from "@/data/import";
 import { localRepository } from "@/data/store";
 import type { Messages } from "@/i18n";
@@ -305,27 +304,109 @@ function LogoutButton() {
   );
 }
 
-function ResearchConsent({ user }: { user: Me }) {
+function ResearchConsent() {
   const m = useMessages();
   const t = m.auth.research;
+  const locale = useIntlLocale();
   const auth = useAuthActions();
-  const [state, setState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const { status } = useAuth();
+  const [state, setState] = useState<ConsentState | null>(null);
+  const [read, setRead] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
+
+  useEffect(() => {
+    if (status !== "signed-in") return;
+    let live = true;
+    void auth.consent().then((r) => {
+      if (live && r.ok) setState(r.data);
+    });
+    return () => {
+      live = false;
+    };
+  }, [auth, status]);
+
+  const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+  const decide = async (granted: boolean) => {
+    setBusy(true);
+    const r = await auth.decideConsent(granted, granted ? state?.current?.version : undefined);
+    setBusy(false);
+    if (r.ok) {
+      setState(r.data);
+      setRead(false);
+      setNote({ text: granted ? t.granted : t.withdrawn });
+      return;
+    }
+    if (r.error.code === "conflict") {
+      const fresh = await auth.consent();
+      if (fresh.ok) setState(fresh.data);
+      setRead(false);
+      setNote({ text: t.outdated, error: true });
+      return;
+    }
+    setNote({ text: t.failed, error: true });
+  };
+
   return (
     <section data-testid="research-consent" className="flex flex-col gap-3 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
       <h2 className="text-lg font-bold">{t.title}</h2>
-      <p className="text-sm text-ink-muted">{t.body}</p>
-      <Switch
-        label={t.label}
-        checked={user.profile.researchConsent}
-        onChange={async (v) => {
-          setState("saving");
-          const r = await auth.setResearchConsent(v);
-          setState(r.ok ? "saved" : "failed");
-        }}
-      />
-      <p aria-live="polite" className={state === "failed" ? "text-sm text-danger" : "text-sm text-ink-muted"}>
-        {state === "saved" ? t.saved : state === "failed" ? t.failed : ""}
-      </p>
+      <p className="text-sm text-ink-muted">{t.lead}</p>
+      {status !== "signed-in" ? (
+        <p className="text-sm text-ink-muted">{t.offline}</p>
+      ) : !state ? (
+        <Skeleton className="h-24 w-full" />
+      ) : (
+        <>
+          <p data-testid="consent-status" className="text-sm font-medium">
+            {state.status.valid && state.status.version && state.status.grantedAt ? t.valid(state.status.version, date(state.status.grantedAt)) : t.none}
+          </p>
+          {state.status.needsReconfirmation ? <p className="rounded-[12px] border border-line-strong p-3 text-sm">{t.reconfirm}</p> : null}
+          {state.current ? (
+            <details open={!state.status.valid} className="rounded-[12px] border border-line p-3">
+              <summary className="cursor-pointer text-sm font-semibold">
+                {t.readFull} · {t.version(state.current.version, date(state.current.publishedAt))}
+              </summary>
+              <div data-testid="consent-text" className="mt-3 flex flex-col gap-2 text-sm leading-relaxed">
+                <p className="font-semibold">{state.current.title}</p>
+                {state.current.body.split("\n\n").map((para) => (
+                  <p key={para}>{para}</p>
+                ))}
+              </div>
+            </details>
+          ) : null}
+          {state.status.valid ? (
+            <Button variant="secondary" className="w-fit" disabled={busy} onClick={() => void decide(false)}>
+              {t.withdraw}
+            </Button>
+          ) : state.current ? (
+            <div className="flex flex-col gap-3">
+              <label className="flex items-start gap-2.5 text-sm">
+                <input type="checkbox" className="mt-0.5 size-4 accent-[var(--accent)]" checked={read} onChange={(e) => setRead(e.target.checked)} />
+                {t.confirmRead(state.current.version)}
+              </label>
+              <Button className="w-fit" disabled={!read || busy} onClick={() => void decide(true)}>
+                {t.grant}
+              </Button>
+            </div>
+          ) : null}
+          <p aria-live="polite" className={note?.error ? "text-sm text-danger" : "text-sm text-ink-muted"}>
+            {note?.text ?? ""}
+          </p>
+          {state.history.length ? (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-medium">{t.historyTitle}</summary>
+              <ul data-testid="consent-history" className="mt-2 flex flex-col gap-1 text-ink-muted">
+                {state.history.map((h) => (
+                  <li key={`${h.at}-${h.action}`}>
+                    {new Date(h.at).toLocaleString(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} · {t.history[h.action] ?? h.action}
+                    {h.version ? ` · ${h.version}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </>
+      )}
     </section>
   );
 }
@@ -343,7 +424,7 @@ function SignedIn({ user }: { user: Me }) {
         <LogoutButton />
       </section>
       <ImportCard user={user} />
-      <ResearchConsent user={user} />
+      <ResearchConsent />
       <section className="flex flex-col gap-8 rounded-[var(--radius-xl)] border border-line bg-surface p-5 md:p-6">
         <PasswordChange />
         <div className="border-t border-line pt-6">

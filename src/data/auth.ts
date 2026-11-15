@@ -56,6 +56,12 @@ const SERVER_SNAPSHOT: AuthState = { status: "checking", user: null, owner: null
 
 export type AuthResult = { ok: true } | { ok: false; error: PersistError };
 
+export interface ConsentState {
+  current: { version: string; title: string; body: string; publishedAt: string } | null;
+  status: { valid: boolean; version: string | null; grantedAt: string | null; needsReconfirmation: boolean };
+  history: { action: string; version: string | null; at: string; source: string }[];
+}
+
 const fail = (e: unknown): AuthResult => ({
   ok: false,
   error: isPersistError(e) ? e : new PersistError("unknown", String((e as Error)?.message ?? e), { cause: e }),
@@ -301,14 +307,26 @@ export function createAuth(deps: AuthDeps) {
       return { ok: true };
     },
 
-    /** Records (or withdraws) consent to research use. Needs the server; never queued. */
-    async setResearchConsent(value: boolean): Promise<AuthResult> {
+    /** The current consent text, this user's status and history. */
+    async consent(): Promise<{ ok: true; data: ConsentState } | { ok: false; error: PersistError }> {
       try {
-        const { data } = await client.request<Me["profile"]>("PATCH", "me/profile/", { researchConsent: value });
-        if (state.user) set({ user: { ...state.user, profile: { ...state.user.profile, researchConsent: data.researchConsent } } });
-        return { ok: true };
+        return { ok: true, data: (await client.request<ConsentState>("GET", "me/consent/")).data };
       } catch (e) {
-        return fail(e);
+        return fail(e) as { ok: false; error: PersistError };
+      }
+    },
+
+    /**
+     * Records an explicit research-consent decision for the version the user read
+     * (or a withdrawal). Needs the server; never queued — consent must not be assumed.
+     */
+    async decideConsent(granted: boolean, version?: string): Promise<{ ok: true; data: ConsentState } | { ok: false; error: PersistError }> {
+      try {
+        const { data } = await client.request<ConsentState>("POST", "me/consent/", { granted, ...(version ? { version } : {}) });
+        if (state.user) set({ user: { ...state.user, profile: { ...state.user.profile, researchConsent: data.status.valid } } });
+        return { ok: true, data };
+      } catch (e) {
+        return fail(e) as { ok: false; error: PersistError };
       }
     },
 

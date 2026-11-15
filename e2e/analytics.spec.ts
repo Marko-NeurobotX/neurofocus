@@ -148,15 +148,24 @@ test("dashboard totals, verification labels and demo separation", async ({ page 
   expect(state.data.exerciseResults.every((r) => r.source === "user" && r.trials === undefined)).toBe(true);
 });
 
-test("research consent is recorded only by the user's choice", async ({ page }) => {
+test("research consent: explicit, versioned opt-in and withdrawal, with history", async ({ page }) => {
   await register(page);
   await page.goto("/account");
   const box = page.getByTestId("research-consent");
-  await expect(box).toBeVisible();
-  expect(((await api(page, "GET", "me/")).json.profile as Json).researchConsent).toBe(false);
-  await box.getByRole("switch").click();
-  await expect(box).toContainText("Sačuvano.");
-  expect(((await api(page, "GET", "me/")).json.profile as Json).researchConsent).toBe(true);
+  await expect(box.getByTestId("consent-status")).toContainText("Niste dali pristanak");
+  await expect(box.getByTestId("consent-text")).toContainText("dobrovoljan");
+  const grant = box.getByRole("button", { name: "Pristajem na učešće" });
+  await expect(grant).toBeDisabled(); // nothing happens without the explicit confirmation
+  await box.getByRole("checkbox").check();
+  await grant.click();
+  await expect(box.getByTestId("consent-status")).toContainText("Dali ste pristanak za verziju 2026-11-v1");
+  let c = (await api(page, "GET", "me/consent/")).json as { status: { valid: boolean }; history: { action: string }[] };
+  expect(c.status.valid).toBe(true);
+  await box.getByRole("button", { name: "Povuci pristanak" }).click();
+  await expect(box).toContainText("Pristanak je povučen");
+  c = (await api(page, "GET", "me/consent/")).json as typeof c;
+  expect(c.status.valid).toBe(false);
+  expect(c.history.map((h) => h.action)).toEqual(["withdrawn", "granted"]);
 });
 
 test("another user sees none of it", async ({ page }) => {
