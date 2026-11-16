@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { registerAccount } from "./helpers";
 
 /**
  * Password reset through the real UI and Django: the development email backend
@@ -38,23 +39,8 @@ function latestLinkFor(email: string, after: number) {
 test("forgot password: generic answer, emailed one-time link, new password works", async ({ page }) => {
   const email = `e2e-reset-${STAMP}@neurofocus.test`;
   await page.goto("/");
-  // Earlier e2e files register accounts too; wait out the 10/min auth throttle instead of
-  // silently continuing without an account (then no email would ever be sent).
-  const registered = await page.evaluate(async ([e, p]) => {
-    await fetch("/api/v1/auth/csrf/");
-    const tok = document.cookie.match(/csrftoken=([^;]+)/)![1];
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const res = await fetch("/api/v1/auth/register/", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": tok }, body: JSON.stringify({ email: e, password: p }) });
-      if (res.status === 429) {
-        await new Promise((r) => setTimeout(r, (Number(res.headers.get("Retry-After")) || 30) * 1000 + 500));
-        continue;
-      }
-      await fetch("/api/v1/auth/logout/", { method: "POST", headers: { "X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)![1] } });
-      return res.status;
-    }
-    return 429;
-  }, [email, OLD] as const);
-  expect(registered).toBe(201);
+  // Waits out the auth throttle if earlier e2e files just registered accounts.
+  expect(await registerAccount(page, email, OLD, true)).toBe(201);
 
   // An unknown address gets exactly the same answer.
   await page.goto("/account");

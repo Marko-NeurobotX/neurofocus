@@ -2,7 +2,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
-import { playUntilDone, start } from "./helpers";
+import { playUntilDone, registerAccount, start } from "./helpers";
 
 /**
  * All 12 exercises in a real browser against Django + PostgreSQL: page, level and
@@ -87,13 +87,7 @@ const stored: Record<string, Json> = {};
 test.beforeAll(async ({ browser }) => {
   const page = await browser.newPage({ storageState: EMPTY });
   await page.goto("/");
-  const status = await page.evaluate(async ([e, p]) => {
-    await fetch("/api/v1/auth/csrf/");
-    const tok = document.cookie.match(/csrftoken=([^;]+)/)![1];
-    const r = await fetch("/api/v1/auth/register/", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": tok }, body: JSON.stringify({ email: e, password: p }) });
-    return r.status;
-  }, [EMAIL, "vjezbe-lozinka-2026"] as const);
-  expect(status).toBe(201);
+  expect(await registerAccount(page, EMAIL, "vjezbe-lozinka-2026")).toBe(201);
   await page.context().storageState({ path: STATE });
   await page.close();
 });

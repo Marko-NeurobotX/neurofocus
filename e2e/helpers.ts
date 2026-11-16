@@ -31,3 +31,27 @@ export async function start(page: Page, level: RegExp, practice = false) {
   await page.getByRole("button", { name: practice ? "Probni krug" : "Počni vježbu", exact: true }).first().click();
   await expect(page.getByText(/Pripremite se/)).toBeVisible();
 }
+
+/**
+ * Registers through the API from the page's origin. Other e2e files register accounts too, so a 429 from the
+ * 10/min auth throttle is waited out (Retry-After) instead of failing. Returns the final HTTP status.
+ */
+export async function registerAccount(page: Page, email: string, password: string, logout = false): Promise<number> {
+  return page.evaluate(
+    async ([e, p, out]) => {
+      await fetch("/api/v1/auth/csrf/");
+      const tok = () => document.cookie.match(/csrftoken=([^;]+)/)![1];
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await fetch("/api/v1/auth/register/", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": tok() }, body: JSON.stringify({ email: e, password: p }) });
+        if (res.status === 429) {
+          await new Promise((r) => setTimeout(r, (Number(res.headers.get("Retry-After")) || 30) * 1000 + 500));
+          continue;
+        }
+        if (out) await fetch("/api/v1/auth/logout/", { method: "POST", headers: { "X-CSRFToken": tok() } });
+        return res.status;
+      }
+      return 429;
+    },
+    [email, password, logout] as const,
+  );
+}
