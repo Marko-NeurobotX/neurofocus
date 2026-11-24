@@ -1,0 +1,41 @@
+Predmet: Savremene tehnologije
+Seminarski rad / odbrana projekta (prvi dio): video prezentacija
+
+Naziv projekta:
+NeuroFocus – Sistem za praćenje i analizu rezultata kognitivnih zadataka
+
+Članovi tima:
+1. Marko Šćepanović
+2. Kristan Krivaćević
+
+Javni link do video snimka (do 4 minuta):
+[UPISATI JAVNI LINK DO VIDEA OVDJE]
+
+Trajanje snimka: [UPISATI, npr. 3:45]
+
+Potpisi članova tima:
+
+Marko Šćepanović      ______________________________
+
+Kristan Krivaćević    ______________________________
+
+Datum predaje: [UPISATI DATUM]   (rok: 27. 11. 2026. do 23:59)
+
+
+----------------------------------------------------------------------
+UPUTSTVO (obrisati ovaj dio prije predaje)
+----------------------------------------------------------------------
+1. Izvezite snimak kao MP4 (1080p) i provjerite da traje najviše 4:00.
+2. Postavite ga na servis po izboru, npr.:
+   - YouTube: vidljivost "Unlisted" (Nije na listi) ili "Public";
+   - Google Drive: Share > General access > "Anyone with the link" (Viewer);
+   - OneDrive: Share > "Anyone with the link can view".
+3. Provjerite da link radi bez prijave: otvorite ga u privatnom (incognito)
+   prozoru pregledača u kojem niste prijavljeni ni na jedan nalog. Video
+   mora moći da se pusti bez traženja dozvole ili prijave.
+4. Kopirajte link umjesto teksta [UPISATI JAVNI LINK DO VIDEA OVDJE],
+   upišite trajanje i datum.
+5. Potpis: ako se predaje elektronski, dovoljno je da svako upiše svoje ime
+   i prezime na liniju (ili prema uputstvu predmetnog nastavnika).
+6. Sačuvajte kao običan tekst (.txt, UTF-8) i predajte kroz opciju
+   "Pošalji seminarski rad" prije roka.

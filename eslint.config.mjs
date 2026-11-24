@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Node scripts that build the presentation documents (CommonJS, not app code).
+    "docs/**/tools/**",
   ]),
 ]);
 

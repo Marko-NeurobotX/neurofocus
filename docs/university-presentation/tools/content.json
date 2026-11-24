@@ -1,0 +1,84 @@
+{
+  "title": "NeuroFocus",
+  "subtitle": "Sistem za praćenje i analizu rezultata kognitivnih zadataka",
+  "course": "Savremene tehnologije",
+  "team": [
+    "Marko Šćepanović",
+    "Kristan Krivaćević"
+  ],
+  "wordsPerMinute": 130,
+  "slides": [
+    {
+      "n": 1,
+      "topic": "1 · Načelna ideja projekta",
+      "heading": "NeuroFocus",
+      "speaker": "Marko Šćepanović",
+      "start": "0:00",
+      "end": "0:30",
+      "text": "Dobar dan. Mi smo Marko Šćepanović i Kristan Krivaćević, a naš projekat je NeuroFocus, sistem za praćenje i analizu rezultata kognitivnih zadataka. Korisnik kroz kratke vježbe iz kognitivne psihologije, na primjer Stroop zadatak ili memorijsku mrežu, vježba pažnju i pamćenje, a aplikacija bilježi svaki odgovor i pokazuje kako se njegovi rezultati mijenjaju kroz vrijeme. NeuroFocus nije medicinski alat: ne postavlja dijagnoze, već mjeri učinak na zadacima.",
+      "onScreen": "Slajd 1: naziv projekta, ideja u dvije rečenice, četiri oblasti vježbi i snimak kontrolne table.",
+      "visual": "PowerPoint, slajd 1 (snimak 04-kontrolna-tabla.png).",
+      "transition": "Marko prelazi na slajd 2: „Odakle dolaze podaci?“"
+    },
+    {
+      "n": 2,
+      "topic": "2 · Izvori i tipovi podataka",
+      "heading": "Podatke stvara korisnik dok vježba",
+      "speaker": "Marko Šćepanović",
+      "start": "0:30",
+      "end": "1:15",
+      "text": "Odakle dolaze podaci? Ne koristimo spoljni skup podataka ni model vještačke inteligencije: podaci nastaju dok korisnik vježba. Razlikujemo tri vrste. Aplikacija generiše stimulus: šta je prikazano, tačan odgovor i težinu. Korisnik daje primarne podatke: koji je odgovor izabrao i za koliko vremena, mjereno u pregledaču funkcijom performance.now od trenutka kada se stimulus iscrta. Iz toga se računaju izvedene metrike. Kada se vježba ili sesija fokusa završi, zapis sa svim pokušajima šalje se Django REST API-ju i upisuje u PostgreSQL. Bez interneta, zapis čeka u lokalnom redu i šalje se kada se veza vrati.",
+      "onScreen": "Slajd 2: tri vrste podataka (generisani stimulus, primarni odgovori, izvedene metrike) i dijagram toka: pregledač → REST API → Django → PostgreSQL.",
+      "visual": "PowerPoint, slajd 2. Pokazivačem pratiti dijagram toka slijeva nadesno.",
+      "transition": "Marko: „Kako se ti podaci obrađuju, objasniće Kristan.“"
+    },
+    {
+      "n": 3,
+      "topic": "3 · Metodologija obrade podataka",
+      "heading": "Od odgovora do provjerenog rezultata",
+      "speaker": "Kristan Krivaćević",
+      "start": "1:15",
+      "end": "2:05",
+      "text": "Obrada ide u osam koraka. Aplikacija generiše zadatak, bilježi odgovor i vrijeme reakcije i odmah računa rezultat za korisnika. Zatim se sesija šalje serveru. Django je ne prihvata na povjerenje: provjerava parametre i svaki pokušaj i ponovo računa rezultat sopstvenim Python kodom, za svih dvanaest vježbi. Ako se brojevi ne poklope, rezultat se označi kao neslaganje. Rezultat i svaki pokušaj čuvaju se kao zasebni redovi u PostgreSQL-u, a Django iz njih računa analitiku za korisnika i administratora. Glavne metrike su tačnost, medijan vremena reakcije, greške, propušteni odgovori i metrika same vježbe, a porede se samo sesije iste vježbe, težine i verzije zadatka.",
+      "onScreen": "Slajd 3: osam koraka obrade, arhitektura Next.js → Django → PostgreSQL → Unfold i ključne metrike.",
+      "visual": "PowerPoint, slajd 3. Pokazivačem pratiti korake 1 do 8.",
+      "transition": "Kristan prelazi na slajd 4: „Šta aplikacija mora da radi?“"
+    },
+    {
+      "n": 4,
+      "topic": "4 · Korisnički zahtjevi",
+      "heading": "Funkcionalni i nefunkcionalni zahtjevi",
+      "speaker": "Kristan Krivaćević",
+      "start": "2:05",
+      "end": "2:40",
+      "text": "Funkcionalni zahtjevi koje smo implementirali su registracija i prijava, dvanaest vježbi sa više težina i varijanti, bilježenje svakog pokušaja, automatsko bodovanje, istorija i analitika napretka, tajmer za fokus, Digitalni balans i administratorska tabla. Nefunkcionalni zahtjevi su integritet podataka, sigurna prijava, izolacija podataka među korisnicima, pouzdan rad bez interneta, prilagodljiv i pristupačan interfejs i održiva arhitektura. To provjerava više od hiljadu i dvjesta automatskih testova. Planirano je testiranje sa stvarnim volonterima.",
+      "onScreen": "Slajd 4: dvije kolone (funkcionalni i nefunkcionalni zahtjevi), oznake „implementirano“ i „planirano“.",
+      "visual": "PowerPoint, slajd 4.",
+      "transition": "Kristan: „Marko će pokazati aplikaciju.“ Marko prelazi u pregledač."
+    },
+    {
+      "n": 5,
+      "topic": "5 · Nacrt finalne ideje",
+      "heading": "Aplikacija u radu",
+      "speaker": "Marko Šćepanović",
+      "start": "2:40",
+      "end": "3:25",
+      "text": "Ovo je stvarna aplikacija, prijavljena kao demo korisnik iz sintetičkog skupa od pedeset simuliranih naloga. Na početnoj strani korisnik vidi preporučenu vježbu i svoj napredak. U biblioteci je dvanaest vježbi u četiri oblasti. Ovo je Stroop zadatak u toku: bira se boja slova, a ne pročitana riječ. Posle vježbe korisnik dobija rezultat koji je server nezavisno provjerio, a u Napretku vidi istoriju i trend na istoj postavci. Administrator u Unfold panelu prati korisnike, aktivnost, rezultate po vježbama i pojedinačne pokušaje svakog rezultata.",
+      "onScreen": "Pregledač: početna strana → biblioteka vježbi → Stroop u toku → rezultat → Napredak i uvidi → Django Unfold. Rezerva: slajd 5 sa istim snimcima.",
+      "visual": "Kratka demonstracija uživo u unaprijed otvorenim karticama pregledača (vidi scenario snimanja); ako nešto zapne, slajd 5.",
+      "transition": "Marko se vraća u PowerPoint na slajd 6 i daje riječ Kristanu."
+    },
+    {
+      "n": 6,
+      "topic": "Status projekta",
+      "heading": "Gdje je projekat danas",
+      "speaker": "Kristan Krivaćević",
+      "start": "3:25",
+      "end": "3:45",
+      "text": "Ukratko: imamo funkcionalnu full-stack aplikaciju sa dvanaest vježbi, PostgreSQL bazom, analitikom u Djangu i nezavisnom provjerom rezultata na serveru. Sljedeći korak je mali pilot sa stvarnim volonterima, uz njihov pristanak. Hvala na pažnji.",
+      "onScreen": "Slajd 6: ključni brojevi i sljedeći korak.",
+      "visual": "PowerPoint, slajd 6.",
+      "transition": "Kraj snimka."
+    }
+  ]
+}

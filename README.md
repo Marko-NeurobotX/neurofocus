@@ -180,6 +180,10 @@ per-exercise explanations, and the full bibliography grouped by role.
   distinct than the colours they replace.
 - English copy for the exercises is still missing.
 
+## University presentation
+
+The defence materials (slides, narration, recording storyboard, technical reference, Q&A, submission template and real screenshots with the synthetic demo dataset) are in [docs/university-presentation/](docs/university-presentation/README.md).
+
 ## Run it
 
 ```bash
