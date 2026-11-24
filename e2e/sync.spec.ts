@@ -259,7 +259,12 @@ test("7/11 · two tabs and a double-click never create duplicates", async ({ con
   const one = await context.newPage();
   await registerAndSignIn(one);
   await down(one);
-  for (const t of ["Stres", "Dosada"]) await logUrge(one, t);
+  for (const t of ["Stres", "Dosada"]) {
+    await logUrge(one, t);
+    // Wait for the stored confirmation before the next navigation; a reload within milliseconds
+    // of the click could otherwise unload the page before IndexedDB committed the write.
+    await expect(one.getByText("Zabilježeno na ovom uređaju — čeka slanje na nalog.")).toBeVisible();
+  }
   const two = await context.newPage();
   await two.goto("/balance");
   await up(one);
