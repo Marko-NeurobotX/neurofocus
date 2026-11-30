@@ -9,6 +9,7 @@ Video do 4 minuta; rok za predaju 27. 11. 2026. do 23:59.
 | `NeuroFocus_Scenario_Snimanja.md` | Scenario snimanja: priprema, kartice pregledača, tačni segmenti |
 | `NeuroFocus_Tehnicko_Objasnjenje.md` | Detaljno tehničko objašnjenje sa putanjama do koda (za pripremu, ne za video) |
 | `NeuroFocus_Pitanja_i_Odgovori.md` | 15 mogućih pitanja profesora sa odgovorima |
+| `NeuroFocus_Naucna_Osnova_Zadataka.docx` | Naučna osnova 12 vježbi: paradigme, šta mjere i na kojem nivou, tačnost, pouzdanost, medicinski status, literatura |
 | `NeuroFocus_Predaja.txt` | Obrazac za predaju: mjesto za javni link i potpise |
 | `screenshots/` | Snimci ekrana stvarne aplikacije sa sintetičkim demo podacima (vidi `screenshots/README.md`) |
 | `tools/` | Skripte koje su napravile gornje fajlove |
