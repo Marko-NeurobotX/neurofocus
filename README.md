@@ -182,7 +182,7 @@ per-exercise explanations, and the full bibliography grouped by role.
 
 ## Deploying on Vercel
 
-Set `NEUROFOCUS_API_ORIGIN` to the backend's public `https://` address in the Vercel project settings; `/api/*` is then proxied there at the same origin, so session cookies stay first-party. The build stops if the variable is missing. The backend side (CSRF trusted origins, no-store API responses, accounts for reviewers) is described in `neurofocus-backend/docs/VERCEL_I_VLASTITI_SERVER.md`.
+Set `NEUROFOCUS_API_ORIGIN` to the backend's public `https://` address in the Vercel project settings; `/api/*` is then proxied there at the same origin, so session cookies stay first-party. The build stops if the variable is missing. `/admin/` and `/static/` are proxied as well (to `NEUROFOCUS_ADMIN_ORIGIN`, default the API origin), so the Django admin is reachable through the same site. The backend side (CSRF trusted origins, no-store API responses, accounts for reviewers) is described in `neurofocus-backend/docs/VERCEL_I_VLASTITI_SERVER.md`.
 
 ## University presentation
 

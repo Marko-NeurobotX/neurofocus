@@ -13,13 +13,27 @@ if (!configured && process.env.VERCEL) {
   throw new Error("NEUROFOCUS_API_ORIGIN is not set: add the backend's https:// address in the Vercel project settings.");
 }
 const API_ORIGIN = configured || "http://127.0.0.1:8000";
+/**
+ * Django admin (and its static files) can be reached through this origin too:
+ * /admin/ and /static/ are proxied to NEUROFOCUS_ADMIN_ORIGIN (default: the API
+ * origin). Useful when the backend host itself is not reachable from some
+ * networks: the browser only ever talks to this site. Django must list this
+ * site's origin in DJANGO_CSRF_TRUSTED_ORIGINS for the admin login to work.
+ */
+const ADMIN_ORIGIN = process.env.NEUROFOCUS_ADMIN_ORIGIN?.trim().replace(/\/+$/, "") || API_ORIGIN;
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   // Django URLs end in "/"; keep them as they are instead of redirecting.
   skipTrailingSlashRedirect: true,
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*/` }];
+    return [
+      { source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*/` },
+      // Django admin URLs end in "/"; static file paths do not.
+      { source: "/admin", destination: `${ADMIN_ORIGIN}/admin/` },
+      { source: "/admin/:path+", destination: `${ADMIN_ORIGIN}/admin/:path+/` },
+      { source: "/static/:path*", destination: `${ADMIN_ORIGIN}/static/:path*` },
+    ];
   },
   partialPrefetching: true,
   turbopack: {
