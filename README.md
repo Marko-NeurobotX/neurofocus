@@ -180,6 +180,10 @@ per-exercise explanations, and the full bibliography grouped by role.
   distinct than the colours they replace.
 - English copy for the exercises is still missing.
 
+## Deploying on Vercel
+
+Set `NEUROFOCUS_API_ORIGIN` to the backend's public `https://` address in the Vercel project settings; `/api/*` is then proxied there at the same origin, so session cookies stay first-party. The build stops if the variable is missing. The backend side (CSRF trusted origins, no-store API responses, accounts for reviewers) is described in `neurofocus-backend/docs/VERCEL_I_VLASTITI_SERVER.md`.
+
 ## University presentation
 
 The defence materials (slides, narration, recording storyboard, technical reference, Q&A, submission template and real screenshots with the synthetic demo dataset) are in [docs/university-presentation/](docs/university-presentation/README.md).
