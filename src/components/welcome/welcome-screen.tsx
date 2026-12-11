@@ -6,7 +6,7 @@ import { CATEGORY_CLASSES, CategoryEmblem } from "@/components/training/category
 import { Shape } from "@/components/training/stimuli/shape";
 import { Logo } from "@/components/shell/logo";
 import { ButtonLink } from "@/components/ui/button";
-import { useAppState, useMessages } from "@/data/hooks";
+import { useAppState, useAuth, useMessages } from "@/data/hooks";
 import { CATEGORIES } from "@/domain/exercises";
 import type { ExerciseCategory } from "@/domain/types";
 import { cn } from "@/lib/utils";
@@ -57,6 +57,10 @@ export function WelcomeScreen() {
   const m = useMessages();
   const { ready, data } = useAppState();
   const onboarded = ready && !!data.profile.onboardedAt;
+  const { status, email } = useAuth();
+  // Offer sign-in only once the session check has answered, so signed-in users never see it flash.
+  const guest = status === "anonymous" || status === "unavailable";
+  const signedIn = status === "signed-in" || status === "offline";
   const areaIcons = [
     { Icon: Shapes, cls: "bg-cat-memory-soft text-cat-memory-ink" },
     { Icon: Timer, cls: "bg-accent-soft text-accent-hover dark:text-accent" },
@@ -67,11 +71,18 @@ export function WelcomeScreen() {
     <div className="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col px-4 md:px-10">
       <header className="flex h-20 items-center justify-between">
         <Logo />
-        {onboarded ? (
-          <Link href="/dashboard" className="rounded-full px-3 py-2 text-sm font-semibold text-accent-hover hover:bg-accent-soft dark:text-accent">
-            {m.welcome.resume}
-          </Link>
-        ) : null}
+        <nav className="flex items-center gap-1">
+          {guest ? (
+            <Link href="/account" className="rounded-full px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-2" data-testid="welcome-sign-in">
+              {m.welcome.signIn}
+            </Link>
+          ) : null}
+          {onboarded ? (
+            <Link href="/dashboard" className="rounded-full px-3 py-2 text-sm font-semibold text-accent-hover hover:bg-accent-soft dark:text-accent">
+              {m.welcome.resume}
+            </Link>
+          ) : null}
+        </nav>
       </header>
 
       <main id="main" className="flex flex-1 flex-col gap-20 pb-16 pt-6 md:pt-12">
@@ -89,21 +100,32 @@ export function WelcomeScreen() {
                     <ButtonLink href="/onboarding" size="lg" variant="ghost">
                       {m.welcome.restart}
                     </ButtonLink>
+                    {guest ? (
+                      <ButtonLink href="/account" size="lg" variant="secondary">
+                        {m.welcome.signIn}
+                      </ButtonLink>
+                    ) : null}
                   </>
                 ) : (
                   <>
                     <ButtonLink href="/onboarding" size="lg">
                       {m.welcome.start}
                     </ButtonLink>
-                    <ButtonLink href="/training" size="lg" variant="secondary">
-                      {m.welcome.browse}
-                    </ButtonLink>
+                    {guest ? (
+                      <ButtonLink href="/account" size="lg" variant="secondary">
+                        {m.welcome.signIn}
+                      </ButtonLink>
+                    ) : (
+                      <ButtonLink href="/training" size="lg" variant="secondary">
+                        {m.welcome.browse}
+                      </ButtonLink>
+                    )}
                   </>
                 )}
               </div>
               <p className="flex items-center gap-2 text-sm text-ink-muted">
                 <Lock className="size-4" aria-hidden strokeWidth={1.75} />
-                {m.welcome.privacyLine}
+                {signedIn && email ? m.welcome.privacyAccount(email) : guest ? m.welcome.privacyGuest : m.welcome.privacyLine}
               </p>
             </div>
           </div>

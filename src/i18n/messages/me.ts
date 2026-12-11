@@ -66,6 +66,9 @@ export const me = {
     resume: "Nastavi u aplikaciju",
     restart: "Ponovi uvod",
     privacyLine: "Bez naloga. Podaci ostaju u ovom pregledaču.",
+    signIn: "Prijava / registracija",
+    privacyGuest: "Nalog nije obavezan: bez prijave podaci ostaju samo u ovom pregledaču.",
+    privacyAccount: (email: string) => `Prijavljeni ste kao ${email}. Podaci se čuvaju na vašem nalogu.`,
     benchLabel: "Primjeri stimulusa iz četiri oblasti vježbi",
     areasTitle: "Tri dijela, jedna navika",
     areas: [
